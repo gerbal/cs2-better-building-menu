@@ -23,10 +23,19 @@ namespace BetterBuildingMenu.Systems
 
 		private void ActivatePrefabTool(int id, PrefabBase prefabBase)
 		{
+			// Cleared in finally: left set by a throw, OnPrefabChanged would take every later
+			// prefab change for our own and never close the asset menu again.
 			settingPrefab = true;
-			_toolSystem.ActivatePrefabTool(prefabBase);
-			_ActivePrefabId.Value = id;
-			settingPrefab = false;
+
+			try
+			{
+				_toolSystem.ActivatePrefabTool(prefabBase);
+				_ActivePrefabId.Value = id;
+			}
+			finally
+			{
+				settingPrefab = false;
+			}
 		}
 
 		private void OnPrefabChanged(PrefabBase prefab)

@@ -52,6 +52,7 @@ namespace BetterBuildingMenu.Systems
 		private bool _assetMenuOpen;
 		// Whether the index moved since the catalog was last published. See OnUpdate.
 		private readonly IndexWatch _indexWatch = new();
+		private FrameStages _frame = null!;
 		private SettingBinding<bool> _ReplaceVanillaBuildMenu = null!;
 		private ValueBindingHelper<int> _BuildingCatalogMatchesElsewhere = null!;
 		private SettingBinding<int> _AssetMenuTileSize = null!;
@@ -150,6 +151,8 @@ namespace BetterBuildingMenu.Systems
 			_defaultToolSystem = World.GetOrCreateSystemManaged<DefaultToolSystem>();
 			_toolbarUISystem = World.GetOrCreateSystemManaged<Game.UI.InGame.ToolbarUISystem>();
 			_selectedInfoUISystem = World.GetOrCreateSystemManaged<Game.UI.InGame.SelectedInfoUISystem>();
+
+			_frame = CreateFrameStages();
 
 			_toolSystem.EventPrefabChanged += OnPrefabChanged;
 			_toolSystem.EventToolChanged += OnToolChanged;
@@ -384,6 +387,29 @@ namespace BetterBuildingMenu.Systems
 
 		protected override void OnUpdate()
 		{
+			_frame.RunAll();
+
+			base.OnUpdate();
+		}
+
+		/// <summary>This system's per-frame work, each stage guarded on its own.</summary>
+		/// <remarks>An exception out of OnUpdate reaches the game's UpdateSystem, which shows it
+		/// as a critical error every frame it recurs, and skips the binding flush after it.</remarks>
+		private FrameStages CreateFrameStages()
+		{
+			var frame = new FrameStages((stage, ex) =>
+				Mod.Log.Error(ex, $"Asset menu {stage} failed; it is skipped each frame it fails"));
+
+			frame.Add("catalog refresh", RefreshCatalogWhenDue);
+			frame.Add("extension menu", RefreshExtensionMenu);
+			frame.Add("selection hand-off", HandSelectionToTheGame);
+			frame.Add("owned menus", PublishOwnedMenus);
+
+			return frame;
+		}
+
+		private void RefreshCatalogWhenDue()
+		{
 			// The indexer bumps its Generation and leaves the rest to us: a pass, an
 			// unlock, a unique built or bulldozed. Scheduled like a search, so a burst of
 			// them is one refresh, and nothing is rebuilt for a closed asset menu.
@@ -397,12 +423,6 @@ namespace BetterBuildingMenu.Systems
 				_IsSearchLoading.Value = false;
 				RefreshBuildingCatalog();
 			}
-
-			RefreshExtensionMenu();
-			HandSelectionToTheGame();
-			PublishOwnedMenus();
-
-			base.OnUpdate();
 		}
 	}
 }

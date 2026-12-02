@@ -188,8 +188,13 @@ index stays empty until the next load. A language change retries it only if a pa
 earlier in the session, since until then the locale policy has no indexed locale to compare
 against.
 
-A partial pass edits the live index in place, so none of this applies to it beyond the
-per-processor and per-prefab catches.
+A partial pass edits the live index in place, so it cannot publish nothing the way a full pass
+does. Beyond the per-processor and per-prefab catches, a partial pass that throws is logged and a
+full pass runs on the next update to rebuild what it may have left half-edited
+(`PartialPassRecovery`). That full pass costs seconds, so there is at most one per five minutes,
+counted from the last one: a fault that recurs on every prefab change leaves the index as the
+failing passes left it until the next full pass for another reason, a load or a language change,
+rather than freezing the game each time.
 
 ## The vanilla menu walk
 
