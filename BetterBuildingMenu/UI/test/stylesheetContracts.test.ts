@@ -235,6 +235,13 @@ const UNSUPPORTED: { matches: (prop: string, value: string) => boolean; declarat
     why: "Cohtml has no CSS grid (still absent on 2.2.1.3). Lay it out with flex.",
   },
   {
+    matches: (_prop, value) => /var\(\s*--[\w-]+\s*,/.test(value),
+    declaration: "var(--name, fallback)",
+    why:
+      "Cohtml has no two-argument var(): it drops the declaration even when the variable is defined, "
+      + "and logs a warning per element on every style pass. Use the bare var() (colours) or a literal (lengths).",
+  },
+  {
     matches: (prop) => prop === "object-fit",
     declaration: "object-fit",
     why: "Never implemented in Cohtml (no changelog row through 3.1; the parser rejects it). Size the picture's box instead.",
@@ -323,7 +330,35 @@ describe("Cohtml stylesheet support", () => {
 
     assert.deepEqual(found, [], `Cohtml drops these declarations:\n  ${found.join("\n  ")}\n`);
   });
+
+  it("uses no selector the engine cannot match", () => {
+    const found: string[] = [];
+
+    for (const sheet of moduleSheets()) {
+      for (const selector of selectorsOf(sheet)) {
+        for (const { matches, selector: name, why } of UNSUPPORTED_SELECTORS) {
+          if (matches.test(selector)) found.push(`${sheet} ${selector}  ${name} — ${why}`);
+        }
+      }
+    }
+
+    assert.deepEqual(found, [], `Cohtml never applies these rules:\n  ${found.join("\n  ")}\n`);
+  });
 });
+
+/** Selectors Cohtml's selector engine rejects or ignores, so the whole rule never applies. */
+const UNSUPPORTED_SELECTORS: { matches: RegExp; selector: string; why: string }[] = [
+  {
+    matches: /:not\(/,
+    selector: ":not()",
+    why: "Cohtml's selector engine rejects :not(). State the positive case with an attribute selector.",
+  },
+  {
+    matches: /:last-child\b/,
+    selector: ":last-child",
+    why: "Cohtml ignores :last-child. Space siblings with `> * + *` instead of unsetting the last one.",
+  },
+];
 
 /**
  * The engine resolves 1rem to 2/3 px at the 1280x720 both instances here run,
