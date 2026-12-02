@@ -464,7 +464,9 @@ describe("the hover card's second tier is quieter", () => {
   it("dims and shrinks the extra block, and rules it off", () => {
     // On the lines themselves: .cardLine sets its own colour and size, and
     // Cohtml drops `inherit`, so a value set on the block never reached them.
-    assert.equal(card(".cardLinesExtra .cardLine").color, "var(--textColorDim)");
+    // Dimmer than the first tier's 0.6; see the stylesheet for why a literal.
+    assert.equal(card(".cardLine").color, "var(--menuText2Normal)");
+    assert.equal(card(".cardLinesExtra .cardLine").color, "rgba(240, 251, 255, 0.4)");
     assert.equal(card(".cardLinesExtra .cardLine")["font-size"], "var(--fontSizeXS)");
     assert.match(card(".cardDivider")["border-top"], /^1rem solid /);
   });
