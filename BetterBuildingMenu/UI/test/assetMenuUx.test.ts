@@ -8,9 +8,9 @@ describe("Asset menu filter controls", () => {
       method: "ToggleAssetMenuFacet",
       args: ["buildingType", "School"],
     });
-    assert.deepEqual(toggleAssetMenuFacetCommand("placement", "RequireRoad"), {
+    assert.deepEqual(toggleAssetMenuFacetCommand("theme", "European"), {
       method: "ToggleAssetMenuFacet",
-      args: ["placement", "RequireRoad"],
+      args: ["theme", "European"],
     });
   });
 });

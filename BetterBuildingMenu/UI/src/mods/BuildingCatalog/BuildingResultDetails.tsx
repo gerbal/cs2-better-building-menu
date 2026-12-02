@@ -6,7 +6,6 @@ import { useLabel } from "mods/useLabel";
 import { getBuildingDetailMetrics } from "domain/assetMenuMetricFormat";
 import {
   getBuildingExtensionLabels,
-  getBuildingFlagGroups,
   getBuildingProvenanceChips,
   resolveAssetDescription,
 } from "domain/assetMenuRowDetails";
@@ -30,7 +29,6 @@ export const BuildingResultDetails = ({ entry, resolveFacetLabel }: BuildingResu
   const separators = useNumberSeparators();
 
   const detailMetrics = getBuildingDetailMetrics(entry, separators);
-  const flagGroups = getBuildingFlagGroups(entry.placementFlags);
   const extensionLabels = getBuildingExtensionLabels(entry.supportedUpgrades);
   const provenanceChips = getBuildingProvenanceChips(entry, resolveFacetLabel, (key) => translate(key, null));
   const description = resolveAssetDescription(entry.prefabName, translate);
@@ -55,15 +53,6 @@ export const BuildingResultDetails = ({ entry, resolveFacetLabel }: BuildingResu
           ))
         )}
       </div>
-
-      {flagGroups.map((group) => (
-        <div className={styles.rowFlagGroup} key={group.id} data-flag-group={group.id}>
-          <span className={styles.rowDetailLabel}>{group.label}</span>
-          {group.values.map((value) => (
-            <span className={styles.rowFlag} key={value}>{value}</span>
-          ))}
-        </div>
-      ))}
 
       {extensionLabels.length > 0 && (
         <div className={styles.rowFlagGroup} data-flag-group="extensions">

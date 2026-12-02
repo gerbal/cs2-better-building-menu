@@ -3,7 +3,6 @@ import { describe, it } from "node:test";
 import {
   getBuildingDescriptionKeys,
   getBuildingExtensionLabels,
-  getBuildingFlagGroups,
   getBuildingProvenanceChips,
   leisureLabel,
 } from "../src/domain/assetMenuRowDetails.ts";
@@ -22,69 +21,6 @@ describe("Building description lookup", () => {
   it("returns no keys for a missing prefab name rather than a malformed one", () => {
     assert.deepEqual(getBuildingDescriptionKeys(""), []);
     assert.deepEqual(getBuildingDescriptionKeys(undefined), []);
-  });
-});
-
-describe("Building flag groups", () => {
-  it("ranks decision-relevant placement above lot and engine detail", () => {
-    // All 19 BuildingFlags stay visible — a modder wants the engine detail —
-    // but ordering them puts what constrains placement first and the lot
-    // internals last, instead of one flat 19-chip wall.
-    const groups = getBuildingFlagGroups([
-      "ColorizeLot",
-      "RequireRoad",
-      "LeftAccess",
-      "HasWaterNode",
-      "RestrictedParking",
-    ]);
-
-    assert.deepEqual(groups.map((group) => group.id), ["placement", "access", "connections", "lot"]);
-  });
-
-  it("labels each flag in the game's own terms", () => {
-    const groups = getBuildingFlagGroups(["RequireRoad", "NoRoadConnection", "CanBeOnRoad"]);
-
-    assert.deepEqual(groups, [
-      {
-        id: "placement",
-        label: "Placement",
-        values: ["Requires a road connection", "No road connection", "Can be placed on a road"],
-      },
-    ]);
-  });
-
-  it("separates lot access and restrictions from the placement rule itself", () => {
-    const groups = getBuildingFlagGroups(["LeftAccess", "BackAccess", "RestrictedCar"]);
-
-    assert.deepEqual(groups, [
-      { id: "access", label: "Access", values: ["Left", "Back", "No car access"] },
-    ]);
-  });
-
-  it("reports which networks the building hooks into", () => {
-    const groups = getBuildingFlagGroups([
-      "HasWaterNode",
-      "HasSewageNode",
-      "HasLowVoltageNode",
-      "HasResourceNode",
-    ]);
-
-    assert.deepEqual(groups, [
-      { id: "connections", label: "Connections", values: ["Water", "Sewage", "Power", "Resources"] },
-    ]);
-  });
-
-  it("humanizes a flag it has never seen instead of dropping it", () => {
-    // The game adds flags between patches. An unknown flag landing in the lot
-    // group readably beats it vanishing from the UI with no trace.
-    const groups = getBuildingFlagGroups(["SomeFutureFlag"]);
-
-    assert.deepEqual(groups, [{ id: "lot", label: "Lot", values: ["Some future flag"] }]);
-  });
-
-  it("emits nothing for a building with no flags", () => {
-    assert.deepEqual(getBuildingFlagGroups(undefined), []);
-    assert.deepEqual(getBuildingFlagGroups([]), []);
   });
 });
 

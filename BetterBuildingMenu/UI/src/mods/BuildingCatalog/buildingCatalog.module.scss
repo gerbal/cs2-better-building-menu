@@ -672,8 +672,8 @@
   width: 100%;
 }
 
-// Placement / access / connections / lot flags and provenance. Chips rather
-// than a sentence, so a building with twelve flags stays scannable.
+// Upgrades and provenance. Chips rather than a sentence, so a building with
+// many upgrades stays scannable.
 .rowFlagGroup {
   display: flex;
   flex-direction: row;
@@ -696,16 +696,6 @@
   font-size: var(--fontSizeXS);
   line-height: 15rem;
   white-space: nowrap;
-}
-
-.rowFlagGroup[data-flag-group="placement"] .rowFlag {
-  color: var(--accentColorNormal);
-  background-color: rgba(255, 255, 255, 0.12);
-}
-
-// Lot internals are the least decision-relevant, so they recede.
-.rowFlagGroup[data-flag-group="lot"] .rowFlag {
-  opacity: 0.65;
 }
 
 .rowProvenance {

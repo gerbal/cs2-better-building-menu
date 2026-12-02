@@ -83,22 +83,22 @@ describe("Filter chips", () => {
   });
 
   it("still chips an all-selected group that IS narrowing", () => {
-    // A selection stranded by a menu switch: "Require road" carried into
-    // Landscaping, where nothing has BuildingFlags, is the group's ONLY
-    // option — all selected, and excluding everything. Its chip has to stay.
+    // A selection stranded by a menu switch: "European" carried into
+    // Landscaping, where nothing has a theme, is the group's ONLY option —
+    // all selected, and excluding everything. Its chip has to stay.
     const stranded = {
       hasSelection: true,
       groups: [
         {
-          id: "placement",
-          label: "Placement",
+          id: "theme",
+          label: "Theme",
           narrowing: true,
-          options: [{ id: "RequireRoad", label: "Require road", selected: true }],
+          options: [{ id: "European", label: "European", selected: true }],
         },
       ],
     };
 
-    assert.deepEqual(buildFilterChips({ facets: stranded }).map((chip) => chip.label), ["Require road"]);
+    assert.deepEqual(buildFilterChips({ facets: stranded }).map((chip) => chip.label), ["European"]);
   });
 
   it("still chips a group where only some options are selected", () => {
