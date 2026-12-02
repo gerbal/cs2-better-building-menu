@@ -7,7 +7,6 @@
 export const SORT_COLUMNS = [
   "Default",
   "Name",
-  "Category",
   "ConstructionCost",
   "Upkeep",
   "Workers",

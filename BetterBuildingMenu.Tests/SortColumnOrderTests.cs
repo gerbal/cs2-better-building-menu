@@ -52,7 +52,7 @@ namespace BetterBuildingMenu.Tests
 		/// <summary>Every column the picker offers, the alias and casings a caller could send, and ids that name none.</summary>
 		internal static readonly string[] Candidates =
 		{
-			"Default", "default", "Name", "Category", "ConstructionCost", "Cost", "Upkeep", "Workers",
+			"Default", "default", "Name", "ConstructionCost", "Cost", "Upkeep", "Workers",
 			"Capacity", "LotWidth", "LotDepth", "BuildingLevel", "HasParking", "Unknown", "",
 		};
 
@@ -99,8 +99,6 @@ namespace BetterBuildingMenu.Tests
 		[InlineData("Name", true, "Zoo,TwinA,TwinB,Market,Depot,Clinic,clinic,Beta,Alley3,Alley10 / TwinA,TwinB,Zoo,Beta,Alley3,Alley10,Depot,Clinic,clinic,Market / Alley3,Alley10,Beta,Market,TwinA")]
 		[InlineData(" Name ", false, "Alley3,Alley10,Beta,Clinic,clinic,Depot,Market,TwinA,TwinB,Zoo / TwinA,TwinB,Zoo,Alley3,Alley10,Beta,Depot,Clinic,clinic,Market / Alley3,Alley10,Beta,Market,TwinA")]
 		[InlineData(" Name ", true, "Zoo,TwinA,TwinB,Market,Depot,Clinic,clinic,Beta,Alley3,Alley10 / TwinA,TwinB,Zoo,Beta,Alley3,Alley10,Depot,Clinic,clinic,Market / Alley3,Alley10,Beta,Market,TwinA")]
-		[InlineData("Category", false, "Market,Zoo,TwinA,TwinB,Alley3,Depot,Beta,Alley10,Clinic,clinic / TwinA,TwinB,Zoo,Alley3,Beta,Alley10,Depot,Clinic,clinic,Market / Alley3,Alley10,Beta,Market,TwinA")]
-		[InlineData("Category", true, "Clinic,clinic,Alley3,Depot,Beta,Alley10,Zoo,TwinA,TwinB,Market / TwinA,TwinB,Zoo,Alley3,Beta,Alley10,Depot,Clinic,clinic,Market / Alley3,Alley10,Beta,Market,TwinA")]
 		[InlineData("ConstructionCost", false, "Depot,TwinA,TwinB,Market,Clinic,clinic,Beta,Zoo,Alley3,Alley10 / TwinA,TwinB,Zoo,Beta,Alley3,Alley10,Depot,Clinic,clinic,Market / Alley3,Alley10,Beta,Market,TwinA")]
 		[InlineData("ConstructionCost", true, "Zoo,Clinic,clinic,Beta,TwinA,TwinB,Market,Depot,Alley3,Alley10 / TwinA,TwinB,Zoo,Beta,Alley3,Alley10,Depot,Clinic,clinic,Market / Alley3,Alley10,Beta,Market,TwinA")]
 		[InlineData("constructioncost", false, "Depot,TwinA,TwinB,Market,Clinic,clinic,Beta,Zoo,Alley3,Alley10 / TwinA,TwinB,Zoo,Beta,Alley3,Alley10,Depot,Clinic,clinic,Market / Alley3,Alley10,Beta,Market,TwinA")]
@@ -129,11 +127,11 @@ namespace BetterBuildingMenu.Tests
 			Assert.Equal(expected, OrderOf(column, descending));
 
 		[Theory]
-		[InlineData("set", "Default,default,Name,Category,ConstructionCost,Cost,Upkeep,Workers,Capacity,LotWidth,LotDepth,BuildingLevel,HasParking,Unknown,''")]
+		[InlineData("set", "Default,default,Name,ConstructionCost,Cost,Upkeep,Workers,Capacity,LotWidth,LotDepth,BuildingLevel,HasParking,Unknown,''")]
 		[InlineData("set by category", "Default,default,Name,ConstructionCost,Cost,Upkeep,Workers,Capacity,LotWidth,LotDepth,BuildingLevel,Unknown,''")]
 		[InlineData("priority only", "")]
 		[InlineData("name case only", "Default,default,Name,Unknown,''")]
-		[InlineData("category case only", "Category")]
+		[InlineData("category case only", "")]
 		[InlineData("cost absent against zero", "ConstructionCost,Cost")]
 		[InlineData("parking count", "HasParking")]
 		[InlineData("one row", "")]
