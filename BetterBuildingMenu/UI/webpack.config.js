@@ -67,6 +67,10 @@ module.exports = (env, argv) => {
                   auto: true,
                   exportLocalsConvention: "camelCase",
                   localIdentName: "[local]_[hash:base64:3]",
+                  // Every UI mod's classes share one document. The hash covers the file's
+                  // path and the class name, so a sibling mod built from the same template
+                  // would draw identical names; the salt makes ours ours.
+                  localIdentHashSalt: "BetterBuildingMenu",
                 },
               },
             },
