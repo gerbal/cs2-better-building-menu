@@ -9,7 +9,14 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 MOD_NAME="BetterBuildingMenu"
 PROJECT_DIR="$SCRIPT_DIR/BetterBuildingMenu"
 UI_DIR="$PROJECT_DIR/UI"
-BUILD_CONFIG="${CS2_BUILD_CONFIG:-Debug}"
+action="${1:-all}"
+# A package is what ships, so it is Release unless CS2_BUILD_CONFIG says otherwise; building
+# and testing default to Debug. A Debug DLL in a release turns on the audit logging.
+case "$action" in
+    package|deploy) DEFAULT_CONFIG=Release ;;
+    *) DEFAULT_CONFIG=Debug ;;
+esac
+BUILD_CONFIG="${CS2_BUILD_CONFIG:-$DEFAULT_CONFIG}"
 DLL="$PROJECT_DIR/bin/$BUILD_CONFIG/net48/$MOD_NAME.dll"
 UI_BUILD="$UI_DIR/build"
 PACKAGE_DIR="$SCRIPT_DIR/artifacts/$MOD_NAME"
@@ -59,7 +66,8 @@ run_tests() {
 
 package_artifacts() {
     echo "=== Packaging $MOD_NAME ==="
-    [ -f "$DLL" ] || { echo "ERROR: backend DLL missing; run '$0 backend' first." >&2; exit 1; }
+    [ -f "$DLL" ] || { echo "ERROR: $BUILD_CONFIG backend DLL missing; run 'CS2_BUILD_CONFIG=$BUILD_CONFIG $0 backend' first." >&2; exit 1; }
+    echo "Packaging the $BUILD_CONFIG build: $DLL"
     [ -f "$UI_BUILD/$MOD_NAME.mjs" ] || { echo "ERROR: UI bundle missing; run '$0 ui' first." >&2; exit 1; }
     [ -f "$UI_BUILD/$MOD_NAME.css" ] || { echo "ERROR: UI stylesheet missing; run '$0 ui' first." >&2; exit 1; }
 
@@ -127,7 +135,6 @@ deploy_isolated() {
     echo "Successor deployed to isolated target: $target"
 }
 
-action="${1:-all}"
 case "$action" in
     backend) build_backend ;;
     ui) build_ui ;;

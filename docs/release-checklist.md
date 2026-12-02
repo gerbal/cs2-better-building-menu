@@ -31,13 +31,14 @@ From the repository root:
 ./build.sh test                          # xUnit on net10; starts no game process
 (cd BetterBuildingMenu/UI && npm ci --ignore-scripts && npm test)
 CS2_BUILD_CONFIG=Release ./build.sh all
-CS2_BUILD_CONFIG=Release ./build.sh package
+./build.sh package
 ```
 
 - The UI step typechecks the source and tests, lints, then runs the unit and
   render suites.
-- `package` writes `artifacts/BetterBuildingMenu/`. Give it the same
-  `CS2_BUILD_CONFIG` as the build, or it copies whatever Debug DLL is on disk.
+- `package` writes `artifacts/BetterBuildingMenu/` from the Release build unless
+  `CS2_BUILD_CONFIG` names another, and prints which DLL it packaged. With no Release
+  build on disk it stops rather than package the Debug one.
 
 ## Deploy
 
