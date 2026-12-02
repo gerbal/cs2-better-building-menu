@@ -1,4 +1,6 @@
-﻿using Colossal.Reflection;
+﻿using BetterBuildingMenu.Domain;
+
+using Colossal.Reflection;
 using Colossal.UI.Binding;
 using Game.UI;
 
@@ -17,14 +19,14 @@ namespace BetterBuildingMenu.Utilities
 #nullable enable
     public abstract partial class ExtendedUISystemBase : UISystemBase
     {
-        private readonly List<Action> _updateCallbacks = new();
+        // Each binding's flush is its own stage: one that throws is logged once and costs only
+        // itself, where before it stopped the other bindings and the game's own flush every frame.
+        private readonly FrameStages _bindingFlushes = new((key, ex) =>
+            Mod.Log.Error(ex, $"Flushing binding {key} failed; it is skipped until it recovers"));
 
         protected override void OnUpdate()
         {
-            foreach (var action in _updateCallbacks)
-            {
-                action();
-            }
+            _bindingFlushes.RunAll();
 
             base.OnUpdate();
         }
@@ -35,7 +37,7 @@ namespace BetterBuildingMenu.Utilities
 
             AddBinding(helper.Binding);
 
-            _updateCallbacks.Add(helper.ForceUpdate);
+            _bindingFlushes.Add(key, helper.ForceUpdate);
 
             return helper;
         }
@@ -48,7 +50,7 @@ namespace BetterBuildingMenu.Utilities
             AddBinding(helper.Binding);
             AddBinding(trigger);
 
-            _updateCallbacks.Add(helper.ForceUpdate);
+            _bindingFlushes.Add(key, helper.ForceUpdate);
 
             return helper;
         }

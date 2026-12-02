@@ -56,6 +56,8 @@ namespace BetterBuildingMenu.Systems
 		// One full pass per settled burst of dictionary changes, on the next update for
 		// a language change. See OnActiveDictionaryChanged.
 		private readonly LocaleReindexPolicy _localeReindex = new(TimeSpan.FromSeconds(1));
+		private readonly PartialPassRecovery _partialPassRecovery = new(TimeSpan.FromMinutes(5));
+		private bool _fullPassAfterFailedPartial;
 		private static readonly System.Diagnostics.Stopwatch IndexClock = System.Diagnostics.Stopwatch.StartNew();
 		private UniqueAssetTrackingSystem? _uniqueAssets;
 		// Every indexed prefab the game flags Unique, rebuilt with the index. The
@@ -318,6 +320,12 @@ namespace BetterBuildingMenu.Systems
 				RunIndex(true);
 			}
 
+			if (_fullPassAfterFailedPartial)
+			{
+				_fullPassAfterFailedPartial = false;
+				RunIndex(true);
+			}
+
 			switch (_localeReindex.TakeDue(IndexClock.Elapsed))
 			{
 				case LocaleReindexDecision.Immediate:
@@ -549,12 +557,32 @@ namespace BetterBuildingMenu.Systems
 
 				return false;
 			}
+			catch (Exception ex)
+			{
+				// A partial pass builds into the published index, so one that threw may have
+				// left it half-edited. A full pass on the next update rebuilds it, rate-limited
+				// so a fault that recurs on every change cannot freeze the game each time.
+				// See docs/indexing.md, "A pass that fails".
+				var recover = _partialPassRecovery.ShouldRecover(IndexClock.Elapsed);
+				Mod.Log.Error(ex, recover
+					? "Partial prefab indexing failed; a full pass follows on the next update"
+					: "Partial prefab indexing failed again; the index is rebuilt at the next full pass");
+				_fullPassAfterFailedPartial |= recover;
+
+				return false;
+			}
 
 			// A full pass publishes the index it built; a partial pass built into the
 			// published one, so this assigns it to itself.
 			built.IsReady = true;
 			Index = built;
 			BumpContent();
+
+			// Any full pass that succeeds is the rebuild a failed partial pass asked for.
+			if (full)
+			{
+				_fullPassAfterFailedPartial = false;
+			}
 
 			// Rescan the placed uniques against the city that just loaded: the
 			// tracker's loaded-asset events may already have run this frame, and a
