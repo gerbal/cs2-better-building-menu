@@ -233,9 +233,11 @@ export function getBuildingProvenanceChips(
 }
 
 /**
- * What a building gives the city, in the game's own words: vanilla ships one for
- * every LeisureProviderData enum name, so there is no second vocabulary to
- * invent. The fallback splits the enum name rather than guess a nicer word.
+ * What a building gives the city, in the game's own words, so there is no second
+ * vocabulary to invent. LEISURE_TYPE is the fuller word but covers only seven
+ * types; LEISURE_APPEAL_TYPE covers every LeisureType, including the five 1.7.0
+ * added (CityPark2 is "City Park"). The last resort splits the enum name rather
+ * than guess a nicer word.
  */
 export function leisureLabel(
   leisureType: string | null | undefined,
@@ -249,5 +251,9 @@ export function leisureLabel(
 
   const spelled = name.replace(/([a-z0-9])([A-Z])/g, "$1 $2");
 
-  return translate(`Properties.LEISURE_TYPE[${name}]`, null) ?? spelled;
+  return (
+    translate(`Properties.LEISURE_TYPE[${name}]`, null) ??
+    translate(`Properties.LEISURE_APPEAL_TYPE[${name}]`, null) ??
+    spelled
+  );
 }
