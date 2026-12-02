@@ -1,5 +1,5 @@
 import { trigger } from "cs2/api";
-import { useValue } from "mods/panelValue";
+import { useValue, useValueOf } from "mods/panelValue";
 import { Button } from "cs2/ui";
 import classNames from "classnames";
 import type { SortColumn } from "domain/buildingCatalogContracts";
@@ -54,6 +54,7 @@ import {
   VanillaSelected$,
   send,
   sendSort,
+  type BuildingCatalogBindingPage,
 } from "mods/bindings";
 import styles from "./controlPane.module.scss";
 
@@ -62,12 +63,14 @@ import styles from "./controlPane.module.scss";
  * mirroring vanilla's tool-options column, holding everything that acts on the
  * catalog — what narrows it, how it is grouped and ordered, what shape it draws.
  */
+const NO_COLUMNS: string[] = [];
+const reorderableOf = (page: BuildingCatalogBindingPage | null | undefined): string[] =>
+  page?.reorderableSortColumns ?? NO_COLUMNS;
+
 export const ControlPane = memo(function ControlPane() {
   const label = useLabel();
   const sortColumn = useValue(BuildingCatalogSortColumn$) ?? "Name";
   const descending = useValue(BuildingCatalogSortDescending$) ?? false;
-  // Only for which sort fields can act on these results; see BuildingCatalogPage.
-  const catalogPage = useValue(BuildingCatalog$);
   // The dimension ids that can act on the current menu. C# judges it over the
   // whole menu set; an empty list means it has not said yet.
   const offeredDimensions = useValue(AssetMenuGroupDimensions$) ?? [];
@@ -75,7 +78,9 @@ export const ControlPane = memo(function ControlPane() {
   const thenBy = (useValue(BuildingCatalogThenBy$) || "none") as GroupDimensionId;
   // The fields that can actually reorder these results. The picker drops the
   // rest rather than offering a control that cannot act.
-  const reorderableSortColumns = catalogPage?.reorderableSortColumns ?? [];
+  // The page is read for this field alone, so a page that changes nothing else
+  // (a scroll, a search) does not redraw the pane. See BuildingCatalogPage.
+  const reorderableSortColumns = useValueOf(BuildingCatalog$, reorderableOf);
   const currentSearch = useValue(CurrentSearch$);
   const facets = useValue(AssetMenuFacets$);
   const metricRanges = useValue(BuildingCatalogMetricRanges$);

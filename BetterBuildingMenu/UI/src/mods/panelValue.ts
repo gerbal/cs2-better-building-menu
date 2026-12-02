@@ -40,19 +40,39 @@ export function setPanelFrozen(panel: PanelFreeze, frozen: boolean): void {
  * an update equal to the last one skipped (see domain/bindingValue). Every file
  * inside the kept menu reads bindings through this; see bindingReadContract.test.
  */
+const whole = <T,>(value: T): T => value;
+
 export function useValue<T>(binding: ValueBinding<T>): T {
+  return useValueOf(binding, whole);
+}
+
+/**
+ * useValue for one part of a binding: the component re-renders only when what
+ * `select` returns changes, compared the way the game compares a delivered value.
+ * For a large value read for one field, such as the catalog page.
+ */
+export function useValueOf<T, S>(binding: ValueBinding<T>, select: (value: T) => S): S {
   const panel = useContext(PanelFreezeContext);
   const subscription = useMemo(() => binding.subscribe(), [binding]);
-  const [value, setValue] = useState<T>(() => deliveredValue(subscription.value));
-  const delivered = useRef<T>(value);
+  // Read through a ref, so an inline selector does not resubscribe every render.
+  const selectRef = useRef(select);
+  selectRef.current = select;
+  const [value, setValue] = useState<S>(() => deliveredValue(select(subscription.value)));
+  const delivered = useRef<S>(value);
 
   useEffect(() => {
     const apply = (next: T) => {
-      if (panel?.frozen || sameDeliveredValue(delivered.current, next)) {
+      if (panel?.frozen) {
         return;
       }
 
-      delivered.current = deliveredValue(next);
+      const part = selectRef.current(next);
+
+      if (sameDeliveredValue(delivered.current, part)) {
+        return;
+      }
+
+      delivered.current = deliveredValue(part);
       setValue(delivered.current);
     };
     const thawed = () => apply(subscription.value);

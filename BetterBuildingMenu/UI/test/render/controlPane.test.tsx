@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { afterEach, beforeEach, describe, it } from "node:test";
+import { Profiler } from "react";
 import { act } from "react-test-renderer";
 import { renderHtml, entry, catalogPage, count } from "../harness/render";
 import { resetBindings, triggers } from "../harness/stubs/cs2-api";
@@ -232,3 +233,46 @@ describe("the control pane's second grouping", () => {
   });
 });
 
+
+describe("what a new catalog page re-renders in the control pane", () => {
+  const tree = mountEach();
+
+  beforeEach(() => {
+    resetBindings();
+    resetAssetMenuView();
+    seed();
+  });
+
+  afterEach(() => resetLocale());
+
+  it("nothing, when the fields that can reorder it are unchanged", () => {
+    // The pane reads the page only for reorderableSortColumns. Every page a
+    // scroll or a search publishes would otherwise redraw the whole pane.
+    let commits = 0;
+    tree.mount(
+      <Profiler id="pane" onRender={() => commits++}>
+        <ControlPane />
+      </Profiler>
+    );
+    const afterMount = commits;
+
+    act(() => seedBinding(BuildingCatalog$, catalogPage([entry(2), entry(3)], { reorderableSortColumns: ["Name", "ConstructionCost"] })));
+    act(() => seedBinding(BuildingCatalog$, catalogPage([entry(4)], { offset: 100, reorderableSortColumns: ["Name", "ConstructionCost"] })));
+
+    assert.equal(commits, afterMount);
+  });
+
+  it("redraws the sort picker when they change", () => {
+    let commits = 0;
+    tree.mount(
+      <Profiler id="pane" onRender={() => commits++}>
+        <ControlPane />
+      </Profiler>
+    );
+    const afterMount = commits;
+
+    act(() => seedBinding(BuildingCatalog$, catalogPage([entry(2)], { reorderableSortColumns: ["Name"] })));
+
+    assert.ok(commits > afterMount);
+  });
+});
