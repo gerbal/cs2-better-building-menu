@@ -9,7 +9,6 @@ import {
   searchEverythingCommand,
   setAssetMenuCatalogWidthCommand,
   setAssetMenuCategoryCommand,
-  setAssetMenuCommand,
   setAssetMenuHeightCommand,
   setAssetMenuSchoolTierCommand,
   setAssetMenuStripTabCommand,
@@ -25,7 +24,6 @@ describe("commands to C#", () => {
       [
         setCurrentPrefabCommand(17),
         searchEverythingCommand(),
-        setAssetMenuCommand("Parks"),
         setAssetMenuCategoryCommand("SmallRoads"),
         setAssetMenuStripTabCommand("branch"),
         setAssetMenuSchoolTierCommand(2),
@@ -42,7 +40,6 @@ describe("commands to C#", () => {
       [
         { method: "SetCurrentPrefab", args: [17] },
         { method: "SearchEverything", args: [] },
-        { method: "SetAssetMenu", args: ["Parks"] },
         { method: "SetAssetMenuCategory", args: ["SmallRoads"] },
         { method: "SetAssetMenuStripTab", args: ["branch"] },
         { method: "SetAssetMenuSchoolTier", args: [2] },

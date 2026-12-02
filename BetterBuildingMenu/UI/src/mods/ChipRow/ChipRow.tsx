@@ -11,7 +11,7 @@ import {
   vanillaCategoryNameKeys,
   vanillaMenuNameKeys,
 } from "domain/vanillaServiceLabels";
-import { clearAssetMenuScopeCommand, setAssetMenuCategoryCommand, setAssetMenuCommand } from "domain/commands";
+import { clearAssetMenuScopeCommand, setAssetMenuCategoryCommand } from "domain/commands";
 import { useLabel } from "mods/useLabel";
 import styles from "./chipRow.module.scss";
 import {
@@ -19,11 +19,10 @@ import {
   AssetMenuCategories$,
   AssetMenuCategory$,
   AssetMenuCategoryCounts$,
-  AssetMenus$,
   send,
 } from "mods/bindings";
 
-/** One row of a picker: an id to fire, an icon to draw, a name to read. */
+/** One row of the category picker: an id to fire, an icon to draw, a name to read. */
 interface VanillaBuildMenuTab {
   id: string;
   icon: string;
@@ -36,7 +35,9 @@ interface VanillaBuildMenuTab {
  * that record them live in the control pane beside the results.
  */
 
-type PickerId = "menuCategory" | "menu" | null;
+// Only the category has a picker. The menu is picked from the toolbar, which is
+// always on screen; a second list of the same menus here was a duplicate path.
+type PickerId = "menuCategory" | null;
 
 export const ChipRow = () => {
   const { translate } = useLocalization();
@@ -47,7 +48,6 @@ export const ChipRow = () => {
   const menuCategory = useValue(AssetMenuCategory$) ?? "";
   const menuCategories = useValue(AssetMenuCategories$) ?? [];
   const menuCategoryCounts = useValue(AssetMenuCategoryCounts$) ?? [];
-  const menus = useValue(AssetMenus$) ?? [];
 
   const scopedToMenu = isScopedToMenu(menu);
 
@@ -70,25 +70,33 @@ export const ChipRow = () => {
   const togglePicker = (id: Exclude<PickerId, null>) =>
     setPicker((current) => (current === id ? null : id));
 
+  // A chip with a picker opens it; one without (the menu) is a plain label.
   const renderBreadcrumb = (
-    id: Exclude<PickerId, null>,
+    id: "menu" | "menuCategory",
     text: string,
     active: boolean,
-    onClear: (() => void) | null
+    onClear: (() => void) | null,
+    pickable: boolean
   ) => (
     <div className={classNames(styles.chip, styles.breadcrumb, active && styles.breadcrumbActive)} key={id}>
-      <Button
-        className={styles.breadcrumbLabel}
-        variant="icon"
-        onSelect={() => togglePicker(id)}
-        aria-label={text}
-        title={text}
-      >
-        <span className={styles.chipText}>{text}</span>
-        {/* U+25BC, not the small U+25BE — the game's font stack has no small
-            triangles, so the breadcrumb carets drew as notdef boxes. */}
-        <span className={styles.caret} aria-hidden="true">▼</span>
-      </Button>
+      {pickable ? (
+        <Button
+          className={styles.breadcrumbLabel}
+          variant="icon"
+          onSelect={() => togglePicker("menuCategory")}
+          aria-label={text}
+          title={text}
+        >
+          <span className={styles.chipText}>{text}</span>
+          {/* U+25BC, not the small U+25BE — the game's font stack has no small
+              triangles, so the breadcrumb carets drew as notdef boxes. */}
+          <span className={styles.caret} aria-hidden="true">▼</span>
+        </Button>
+      ) : (
+        <span className={styles.breadcrumbStatic} title={text}>
+          <span className={styles.chipText}>{text}</span>
+        </span>
+      )}
       {onClear && (
         <Button
           className={styles.chipRemove}
@@ -102,14 +110,6 @@ export const ChipRow = () => {
     </div>
   );
 
-  // In the order the index sends them, which is the bottom bar's: toolbar group
-  // first, then priority. A re-sort by priority alone would undo the groups.
-  const menuTabs: VanillaBuildMenuTab[] = menus.map((entry) => ({
-    id: entry.id,
-    icon: entry.icon,
-    toolTip: menuLabel(entry.id),
-  }));
-
   // The categories the strip shows. It hides one with nothing behind it, and
   // this is the same choice reached another way, so it is left out here too.
   const categoryTabs: VanillaBuildMenuTab[] = visibleCategories(menuCategories, menuCategoryCounts).map((category) => ({
@@ -118,20 +118,12 @@ export const ChipRow = () => {
     toolTip: categoryLabel(category.id),
   }));
 
-  const openList = picker === "menuCategory"
-    ? categoryTabs
-    : picker === "menu"
-      ? menuTabs
-      : null;
+  const openList = picker === "menuCategory" ? categoryTabs : null;
 
-  const isChosen = (id: string) => (picker === "menuCategory" ? id === menuCategory : id === menu);
+  const isChosen = (id: string) => id === menuCategory;
 
   const choose = (id: string) => {
-    fire(
-      picker === "menuCategory"
-        ? setAssetMenuCategoryCommand(id)
-        : setAssetMenuCommand(id)
-    );
+    fire(setAssetMenuCategoryCommand(id));
     setPicker(null);
   };
 
@@ -151,8 +143,9 @@ export const ChipRow = () => {
           && renderBreadcrumb(
             "menu",
             scopedToMenu ? menuLabel(menu) : allMenusLabel,
-            picker === "menu",
-            scopedToMenu ? () => fire(clearAssetMenuScopeCommand()) : null
+            false,
+            scopedToMenu ? () => fire(clearAssetMenuScopeCommand()) : null,
+            false
           )}
 
         {/* The category within it, which the strip also picks. Two ways to one
@@ -163,7 +156,8 @@ export const ChipRow = () => {
             "menuCategory",
             menuCategory === "" ? allCategoriesLabel : categoryLabel(menuCategory),
             picker === "menuCategory",
-            menuCategory === "" ? null : () => fire(setAssetMenuCategoryCommand(""))
+            menuCategory === "" ? null : () => fire(setAssetMenuCategoryCommand("")),
+            true
           )}
 
       </div>

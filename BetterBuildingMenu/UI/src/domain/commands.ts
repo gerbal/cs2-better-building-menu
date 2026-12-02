@@ -55,7 +55,6 @@ export const clearAssetMenuFiltersCommand = (): Command => createTriggerCommand(
 
 // --- The menu and its strip -------------------------------------------------
 
-export const setAssetMenuCommand = (menu: string): Command => createTriggerCommand("SetAssetMenu", menu);
 export const setAssetMenuCategoryCommand = (category: string): Command => createTriggerCommand("SetAssetMenuCategory", category);
 export const setAssetMenuStripTabCommand = (tab: string): Command => createTriggerCommand("SetAssetMenuStripTab", tab);
 export const setAssetMenuSchoolTierCommand = (tier: number): Command => createTriggerCommand("SetAssetMenuSchoolTier", tier);

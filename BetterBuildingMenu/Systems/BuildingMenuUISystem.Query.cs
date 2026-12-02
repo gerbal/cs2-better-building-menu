@@ -30,16 +30,6 @@ namespace BetterBuildingMenu.Systems
 		private void SetAssetMenuSchoolTier(int tier) => Apply(_assetMenu.SelectSchoolTier(tier));
 
 		/// <summary>
-		/// Scopes the asset menu to a vanilla menu chosen from the filters.
-		/// </summary>
-		/// <remarks>
-		/// The same state a bottom-bar icon sets, reached the other way, so the view the menu
-		/// chip names stays reachable without the shortcut. Deliberately not VanillaMenuSelected:
-		/// that one answers the game, this one answers a player already inside the asset menu.
-		/// </remarks>
-		private void SetAssetMenu(string menuName) => Apply(_assetMenu.SelectMenu(menuName), navigation: true);
-
-		/// <summary>
 		/// Drops the vanilla-menu scope and shows the whole catalog.
 		/// </summary>
 		/// <remarks>
@@ -55,7 +45,6 @@ namespace BetterBuildingMenu.Systems
 			_AssetMenuCategoriesBinding.Value = _indexer.Index.GetMenuCategories(
 				string.IsNullOrEmpty(_assetMenu.Menu) ? null : _assetMenu.Menu).ToArray();
 			_AssetMenuBinding.Value = _assetMenu.Menu;
-			_AssetMenusBinding.Value = _indexer.Index.Menus.AssetMenus().ToArray();
 			_AssetMenuCategoryBinding.Value = _assetMenu.Category;
 			_AssetMenuSchoolTierBinding.Value = _assetMenu.SchoolTier;
 			_AssetMenuStripTabBinding.Value = _assetMenu.Query.StripTabs?.ToArray() ?? Array.Empty<string>();

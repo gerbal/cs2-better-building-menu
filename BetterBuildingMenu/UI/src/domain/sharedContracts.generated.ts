@@ -89,7 +89,6 @@ export interface TriggerArgs {
   ResetAssetMenu: [];
   SearchChanged: [string];
   SearchEverything: [];
-  SetAssetMenu: [string];
   SetAssetMenuCatalogWidth: [number];
   SetAssetMenuCategory: [string];
   SetAssetMenuHeight: [number];

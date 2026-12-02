@@ -73,12 +73,6 @@ namespace BetterBuildingMenu
 		[SettingsUISection(SETTINGS, BEHAVIOR)]
 		public bool ReplaceVanillaBuildMenu { get; set; } = true;
 
-		// A search that finds nothing in the current section offers to widen by
-		// default rather than widening on its own, so the section scope is not
-		// silently discarded. Players who mostly search globally can flip it.
-		[SettingsUISection(SETTINGS, BEHAVIOR)]
-		public bool AutoWidenSearch { get; set; }
-
 		/// <summary>
 		/// Grid tile width, in the units the tile label budget also uses: the single number the
 		/// tile and its label both size themselves from.
@@ -98,7 +92,6 @@ namespace BetterBuildingMenu
 			ControlPaneShown = true;
 			AssetMenuViewMode = Domain.AssetMenuViewMode.None;
 			ReplaceVanillaBuildMenu = true;
-			AutoWidenSearch = false;
 			AssetMenuTileSize = DefaultTileSize;
 		}
 	}
