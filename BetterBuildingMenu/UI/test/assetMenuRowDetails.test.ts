@@ -354,6 +354,24 @@ describe("leisureLabel", () => {
     assert.equal(leisureLabel("CityPark", translate), "Outdoor recreation");
   });
 
+  it("falls back to the game's appeal word for types with no leisure-type string", () => {
+    // 1.7.0 added CityPark2, Zoo, NatureReserve, AmusementPark and Amenities
+    // with only a Properties.LEISURE_APPEAL_TYPE string (as Attractions,
+    // Relaxation and Sightseeing always had), so without this CityPark2 reads
+    // "City Park2". The fuller LEISURE_TYPE word still wins where it exists.
+    const strings: Record<string, string> = {
+      "Properties.LEISURE_APPEAL_TYPE[CityPark2]": "City Park",
+      "Properties.LEISURE_APPEAL_TYPE[Zoo]": "Zoo",
+      "Properties.LEISURE_TYPE[CityPark]": "Outdoor Recreation",
+      "Properties.LEISURE_APPEAL_TYPE[CityPark]": "Outdoor",
+    };
+    const translate = (key: string) => strings[key] ?? null;
+
+    assert.equal(leisureLabel("CityPark2", translate), "City Park");
+    assert.equal(leisureLabel("Zoo", translate), "Zoo");
+    assert.equal(leisureLabel("CityPark", translate), "Outdoor Recreation");
+  });
+
   it("spells the enum out when the game has no string for it", () => {
     // Wrong-ish English, right about which value it is — better than a blank
     // where a card promised a fact.
