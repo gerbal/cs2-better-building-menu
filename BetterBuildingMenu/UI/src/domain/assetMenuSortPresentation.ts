@@ -25,7 +25,6 @@ const SORT_LABELS: Readonly<Record<SortColumn, string>> = {
   // derivable from nothing the player can see — hence "Default".
   Default: "Default",
   Name: "Name",
-  Category: "Category",
   ConstructionCost: "Cost",
   Upkeep: "Upkeep",
   Workers: "Workers",

@@ -81,7 +81,6 @@ describe("Asset menu sort presentation", () => {
         // Default leads: it is the game's own order and where the asset menu opens.
         ["Default", "Default"],
         ["Name", "Name"],
-        ["Category", "Category"],
         ["ConstructionCost", "Cost"],
         ["Upkeep", "Upkeep"],
         ["Workers", "Workers"],

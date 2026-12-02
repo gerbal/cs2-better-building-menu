@@ -21,7 +21,6 @@ describe("the metric a sort is ordering by", () => {
   it("shows nothing for the sorts the tile already displays", () => {
     // The name is on the tile; a badge repeating it fills no gap.
     assert.equal(sortedMetricFor("Name"), null);
-    assert.equal(sortedMetricFor("Category"), null);
     assert.equal(sortedMetricFor(null), null);
     assert.equal(sortedMetricFor(undefined), null);
   });

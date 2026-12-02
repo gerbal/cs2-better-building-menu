@@ -58,7 +58,8 @@ namespace BetterBuildingMenu.Domain
 			// First, and the default.
 			Default,
 			Name,
-			Text("Category", entry => entry.Category),
+			// No "Category": it sorted by Find It's own taxonomy while "Group by Category" means the
+			// game's, and grouping already orders by category.
 			Measure("ConstructionCost", BuildingCatalogMetrics.Cost, "Cost"),
 			Measure("Upkeep", BuildingCatalogMetrics.Upkeep),
 			Measure("Workers", BuildingCatalogMetrics.Workers),
