@@ -12,6 +12,8 @@ export const CONTENT_FACET_ID = "content" satisfies FacetId;
 
 /** Base game — the game's own Vanilla toggle owns it. */
 export const CONTENT_VANILLA = "vanilla";
+/** Mod assets — the game's own Mods toggle owns it. */
+export const CONTENT_MODS = "mods";
 /** A creator pack, then "index:version". */
 export const CONTENT_PACK_PREFIX = "pack:";
 /** A DLC shipping no pack, then its numeric id. Ours to filter. */
@@ -80,16 +82,19 @@ export function isContentFacetCommand(command: Command | null | undefined): comm
   return command?.method === "ToggleAssetMenuFacet" && command.args[0] === CONTENT_FACET_ID;
 }
 
-export type ContentOptionKind = "vanilla" | "pack" | "dlc";
+export type ContentOptionKind = "vanilla" | "mods" | "pack" | "dlc";
 
 /**
- * Which piece of state owns this option. Content is one axis over three of
+ * Which piece of state owns this option. Content is one axis over four of
  * them, and the prefix is how a click finds its owner without the rail knowing
  * anything about packs or DLC. C# mints the ids — see Domain/ContentOption.cs.
  */
 export function contentOptionKind(optionId: string): ContentOptionKind {
   if (optionId === CONTENT_VANILLA) {
     return "vanilla";
+  }
+  if (optionId === CONTENT_MODS) {
+    return "mods";
   }
 
   return optionId.startsWith(CONTENT_DLC_PREFIX) ? "dlc" : "pack";

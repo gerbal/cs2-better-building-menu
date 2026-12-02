@@ -102,5 +102,7 @@ export const TOOLBAR_TRIGGER_GROUP = "toolbar";
 export const CLEAR_ASSET_SELECTION_TRIGGER = "clearAssetSelection";
 /** The filter row's Vanilla toggle; takes its new state. */
 export const SET_VANILLA_SELECTED_TRIGGER = "setVanillaSelected";
+/** The filter row's Mods toggle; takes its new state. */
+export const SET_MODS_SELECTED_TRIGGER = "setModsSelected";
 /** The filter row's pack selection; takes the selected packs' entities. */
 export const SET_SELECTED_ASSET_PACKS_TRIGGER = "setSelectedAssetPacks";

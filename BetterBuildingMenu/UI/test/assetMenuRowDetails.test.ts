@@ -68,46 +68,43 @@ describe("Provenance", () => {
     // grouping's heading) and writes it beside the raw id. The Content facet
     // cannot name it: it lists a DLC only when no pack speaks for it.
     assert.deepEqual(
-      getBuildingProvenanceChips({ dlcId: "2427741", sourceLabel: "Landmark Buildings" }, () => null),
+      getBuildingProvenanceChips({ dlcId: "2427741", sourceLabel: "Landmark Buildings" }),
       [{ label: "DLC", value: "Landmark Buildings" }]
     );
-  });
-
-  it("does not ask the facets for a DLC or a pack: no group carries them", () => {
-    // C# publishes the content group as "content", its options keyed
-    // "dlc:<id>" and never a pack; a lookup by "dlc" or "assetPack" was dead.
-    const asked: string[] = [];
-    const resolve = (groupId: string) => {
-      asked.push(groupId);
-      return null;
-    };
-
-    getBuildingProvenanceChips({ dlcId: "2427741", sourceLabel: "Landmark Buildings", assetPacks: ["P"] }, resolve);
-
-    assert.deepEqual(asked.filter((id) => id === "dlc" || id === "assetPack"), []);
   });
 
   it("names a pack the way vanilla's pack filter does: Assets.NAME[<pack prefab>]", () => {
     const names: Record<string, string> = { "Assets.NAME[BridgesAndPortsPack]": "Bridges & Ports" };
     const translate = (key: string) => names[key] ?? null;
 
-    assert.deepEqual(getBuildingProvenanceChips({ assetPacks: ["BridgesAndPortsPack", "Unnamed"] }, () => null, translate), [
+    assert.deepEqual(getBuildingProvenanceChips({ assetPacks: ["BridgesAndPortsPack", "Unnamed"] }, translate), [
       { label: "Pack", value: "Bridges & Ports, Unnamed" },
     ]);
   });
 
   it("draws no DLC chip for the game's base-game and invalid sentinels", () => {
-    // Colossal.PSI.Common.DlcId: BaseGame is -2009, Invalid is -1. The facet
-    // names the base game through its own "vanilla" option, so the resolver
-    // has nothing — and base game is no DLC; the Source chip already says so.
-    assert.deepEqual(getBuildingProvenanceChips({ dlcId: "-2009", provenance: "Vanilla" }, () => null), [
-      { label: "Source", value: "Vanilla" },
+    // Colossal.PSI.Common.DlcId: BaseGame is -2009, Invalid is -1. Base game
+    // is no DLC; the Source chip already says so.
+    assert.deepEqual(getBuildingProvenanceChips({ dlcId: "-2009", provenance: "Vanilla" }), [
+      { label: "Source", value: "Base game" },
     ]);
-    assert.deepEqual(getBuildingProvenanceChips({ dlcId: "-1" }, () => null), []);
+    assert.deepEqual(getBuildingProvenanceChips({ dlcId: "-1" }), []);
+  });
+
+  it("says Source in the words the Group by Source headings use", () => {
+    assert.deepEqual(getBuildingProvenanceChips({ provenance: "Custom" }), [{ label: "Source", value: "Custom content" }]);
+  });
+
+  it("names a theme the way vanilla's theme filter does, and a missing key is no name", () => {
+    // The game's dictionary can answer a key it lacks with the key itself.
+    const translate = (key: string) => (key === "Assets.THEME[NA]" ? "North American" : key);
+
+    assert.deepEqual(getBuildingProvenanceChips({ theme: "NA" }, translate), [{ label: "Theme", value: "North American" }]);
+    assert.deepEqual(getBuildingProvenanceChips({ theme: "EU" }, translate), [{ label: "Theme", value: "EU" }]);
   });
 
   it("falls back to the raw id when the entry carries no title", () => {
-    assert.deepEqual(getBuildingProvenanceChips({ dlcId: "-9999" }, () => null), [
+    assert.deepEqual(getBuildingProvenanceChips({ dlcId: "-9999" }), [
       { label: "DLC", value: "-9999" },
     ]);
   });

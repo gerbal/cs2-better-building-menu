@@ -249,11 +249,13 @@ namespace BetterBuildingMenu.Services
 		/// Whether the game's own row has its base-game option ticked, which the Content
 		/// group's matching option mirrors.
 		/// </param>
+		/// <param name="modsSelected">The same for the row's Mods option.</param>
 		public static BuildingCatalogFacetState BuildFacetState(
 			IEnumerable<BuildingCatalogEntry> entries,
 			BuildingCatalogQuery query,
 			IEnumerable<BuildingCatalogEntry>? packScope = null,
-			bool vanillaSelected = false)
+			bool vanillaSelected = false,
+			bool modsSelected = false)
 		{
 			if (entries is null)
 			{
@@ -270,12 +272,11 @@ namespace BetterBuildingMenu.Services
 
 			// In BuildingCatalogFacetFields.Published's order, which is the UI's.
 			AddValueGroup(groups, BuildingCatalogFacetFields.BuildingType, source, query, BuildingCatalogLabels.ForRole);
-			AddValueGroup(groups, BuildingCatalogFacetFields.Provenance, source, query, FormatProvenanceLabel);
 			AddAvailabilityGroup(groups, source, query);
-			// Where it came from, next to who made it: one axis, one place.
-			// See AddContentGroup.
-			AddContentGroup(groups, packScope is null ? source : packScope.ToArray(), query, vanillaSelected);
-			AddValueGroup(groups, BuildingCatalogFacetFields.Theme, source, query, BuildingCatalogLabels.ForTheme);
+			// Where it came from, one axis in one place: the base game, mods, and the DLC the
+			// game's own row cannot reach. No Source facet (it restated the game's Vanilla and
+			// Mods toggles) and no Theme facet (the game's own row has one). See AddContentGroup.
+			AddContentGroup(groups, packScope is null ? source : packScope.ToArray(), query, vanillaSelected, modsSelected);
 			// Neither unlock modality is a facet. Development restates the strip's own
 			// axis and collides with Role, and "can I build this now" is the question
 			// Availability answers; both stay reachable as a Group by dimension.
@@ -330,6 +331,7 @@ namespace BetterBuildingMenu.Services
 				source.Index.Progression.MilestoneNames(),
 				educationMenu,
 				selection.VanillaSelected,
+				selection.ModsSelected,
 				// From the whole index, not the snapshot: a filter that hides the base-game
 				// school must not turn its tier's name back into English. Only where the tiers are.
 				educationMenu ? source.Index.SchoolTierNames() : null);
@@ -714,6 +716,7 @@ namespace BetterBuildingMenu.Services
 				Theme: prefab.Theme?.name,
 				AssetPacks: prefab.AssetPacks?.Where(pack => pack is not null).Select(pack => pack.name).Where(name => !string.IsNullOrWhiteSpace(name)).ToArray() ?? Array.Empty<string>(),
 				AssetPackIndices: prefab.VanillaFacts.AssetPacks?.ToArray() ?? Array.Empty<int>(),
+				IsModAsset: prefab.VanillaFacts.IsModAsset,
 				// Per query, not per index: the city gains and loses these as
 				// the player builds and bulldozes. See PlacedUniques.
 				IsUnique: prefab.IsUnique,
@@ -829,7 +832,8 @@ namespace BetterBuildingMenu.Services
 			ICollection<BuildingCatalogFacetGroup> groups,
 			IReadOnlyList<BuildingCatalogEntry> source,
 			BuildingCatalogQuery query,
-			bool vanillaSelected)
+			bool vanillaSelected,
+			bool modsSelected)
 		{
 			var facet = BuildingCatalogFacetFields.Content;
 			var selected = facet.Selected(query);
@@ -842,6 +846,13 @@ namespace BetterBuildingMenu.Services
 					ContentOption.Vanilla,
 					FormatDlcLabel(GameDlcIds.BaseGame.ToString(CultureInfo.InvariantCulture)),
 					vanillaSelected));
+			}
+
+			// Then mods, as the game's row has them. Held open while ticked, so a
+			// selection that empties the view can still be cleared from here.
+			if (modsSelected || source.Any(entry => entry.IsModAsset))
+			{
+				options.Add(new BuildingCatalogFacetOption(ContentOption.Mods, "Mods", modsSelected));
 			}
 
 			// The tail: DLC no pack speaks for.
@@ -962,10 +973,7 @@ namespace BetterBuildingMenu.Services
 
 			if (numericId == GameDlcIds.BaseGame)
 			{
-					// Deliberately not "Base game": the Source facet already uses that
-					// label for content shipped by the studio rather than by a mod, and two
-					// identically-named options in adjacent groups read as a duplicate.
-				return "No DLC required";
+				return "Base game";
 			}
 
 			// The toolbar's own DLC option already resolves a numeric DlcId to the

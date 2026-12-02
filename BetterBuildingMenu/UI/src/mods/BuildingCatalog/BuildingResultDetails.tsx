@@ -14,8 +14,6 @@ import styles from "./buildingCatalog.module.scss";
 
 interface BuildingResultDetailsProps {
   entry: BuildingCatalogEntry;
-  /** Turns a raw facet value into the label its filter chip shows. */
-  resolveFacetLabel: (groupId: string, value: string) => string | null;
 }
 
 /**
@@ -23,14 +21,14 @@ interface BuildingResultDetailsProps {
  * building says the same things in every view. It COMPUTES rather than
  * receives — an entry in, a block out — which is what lets every view open it.
  */
-export const BuildingResultDetails = ({ entry, resolveFacetLabel }: BuildingResultDetailsProps) => {
+export const BuildingResultDetails = ({ entry }: BuildingResultDetailsProps) => {
   const { translate } = useLocalization();
   const label = useLabel();
   const separators = useNumberSeparators();
 
   const detailMetrics = getBuildingDetailMetrics(entry, separators);
   const extensionLabels = getBuildingExtensionLabels(entry.supportedUpgrades);
-  const provenanceChips = getBuildingProvenanceChips(entry, resolveFacetLabel, (key) => translate(key, null));
+  const provenanceChips = getBuildingProvenanceChips(entry, (key) => translate(key, null));
   const description = resolveAssetDescription(entry.prefabName, translate);
   const upgradesLabel = label("Tooltip.LABEL[BetterBuildingMenu.Upgrades]", "Upgrades");
   const noDetailsLabel = label("Tooltip.LABEL[BetterBuildingMenu.NoDetailMetrics]", "No further data for this building");

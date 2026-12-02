@@ -10,7 +10,7 @@ describe("the filter rail's icons", () => {
   it("draws one for every dimension the backend sends, Content included", () => {
     // Content replaced the separate DLC and pack facets, and for a while the
     // rail had icons for those and none for it: an empty button in the row.
-    const ids = ["buildingType", "provenance", "content", "theme", "vehicle"];
+    const ids = ["buildingType", "content", "vehicle"];
     const facets: RailFacetState = {
       groups: ids.map((id) => ({
         id,

@@ -20,7 +20,6 @@ const row = (over: Partial<TableRowProps> = {}) =>
       nameBudget={40}
       labels={labels}
       columnStyle={() => ({})}
-      resolveFacetLabel={() => null}
       onPlace={() => {}}
       onToggleExpanded={() => {}}
       {...over}

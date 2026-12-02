@@ -58,6 +58,43 @@ namespace BetterBuildingMenu.Tests
 			Assert.Equal(vanillaSelected, content.Options.Single(option => option.Id == ContentOption.Vanilla).Selected);
 		}
 
+		[Theory]
+		[InlineData(false)]
+		[InlineData(true)]
+		public void TheContentFacetShowsTheGamesModsToggle(bool modsSelected)
+		{
+			// Source folded into Content (cm-0rp6.9): mods are the game's Mods toggle, mirrored
+			// here as the base game is, and offered only where some asset answers to it.
+			var baseGame = Entry(1, "Clinic", "ServiceBuildings", "Health & Deathcare", "Healthcare")
+				with { DlcId = GameDlcIds.BaseGame.ToString(System.Globalization.CultureInfo.InvariantCulture) };
+			var modded = Entry(2, "Mod Clinic", "ServiceBuildings", "Health & Deathcare", "Healthcare") with { IsModAsset = true };
+
+			var view = new CatalogView(new[] { baseGame, modded }, new BuildingCatalogQuery(), modsSelected: modsSelected);
+
+			var content = view.FacetState.Groups.Single(group => group.Id == FacetIds.Content);
+			var mods = content.Options.Single(option => option.Id == ContentOption.Mods);
+			Assert.Equal(modsSelected, mods.Selected);
+			// After the base game, as the game's own row orders them.
+			Assert.Equal(new[] { ContentOption.Vanilla, ContentOption.Mods }, content.Options.Select(option => option.Id).ToArray());
+		}
+
+		[Fact]
+		public void TheModsOptionIsAbsentWithoutModAssetsUnlessTicked()
+		{
+			var baseGame = Entry(1, "Clinic", "ServiceBuildings", "Health & Deathcare", "Healthcare")
+				with { DlcId = GameDlcIds.BaseGame.ToString(System.Globalization.CultureInfo.InvariantCulture) };
+			var sanFrancisco = Entry(2, "Cable Car", "ServiceBuildings", "Health & Deathcare", "Healthcare") with { DlcId = "1" };
+
+			Assert.DoesNotContain(ContentOption.Mods,
+				FacetOptionIds(new CatalogView(new[] { baseGame, sanFrancisco }, new BuildingCatalogQuery())));
+			// Ticked in the game's row with nothing to show, it stays so it can be unticked here.
+			Assert.Contains(ContentOption.Mods,
+				FacetOptionIds(new CatalogView(new[] { baseGame, sanFrancisco }, new BuildingCatalogQuery(), modsSelected: true)));
+		}
+
+		private static string[] FacetOptionIds(CatalogView view) =>
+			view.FacetState.Groups.Single(group => group.Id == FacetIds.Content).Options.Select(option => option.Id).ToArray();
+
 		[Fact]
 		public void AStripTabKeepsItsIconWhenANarrowingRemovesTheAssetItCameFrom()
 		{

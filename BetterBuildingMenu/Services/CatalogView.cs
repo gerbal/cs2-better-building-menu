@@ -23,6 +23,7 @@ namespace BetterBuildingMenu.Services
 		private readonly IReadOnlyDictionary<int, string>? _schoolTierNames;
 		private readonly bool _educationMenu;
 		private readonly bool _vanillaSelected;
+		private readonly bool _modsSelected;
 		private string? _effectiveGroupBy;
 		private string[]? _dimensions;
 		private string? _effectiveThenBy;
@@ -44,6 +45,7 @@ namespace BetterBuildingMenu.Services
 			IReadOnlyList<string>? milestoneNames = null,
 			bool educationMenu = false,
 			bool vanillaSelected = false,
+			bool modsSelected = false,
 			IReadOnlyDictionary<int, string>? schoolTierNames = null)
 		{
 			_snapshot = snapshot ?? throw new ArgumentNullException(nameof(snapshot));
@@ -53,6 +55,7 @@ namespace BetterBuildingMenu.Services
 			_milestoneNames = milestoneNames;
 			_educationMenu = educationMenu;
 			_vanillaSelected = vanillaSelected;
+			_modsSelected = modsSelected;
 			_schoolTierNames = schoolTierNames;
 		}
 
@@ -169,7 +172,8 @@ namespace BetterBuildingMenu.Services
 			ViewSet,
 			_query,
 			_packScope is null ? ViewSet : BuildingCatalogQueryEngine.InScope(_packScope(), _query),
-			_vanillaSelected);
+			_vanillaSelected,
+			_modsSelected);
 
 		/// <summary>
 		/// How many assets each of the menu's category tabs holds.
