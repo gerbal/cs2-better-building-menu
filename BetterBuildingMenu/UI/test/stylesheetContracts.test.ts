@@ -242,6 +242,13 @@ const UNSUPPORTED: { matches: (prop: string, value: string) => boolean; declarat
       + "and logs a warning per element on every style pass. Use the bare var() (colours) or a literal (lengths).",
   },
   {
+    matches: (prop, value) => (prop === "border" || prop === "border-color") && /var\(/.test(value),
+    declaration: "var() in the border / border-color shorthand",
+    why:
+      "Cohtml ignores a var() inside these shorthands, even inline and with the variable defined "
+      + "(measured in game, 2026-12-02); the per-side longhands take it. Write border-top-color etc.",
+  },
+  {
     matches: (prop) => prop === "object-fit",
     declaration: "object-fit",
     why: "Never implemented in Cohtml (no changelog row through 3.1; the parser rejects it). Size the picture's box instead.",

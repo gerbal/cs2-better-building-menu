@@ -169,3 +169,13 @@ $mark-inset: 0.147;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
+
+/// A border colour that may be a var(). Cohtml ignores a var() inside the border and
+/// border-color shorthands, even with the variable defined, so the declaration is
+/// silently lost; the per-side longhands take it (measured in game, 2026-12-02).
+@mixin border-sides-color($color) {
+  border-top-color: $color;
+  border-right-color: $color;
+  border-bottom-color: $color;
+  border-left-color: $color;
+}
