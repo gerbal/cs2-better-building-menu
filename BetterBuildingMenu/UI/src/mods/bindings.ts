@@ -48,7 +48,6 @@ export const AssetMenuMilestones$ = bindValue<string[]>(mod.id, "AssetMenuMilest
 // --- The menu and its strip -------------------------------------------------
 
 export const AssetMenu$ = bindValue<string>(mod.id, "AssetMenu", "");
-export const AssetMenus$ = bindValue<VanillaMenuCategory[]>(mod.id, "AssetMenus", []);
 export const AssetMenuCategories$ = bindValue<VanillaMenuCategory[]>(mod.id, "AssetMenuCategories", []);
 export const AssetMenuCategory$ = bindValue<string>(mod.id, "AssetMenuCategory", "");
 export const AssetMenuCategoryCounts$ = bindValue<MenuCategoryCount[]>(mod.id, "AssetMenuCategoryCounts", []);

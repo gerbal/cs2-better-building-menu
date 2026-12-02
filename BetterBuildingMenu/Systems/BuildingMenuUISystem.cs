@@ -130,7 +130,6 @@ namespace BetterBuildingMenu.Systems
 		/// </remarks>
 		private ValueBindingHelper<string> _AssetMenuBinding = null!;
 		/// <summary>Every vanilla menu, so one can be chosen as a filter.</summary>
-		private ValueBindingHelper<VanillaMenuCategory[]> _AssetMenusBinding = null!;
 		// Milestone index -> name, published once. Locked assets carry the index.
 		private ValueBindingHelper<string[]> _AssetMenuMilestonesBinding = null!;
 		private ValueBindingHelper<OwnedAssetMenu[]> _OwnedAssetMenus = null!;
@@ -263,7 +262,6 @@ namespace BetterBuildingMenu.Systems
 				-1,
 				SetAssetMenuSchoolTier);
 			_AssetMenuBinding = CreateBinding("AssetMenu", string.Empty);
-			_AssetMenusBinding = CreateBinding("AssetMenus", Array.Empty<VanillaMenuCategory>());
 			_AssetMenuMilestonesBinding = CreateBinding("AssetMenuMilestones", Array.Empty<string>());
 			// The menus we stand in for, so the UI can take one over in the frame it opens
 			// rather than a round trip later. See PublishOwnedMenus.
@@ -296,7 +294,6 @@ namespace BetterBuildingMenu.Systems
 				CreateTrigger("ResetAssetMenu", ResetAssetMenu);
 				CreateTrigger<string>("SetAssetMenuStripTab", SetAssetMenuStripTab);
 				CreateTrigger("ClearAssetMenuScope", ClearAssetMenuScope);
-				CreateTrigger<string>("SetAssetMenu", SetAssetMenu);
 			CreateTrigger<float>("SetAssetMenuHeight", SetAssetMenuHeight);
 			CreateTrigger("CommitAssetMenuHeight", CommitAssetMenuHeight);
 			CreateTrigger<float>("SetAssetMenuCatalogWidth", SetAssetMenuCatalogWidth);

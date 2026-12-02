@@ -12,7 +12,6 @@ import {
   AssetMenuCategories$,
   AssetMenuCategory$,
   AssetMenuCategoryCounts$,
-  AssetMenus$,
 } from "../../src/mods/bindings";
 
 // The translate stub answers every vanilla key with null, so a menu or a
@@ -23,7 +22,6 @@ const seed = ({ menu = "Roads", menuCategory = "", categories = 2 } = {}) => {
   seedBinding(AssetMenu$, menu);
   seedBinding(AssetMenuCategory$, menuCategory);
   seedBinding(AssetMenuCategories$, [category("Highways", 2), category("SmallRoads", 1)].slice(0, categories));
-  seedBinding(AssetMenus$, [category("Zones", 2), category("Roads", 1), category("Parks", 3)]);
 };
 
 const sent = () => triggers.map((call) => [call.name, ...call.args]);
@@ -52,7 +50,9 @@ describe("the chip row", () => {
     seed();
     render();
 
-    button("Roads");
+    // A label, not a button: the toolbar is where a menu is picked.
+    assert.ok(JSON.stringify(tree.renderer.toJSON()).includes('"Roads"'));
+    assert.equal(buttons().filter((node) => node.props["aria-label"] === "Roads").length, 0);
     press("Remove Roads");
 
     assert.deepEqual(sent(), [["ClearAssetMenuScope"]]);
@@ -62,7 +62,7 @@ describe("the chip row", () => {
     seed({ menu: "" });
     render();
 
-    button("All menus");
+    assert.ok(JSON.stringify(tree.renderer.toJSON()).includes('"All menus"'));
     assert.equal(buttons().filter((node) => node.props["aria-label"]?.startsWith("Remove")).length, 0);
   });
 
@@ -86,30 +86,11 @@ describe("the chip row", () => {
     assert.deepEqual(sent(), [["SetAssetMenuCategory", ""]]);
   });
 
-  it("opens a menu picker in the game's order, the current menu marked, and closes it on a second press", () => {
-    seed();
-    render();
-    assert.deepEqual(pickerItems(), [], "closed until pressed");
-
-    // The index sends the menus in the bottom bar's order, toolbar group first,
-    // so the picker keeps it rather than re-sorting by priority.
-    press("Roads");
-    assert.deepEqual(pickerItems(), ["Zones", "Roads", "Parks"]);
-    assert.deepEqual(chosen(), ["Roads"]);
-
-    // The chip and the picker item share a label; the chip is the first.
-    act(() => buttons()[0].props.onSelect());
-    assert.deepEqual(pickerItems(), []);
-  });
-
-  it("sends the menu picked, and closes the picker", () => {
+  it("opens no menu picker: the toolbar, always on screen, picks the menu", () => {
     seed();
     render();
 
-    press("Roads");
-    act(() => buttons().find((node) => node.props["aria-label"] === "Parks")!.props.onSelect());
-
-    assert.deepEqual(sent(), [["SetAssetMenu", "Parks"]]);
+    assert.equal(buttons().filter((node) => node.props["aria-label"] === "Roads").length, 0);
     assert.deepEqual(pickerItems(), []);
   });
 
