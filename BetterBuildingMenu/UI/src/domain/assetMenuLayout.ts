@@ -6,7 +6,6 @@ import {
   ASSET_MENU_CATALOG_MIN_WIDTH,
   ASSET_MENU_DEFAULT_HEIGHT,
   ASSET_MENU_MAX_HEIGHT,
-  ASSET_MENU_MAX_WIDTH,
   ASSET_MENU_MIN_HEIGHT,
 } from "./sharedContracts.generated";
 
@@ -338,23 +337,74 @@ export function pxPerRemFrom(lengthPx: number | null | undefined, lengthRem: num
 export { ASSET_MENU_CATALOG_DEFAULT, ASSET_MENU_CATALOG_FILL_SNAP, ASSET_MENU_CATALOG_MIN_WIDTH };
 
 /**
- * The stored width that fills the room with the pane hidden: the widest the band
- * ever is, so it is at the room or beyond it at every text scale, and the room is
- * what draws.
+ * The stored width that fills the room with the pane hidden. Wider than any band
+ * can be, so it is at the room or beyond it on every screen and at every text
+ * scale, and the room is what draws. It was once the band's own width at 1920
+ * wide, which left a wider screen's extra room unfilled.
  */
-export const ASSET_MENU_CATALOG_FULL = ASSET_MENU_MAX_WIDTH + ASSET_MENU_CHROME_WIDTH;
+export const ASSET_MENU_CATALOG_FULL = 100000;
+
+/**
+ * What full was before it outgrew every band: the band's width at 1920, which
+ * settings saved before 0.2.9 may hold. A drag never stored that width meaning
+ * anything else, because one ending that near the room snapped to full.
+ */
+const LEGACY_CATALOG_FULL = 1476;
 
 /** Vanilla's tool-side column at the game's own text size, which the row starts beside. */
 export const VANILLA_TOOL_COLUMN_WIDTH = 380;
 
 /**
- * The band the row may fill: C#'s width and the chrome, less what vanilla's tool
- * column gains with the text scale. The column grows by half the scale's increase
- * and pushes the row right, while the social icons stay put at the screen's edge.
+ * The screen's width in rem that C#'s AssetMenuWidth was measured at: a 16:9
+ * screen with the game's interface scaling on, which sizes a rem as 1/1080 of
+ * the height.
  */
-export function assetMenuBandWidth(cSharpWidth: number, textScale: number): number {
+export const ASSET_MENU_DESIGN_VIEWPORT_WIDTH = 1920;
+
+/**
+ * The screen's width in rem: the window's width over a probe of known rem width,
+ * both in the same pixels, so it holds however the engine scales its canvas.
+ * NaN until both are real lengths, which Cohtml gives only after layout.
+ *
+ * The game does not keep a screen 1920 wide: interface scaling off sets a rem to
+ * one pixel (1440p is then 2560 wide), and with it on, a screen wider than 16:9
+ * is wider than 1920 too.
+ */
+export function viewportWidthRem(
+  windowWidthPx: number | null | undefined,
+  probeWidthPx: number | null | undefined,
+  probeWidthRem: number,
+): number {
+  if (
+    typeof windowWidthPx !== "number" || !Number.isFinite(windowWidthPx) || windowWidthPx <= 0 ||
+    typeof probeWidthPx !== "number" || !Number.isFinite(probeWidthPx) || probeWidthPx <= 0 ||
+    !(probeWidthRem > 0)
+  ) {
+    return Number.NaN;
+  }
+
+  return windowWidthPx * probeWidthRem / probeWidthPx;
+}
+
+/**
+ * The band the row may fill: C#'s width and the chrome, less what vanilla's tool
+ * column gains with the text scale, and give or take what the screen has beyond
+ * or short of the 1920 that width was measured at. The column grows by half the
+ * scale's increase and pushes the row right, while the social icons stay put at
+ * the screen's edge; the columns either side keep their widths as the screen
+ * changes, so the difference is all the band's. Never narrower than the narrowest
+ * build menu and the pane: a screen too narrow for that overflows, as vanilla's
+ * own columns would.
+ */
+export function assetMenuBandWidth(cSharpWidth: number, textScale: number, viewportWidth?: number): number {
   const scale = Number.isFinite(textScale) && textScale > 1 ? textScale : 1;
-  return cSharpWidth + ASSET_MENU_CHROME_WIDTH - VANILLA_TOOL_COLUMN_WIDTH * (scale - 1) / 2;
+  const screen = viewportWidth !== undefined && Number.isFinite(viewportWidth) && viewportWidth > 0
+    ? viewportWidth
+    : ASSET_MENU_DESIGN_VIEWPORT_WIDTH;
+  const band = cSharpWidth + ASSET_MENU_CHROME_WIDTH - VANILLA_TOOL_COLUMN_WIDTH * (scale - 1) / 2
+    + (screen - ASSET_MENU_DESIGN_VIEWPORT_WIDTH);
+
+  return Math.max(band, ASSET_MENU_CATALOG_MIN_WIDTH + CONTROL_PANE_TOTAL);
 }
 
 /** The width strip's width, which a width drag measures rem against. */
@@ -385,6 +435,7 @@ export function resolveCatalogWidth(
   paneShown: boolean
 ): number {
   const room = catalogRoom(bandWidth, paneShown);
+  if (chosen === LEGACY_CATALOG_FULL) return room;
   if (!Number.isFinite(chosen) || chosen <= ASSET_MENU_CATALOG_DEFAULT) {
     return Math.min(room, catalogRoom(bandWidth, true));
   }

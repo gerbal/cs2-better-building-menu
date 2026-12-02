@@ -8,7 +8,7 @@ import type { AssetMenuMetricRangeState } from "domain/assetMenuFilterSummary";
 import { setSortColumnCommand, setSortDescendingCommand, type Command } from "domain/commands";
 import type { OwnedAssetMenu } from "domain/menuOwnership";
 import type { MenuBranchCount, MenuCategoryTabs } from "domain/menuProgression";
-import { ASSET_MENU_CATALOG_DEFAULT, ASSET_MENU_DEFAULT_HEIGHT } from "domain/sharedContracts.generated";
+import { ASSET_MENU_CATALOG_DEFAULT, ASSET_MENU_DEFAULT_HEIGHT, ASSET_MENU_MAX_WIDTH } from "domain/sharedContracts.generated";
 import type { ToolbarEntity } from "domain/toolbarEntity";
 import { UPSTREAM_FINDIT_GROUP, UPSTREAM_SHOW_PANEL } from "domain/upstreamFindIt";
 import type { MenuCategoryCount, VanillaMenuCategory } from "domain/vanillaMenuCategories";
@@ -59,7 +59,8 @@ export const AssetMenuExpandedCategories$ = bindValue<MenuCategoryTabs[]>(mod.id
 
 // --- The asset menu ---------------------------------------------------------
 
-export const AssetMenuWidth$ = bindValue<number>(mod.id, "AssetMenuWidth", 0);
+// C#'s value from the start: before its first push, a 0 would draw the band at its floor.
+export const AssetMenuWidth$ = bindValue<number>(mod.id, "AssetMenuWidth", ASSET_MENU_MAX_WIDTH);
 /** The asset menu height the player last dragged to; see BuildingMenuUISystem.AssetMenuSize. */
 export const AssetMenuHeight$ = bindValue<number>(mod.id, "AssetMenuHeight", ASSET_MENU_DEFAULT_HEIGHT);
 /** The build menu's width the player chose, or fill; see BuildingMenuUISystem.AssetMenuSize. */

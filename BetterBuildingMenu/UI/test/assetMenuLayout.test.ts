@@ -32,6 +32,7 @@ import {
   draggedCatalogWidth,
   releasedCatalogWidth,
   resolveCatalogWidth,
+  viewportWidthRem,
 } from "../src/domain/assetMenuLayout.ts";
 import { ASSET_MENU_MAX_WIDTH } from "../src/domain/sharedContracts.generated.ts";
 
@@ -444,6 +445,65 @@ describe("the band beside vanilla's tool column", () => {
 
   it("is never narrower than full, so full fills every band", () => {
     assert.ok(ASSET_MENU_CATALOG_FULL >= assetMenuBandWidth(ASSET_MENU_MAX_WIDTH, 1));
+    // A 5120-wide screen with the game's interface scaling off, where a rem is a pixel.
+    assert.ok(ASSET_MENU_CATALOG_FULL >= assetMenuBandWidth(ASSET_MENU_MAX_WIDTH, 1, 5120));
+  });
+
+  it("takes the width a screen has beyond the 1920 the layout was drawn at", () => {
+    // Interface scaling off sets a rem to one pixel, so 1440p is 2560 wide; an
+    // ultrawide with it on is wider than 1920 too. The columns either side keep
+    // their widths, so the extra is all the band's.
+    assert.equal(assetMenuBandWidth(ASSET_MENU_MAX_WIDTH, 1, 2560), BAND + 640);
+    assert.equal(assetMenuBandWidth(ASSET_MENU_MAX_WIDTH, 1, 1920), BAND);
+    near(assetMenuBandWidth(ASSET_MENU_MAX_WIDTH, 1.5, 2560), BAND + 640 - 95);
+  });
+
+  it("gives width back on a screen narrower than 1920, down to the narrowest menu and the pane", () => {
+    assert.equal(assetMenuBandWidth(ASSET_MENU_MAX_WIDTH, 1, 1800), BAND - 120);
+    // 720p with scaling off is 1280 wide: too narrow for the row at all.
+    assert.equal(
+      assetMenuBandWidth(ASSET_MENU_MAX_WIDTH, 1, 1280),
+      ASSET_MENU_CATALOG_MIN_WIDTH + CONTROL_PANE_TOTAL,
+    );
+  });
+
+  it("reads a screen width it could not measure as the 1920 the layout was drawn at", () => {
+    for (const width of [undefined, Number.NaN, 0, -5, Number.POSITIVE_INFINITY]) {
+      assert.equal(assetMenuBandWidth(ASSET_MENU_MAX_WIDTH, 1, width), BAND, String(width));
+    }
+  });
+
+  it("fills a band a wide screen has widened, and stores full for a drag that reaches it", () => {
+    const band = assetMenuBandWidth(ASSET_MENU_MAX_WIDTH, 1, 2560);
+    assert.equal(resolveCatalogWidth(ASSET_MENU_CATALOG_FULL, band, false), band);
+    assert.equal(resolveCatalogWidth(ASSET_MENU_CATALOG_DEFAULT, band, true), band - CONTROL_PANE_TOTAL);
+    assert.equal(releasedCatalogWidth(band, band, false), ASSET_MENU_CATALOG_FULL);
+    // A width dragged short of the room is kept, not taken for full.
+    assert.equal(releasedCatalogWidth(1800, band, false), 1800);
+  });
+
+  it("reads the full stored before 0.2.9 as full, so a wide screen's menu still fills", () => {
+    // Full was the band's width at 1920, 1476, and a drag stored nothing else
+    // within reach of it: it snapped to full.
+    const band = assetMenuBandWidth(ASSET_MENU_MAX_WIDTH, 1, 2560);
+    assert.equal(resolveCatalogWidth(1476, band, false), band);
+    assert.equal(resolveCatalogWidth(1476, band, true), band - CONTROL_PANE_TOTAL);
+    assert.equal(resolveCatalogWidth(1475, band, false), 1475);
+  });
+});
+
+describe("the screen's width in rem", () => {
+  it("is the window's width over a probe of known rem width, both in the same pixels", () => {
+    // Scaling on at 1440p: a 1000rem probe draws 1333.3 px of a 2560 px window.
+    assert.ok(Math.abs(viewportWidthRem(2560, 1000 * 2560 / 1920, 1000) - 1920) < 1e-9);
+    // Scaling off: a rem is a pixel.
+    assert.equal(viewportWidthRem(2560, 1000, 1000), 2560);
+  });
+
+  it("is unmeasured until both lengths are real", () => {
+    for (const [windowPx, probePx] of [[0, 1000], [2560, 0], [Number.NaN, 1000], [2560, Number.NaN], [undefined, 1000]] as const) {
+      assert.ok(Number.isNaN(viewportWidthRem(windowPx, probePx, 1000)), `${windowPx} / ${probePx}`);
+    }
   });
 });
 
