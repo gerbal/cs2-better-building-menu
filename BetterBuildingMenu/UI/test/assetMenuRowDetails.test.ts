@@ -128,13 +128,35 @@ describe("Provenance", () => {
   });
 
   it("shows the DLC's name rather than its raw numeric id", () => {
-    // The adapter puts the raw DlcId on the entry while the facet group
-    // carries the display name, so the row resolves through the filter's table.
-    const resolve = (groupId: string, value: string) =>
-      groupId === "dlc" && value === "2427741" ? "Landmark Buildings" : null;
+    // The adapter resolves the title once per DLC (SourceLabel, the Source
+    // grouping's heading) and writes it beside the raw id. The Content facet
+    // cannot name it: it lists a DLC only when no pack speaks for it.
+    assert.deepEqual(
+      getBuildingProvenanceChips({ dlcId: "2427741", sourceLabel: "Landmark Buildings" }, () => null),
+      [{ label: "DLC", value: "Landmark Buildings" }]
+    );
+  });
 
-    assert.deepEqual(getBuildingProvenanceChips({ dlcId: "2427741" }, resolve), [
-      { label: "DLC", value: "Landmark Buildings" },
+  it("does not ask the facets for a DLC or a pack: no group carries them", () => {
+    // C# publishes the content group as "content", its options keyed
+    // "dlc:<id>" and never a pack; a lookup by "dlc" or "assetPack" was dead.
+    const asked: string[] = [];
+    const resolve = (groupId: string) => {
+      asked.push(groupId);
+      return null;
+    };
+
+    getBuildingProvenanceChips({ dlcId: "2427741", sourceLabel: "Landmark Buildings", assetPacks: ["P"] }, resolve);
+
+    assert.deepEqual(asked.filter((id) => id === "dlc" || id === "assetPack"), []);
+  });
+
+  it("names a pack the way vanilla's pack filter does: Assets.NAME[<pack prefab>]", () => {
+    const names: Record<string, string> = { "Assets.NAME[BridgesAndPortsPack]": "Bridges & Ports" };
+    const translate = (key: string) => names[key] ?? null;
+
+    assert.deepEqual(getBuildingProvenanceChips({ assetPacks: ["BridgesAndPortsPack", "Unnamed"] }, () => null, translate), [
+      { label: "Pack", value: "Bridges & Ports, Unnamed" },
     ]);
   });
 
@@ -148,7 +170,7 @@ describe("Provenance", () => {
     assert.deepEqual(getBuildingProvenanceChips({ dlcId: "-1" }, () => null), []);
   });
 
-  it("falls back to the raw value when the facet has no matching option", () => {
+  it("falls back to the raw id when the entry carries no title", () => {
     assert.deepEqual(getBuildingProvenanceChips({ dlcId: "-9999" }, () => null), [
       { label: "DLC", value: "-9999" },
     ]);

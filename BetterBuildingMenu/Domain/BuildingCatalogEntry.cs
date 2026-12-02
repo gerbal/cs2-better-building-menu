@@ -275,6 +275,8 @@ namespace BetterBuildingMenu.Domain
 			writer.Prop("buildingType", BuildingType ?? string.Empty);
 			writer.Prop("provenance", Provenance ?? string.Empty);
 			writer.Prop("dlcId", DlcId ?? string.Empty);
+			// The DLC's title for the Details chip: the content facet cannot name every DLC.
+			writer.Prop("sourceLabel", SourceLabel ?? string.Empty);
 			writer.Prop("theme", Theme ?? string.Empty);
 			writer.Prop("assetPacks", NonBlank(AssetPacks));
 			writer.Prop("placementFlags", NonBlank(PlacementFlags));

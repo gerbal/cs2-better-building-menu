@@ -38,10 +38,13 @@ namespace BetterBuildingMenu.Systems
 		private PlacementHistory _history = new();
 		private PlacementHistoryFile? _file;
 		private TimeSpan _lastFlush;
-		// The armed prefab's entity index, looked up again only when the prefab changes:
-		// PreTool runs every frame.
+		// The armed prefab's entity index, looked up again only when the prefab or the index
+		// changes: PreTool runs every frame. The index matters because a mod can remove a prefab
+		// and add the same object back, under a new entity, and the partial pass that follows
+		// moves ContentGeneration.
 		private PrefabBase? _lastPrefab;
 		private int _lastPrefabId;
+		private int _lastPrefabGeneration;
 		private readonly LogOnce _updateFailure = new();
 
 		protected override void OnCreate()
@@ -174,9 +177,12 @@ namespace BetterBuildingMenu.Systems
 				return 0;
 			}
 
-			if (!ReferenceEquals(prefab, _lastPrefab))
+			var generation = _indexer.ContentGeneration;
+
+			if (!ReferenceEquals(prefab, _lastPrefab) || generation != _lastPrefabGeneration)
 			{
 				_lastPrefab = prefab;
+				_lastPrefabGeneration = generation;
 				_lastPrefabId = _prefabSystem.TryGetEntity(prefab, out var entity) ? entity.Index : 0;
 			}
 

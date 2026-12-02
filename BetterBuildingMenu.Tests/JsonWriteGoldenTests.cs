@@ -84,6 +84,7 @@ public sealed class JsonWriteGoldenTests
                 "PropertyName:buildingType", "Write:String:",
                 "PropertyName:provenance", "Write:String:",
                 "PropertyName:dlcId", "Write:String:",
+                "PropertyName:sourceLabel", "Write:String:",
                 "PropertyName:theme", "Write:String:",
                 "PropertyName:assetPacks", "ArrayBegin:0", "ArrayEnd",
                 "PropertyName:placementFlags", "ArrayBegin:0", "ArrayEnd",
@@ -147,6 +148,7 @@ public sealed class JsonWriteGoldenTests
             UnlockMilestone = 5,
             DevTreeBranch = "Electricity",
             DevTreeBranchDepth = 2,
+            SourceLabel = "DLC One",
             UnlockRequirements = new[] { "Req A", " ", string.Empty, "Req B" },
             Bonuses = new[] { "Bonus", null!, "\t" },
             CostIsPerDistance = true,
@@ -222,6 +224,7 @@ public sealed class JsonWriteGoldenTests
                 "PropertyName:buildingType", "Write:String:PowerPlant",
                 "PropertyName:provenance", "Write:String:Mod",
                 "PropertyName:dlcId", "Write:String:dlc1",
+                "PropertyName:sourceLabel", "Write:String:DLC One",
                 "PropertyName:theme", "Write:String:European",
                 "PropertyName:assetPacks", "ArrayBegin:2", "Write:String:PackA", "Write:String:PackB", "ArrayEnd",
                 "PropertyName:placementFlags", "ArrayBegin:1", "Write:String:Flag", "ArrayEnd",
@@ -288,7 +291,7 @@ public sealed class JsonWriteGoldenTests
             Assert.Equal(new[] { NullString }, Written(tokens, property));
         }
 
-        foreach (string property in new[] { "fallbackThumbnail", "silhouetteThumbnail", "devTreeBranch", "buildingType", "provenance", "dlcId", "theme", "leisureType", "groupLabelId" })
+        foreach (string property in new[] { "fallbackThumbnail", "silhouetteThumbnail", "devTreeBranch", "buildingType", "provenance", "dlcId", "sourceLabel", "theme", "leisureType", "groupLabelId" })
         {
             Assert.Equal(new[] { "Write:String:" }, Written(tokens, property));
         }

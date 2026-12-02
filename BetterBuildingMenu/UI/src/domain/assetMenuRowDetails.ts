@@ -197,14 +197,17 @@ export type FacetLabelResolver = (groupId: string, value: string) => string | nu
 export function getBuildingProvenanceChips(
   entry: {
     dlcId?: string | null;
+    sourceLabel?: string | null;
     theme?: string | null;
     assetPacks?: readonly string[] | null;
     provenance?: string | null;
   },
-  resolveLabel?: FacetLabelResolver
+  resolveLabel?: FacetLabelResolver,
+  translate?: (key: string) => string | null
 ): BuildingProvenanceChip[] {
-  // The entry stores raw ids while the facet groups carry display names, so
-  // resolving through the facets keeps row and filter naming things alike.
+  // Theme and Source resolve through their facets, so row and filter name
+  // things alike. DLC and pack cannot: the content facet lists a DLC only when
+  // no pack speaks for it, and never a pack.
   const display = (groupId: string, value: string): string => {
     const trimmed = value.trim();
     if (!trimmed) return "";
@@ -212,18 +215,21 @@ export function getBuildingProvenanceChips(
     return resolveLabel?.(groupId, trimmed)?.trim() || trimmed;
   };
 
+  // Vanilla's pack filter titles a pack with Assets.NAME[<pack prefab name>].
   const packs = (entry.assetPacks ?? [])
-    .map((pack) => display("assetPack", pack))
-    .filter((pack) => pack.length > 0);
+    .map((pack) => pack.trim())
+    .filter((pack) => pack.length > 0)
+    .map((pack) => translate?.(`Assets.NAME[${pack}]`)?.trim() || pack);
 
-  // Colossal.PSI.Common.DlcId's sentinels. None is a DLC, the facet has no
-  // option for them, and the Source chip already says where a base-game asset
-  // came from — so they resolve to nothing and must not print as numbers.
+  // Colossal.PSI.Common.DlcId's sentinels. None is a DLC, and the Source chip
+  // already says where a base-game asset came from, so they draw no chip.
   const dlcId = (entry.dlcId ?? "").trim();
   const isDlcSentinel = dlcId === "-2009" || dlcId === "-1" || dlcId === "-1111";
+  // The adapter's title for the DLC, resolved once per id.
+  const dlcName = isDlcSentinel ? "" : entry.sourceLabel?.trim() || dlcId;
 
   const chips: BuildingProvenanceChip[] = [
-    { label: "DLC", value: isDlcSentinel ? "" : display("dlc", dlcId) },
+    { label: "DLC", value: dlcName },
     { label: "Theme", value: display("theme", entry.theme ?? "") },
     { label: "Pack", value: packs.join(", ") },
     { label: "Source", value: display("provenance", entry.provenance ?? "") },

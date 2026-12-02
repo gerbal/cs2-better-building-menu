@@ -151,12 +151,15 @@
 }
 
 .cardLinesExtra {
-  color: var(--textColorDim);
-  font-size: var(--fontSizeXS);
   margin-top: 0;
 
+  // Stated on the lines, not inherited: Cohtml drops `inherit`, and .cardLine
+  // sets its own colour and size, which then won. A literal, below the first
+  // tier's --menuText2Normal (0.6): the theme's --textColorDim is
+  // var(--normalTextColorDim), which Cohtml does not resolve through, and which
+  // is plain white anyway (both read in game, 2026-12-02).
   .cardLine {
-    color: inherit;
-    font-size: inherit;
+    color: rgba(240, 251, 255, 0.4);
+    font-size: var(--fontSizeXS);
   }
 }

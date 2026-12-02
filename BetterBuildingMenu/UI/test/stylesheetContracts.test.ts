@@ -235,6 +235,27 @@ const UNSUPPORTED: { matches: (prop: string, value: string) => boolean; declarat
     why: "Cohtml has no CSS grid (still absent on 2.2.1.3). Lay it out with flex.",
   },
   {
+    matches: (_prop, value) => /var\(\s*--[\w-]+\s*,/.test(value),
+    declaration: "var(--name, fallback)",
+    why:
+      "Cohtml has no two-argument var(): it drops the declaration even when the variable is defined, "
+      + "and logs a warning per element on every style pass. Use the bare var() (colours) or a literal (lengths).",
+  },
+  {
+    matches: (prop, value) => (prop === "border" || prop === "border-color") && /var\(/.test(value),
+    declaration: "var() in the border / border-color shorthand",
+    why:
+      "Cohtml ignores a var() inside these shorthands, even inline and with the variable defined "
+      + "(measured in game, 2026-12-02); the per-side longhands take it. Write border-top-color etc.",
+  },
+  {
+    matches: (_prop, value) => value.trim() === "inherit",
+    declaration: "inherit",
+    why:
+      "Cohtml logs `Unable to parse declaration: color - inherit` (and font-size) and drops it, "
+      + "so the element keeps its own rule's value. State the value the parent sets instead.",
+  },
+  {
     matches: (prop) => prop === "object-fit",
     declaration: "object-fit",
     why: "Never implemented in Cohtml (no changelog row through 3.1; the parser rejects it). Size the picture's box instead.",
@@ -323,7 +344,35 @@ describe("Cohtml stylesheet support", () => {
 
     assert.deepEqual(found, [], `Cohtml drops these declarations:\n  ${found.join("\n  ")}\n`);
   });
+
+  it("uses no selector the engine cannot match", () => {
+    const found: string[] = [];
+
+    for (const sheet of moduleSheets()) {
+      for (const selector of selectorsOf(sheet)) {
+        for (const { matches, selector: name, why } of UNSUPPORTED_SELECTORS) {
+          if (matches.test(selector)) found.push(`${sheet} ${selector}  ${name} — ${why}`);
+        }
+      }
+    }
+
+    assert.deepEqual(found, [], `Cohtml never applies these rules:\n  ${found.join("\n  ")}\n`);
+  });
 });
+
+/** Selectors Cohtml's selector engine rejects or ignores, so the whole rule never applies. */
+const UNSUPPORTED_SELECTORS: { matches: RegExp; selector: string; why: string }[] = [
+  {
+    matches: /:not\(/,
+    selector: ":not()",
+    why: "Cohtml's selector engine rejects :not(). State the positive case with an attribute selector.",
+  },
+  {
+    matches: /:last-child\b/,
+    selector: ":last-child",
+    why: "Cohtml ignores :last-child. Space siblings with `> * + *` instead of unsetting the last one.",
+  },
+];
 
 /**
  * The engine resolves 1rem to 2/3 px at the 1280x720 both instances here run,
@@ -413,8 +462,12 @@ describe("the hover card's second tier is quieter", () => {
   // Ours sit below a hairline in the dim text colour, one step smaller. The
   // divider and the dimming are the whole message; there is no heading.
   it("dims and shrinks the extra block, and rules it off", () => {
-    assert.equal(card(".cardLinesExtra").color, "var(--textColorDim)");
-    assert.equal(card(".cardLinesExtra")["font-size"], "var(--fontSizeXS)");
+    // On the lines themselves: .cardLine sets its own colour and size, and
+    // Cohtml drops `inherit`, so a value set on the block never reached them.
+    // Dimmer than the first tier's 0.6; see the stylesheet for why a literal.
+    assert.equal(card(".cardLine").color, "var(--menuText2Normal)");
+    assert.equal(card(".cardLinesExtra .cardLine").color, "rgba(240, 251, 255, 0.4)");
+    assert.equal(card(".cardLinesExtra .cardLine")["font-size"], "var(--fontSizeXS)");
     assert.match(card(".cardDivider")["border-top"], /^1rem solid /);
   });
 });
