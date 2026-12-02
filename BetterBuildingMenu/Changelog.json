@@ -1,6 +1,19 @@
 [
   {
     "Stable": true,
+    "Version": "0.2.7",
+    "Date": "2026-12-02",
+    "ChangeGroups": [
+      {
+        "Name": "Fixed",
+        "Changes": [
+          "Updated for game version 1.7.0. The leisure types 1.7.0 added (Zoo, Nature Reserve, Amusement Park and the rest) are named in the game's words on the hover card, instead of from their raw names such as \"City Park2\"."
+        ]
+      }
+    ]
+  },
+  {
+    "Stable": true,
     "Version": "0.2.6",
     "Date": "2026-10-22",
     "ChangeGroups": [
