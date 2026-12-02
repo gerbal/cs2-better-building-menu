@@ -151,12 +151,12 @@
 }
 
 .cardLinesExtra {
-  color: var(--textColorDim);
-  font-size: var(--fontSizeXS);
   margin-top: 0;
 
+  // Stated on the lines, not inherited: Cohtml drops `inherit`, and .cardLine
+  // sets its own colour and size, which then won.
   .cardLine {
-    color: inherit;
-    font-size: inherit;
+    color: var(--textColorDim);
+    font-size: var(--fontSizeXS);
   }
 }

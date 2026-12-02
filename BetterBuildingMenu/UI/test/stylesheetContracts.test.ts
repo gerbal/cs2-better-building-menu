@@ -249,6 +249,13 @@ const UNSUPPORTED: { matches: (prop: string, value: string) => boolean; declarat
       + "(measured in game, 2026-12-02); the per-side longhands take it. Write border-top-color etc.",
   },
   {
+    matches: (_prop, value) => value.trim() === "inherit",
+    declaration: "inherit",
+    why:
+      "Cohtml logs `Unable to parse declaration: color - inherit` (and font-size) and drops it, "
+      + "so the element keeps its own rule's value. State the value the parent sets instead.",
+  },
+  {
     matches: (prop) => prop === "object-fit",
     declaration: "object-fit",
     why: "Never implemented in Cohtml (no changelog row through 3.1; the parser rejects it). Size the picture's box instead.",
@@ -455,8 +462,10 @@ describe("the hover card's second tier is quieter", () => {
   // Ours sit below a hairline in the dim text colour, one step smaller. The
   // divider and the dimming are the whole message; there is no heading.
   it("dims and shrinks the extra block, and rules it off", () => {
-    assert.equal(card(".cardLinesExtra").color, "var(--textColorDim)");
-    assert.equal(card(".cardLinesExtra")["font-size"], "var(--fontSizeXS)");
+    // On the lines themselves: .cardLine sets its own colour and size, and
+    // Cohtml drops `inherit`, so a value set on the block never reached them.
+    assert.equal(card(".cardLinesExtra .cardLine").color, "var(--textColorDim)");
+    assert.equal(card(".cardLinesExtra .cardLine")["font-size"], "var(--fontSizeXS)");
     assert.match(card(".cardDivider")["border-top"], /^1rem solid /);
   });
 });
