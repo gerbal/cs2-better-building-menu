@@ -68,6 +68,8 @@ export interface BuildingCatalogEntry {
   dlcId: string;
   theme: string;
   assetPacks: string[];
+  /** The DLC's title, or Base game / Custom content where it needs none: the Source grouping's heading. */
+  sourceLabel?: string;
   placementFlags: string[];
   /**
    * Whether this asset IS an upgrade, tagged with its own name — never a list

@@ -32,7 +32,7 @@ export const BuildingResultDetails = ({ entry, resolveFacetLabel }: BuildingResu
   const detailMetrics = getBuildingDetailMetrics(entry, separators);
   const flagGroups = getBuildingFlagGroups(entry.placementFlags);
   const extensionLabels = getBuildingExtensionLabels(entry.supportedUpgrades);
-  const provenanceChips = getBuildingProvenanceChips(entry, resolveFacetLabel);
+  const provenanceChips = getBuildingProvenanceChips(entry, resolveFacetLabel, (key) => translate(key, null));
   const description = resolveAssetDescription(entry.prefabName, translate);
   const upgradesLabel = label("Tooltip.LABEL[BetterBuildingMenu.Upgrades]", "Upgrades");
   const noDetailsLabel = label("Tooltip.LABEL[BetterBuildingMenu.NoDetailMetrics]", "No further data for this building");
