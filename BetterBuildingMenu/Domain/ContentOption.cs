@@ -4,14 +4,17 @@ namespace BetterBuildingMenu.Domain
 	/// How one option in the Content facet says which mechanism owns it.
 	/// </summary>
 	/// <remarks>
-	/// The facet is one axis over three pieces of state — the game's pack selection,
-	/// its Vanilla toggle, and our own DlcIds — because no one of them reaches all
-	/// the content. The prefix routes a click back to the owner that can act on it.
+	/// The facet is one axis over four pieces of state — the game's pack selection,
+	/// its Vanilla and Mods toggles, and our own DlcIds — because no one of them reaches
+	/// all the content. The prefix routes a click back to the owner that can act on it.
 	/// </remarks>
 	public static class ContentOption
 	{
 		/// <summary>Base game: writes the game's Vanilla toggle.</summary>
 		public const string Vanilla = "vanilla";
+
+		/// <summary>Mod assets: writes the game's Mods toggle.</summary>
+		public const string Mods = "mods";
 
 		/// <summary>Prefix for a creator pack, then "index:version".</summary>
 		public const string Pack = "pack:";

@@ -41,8 +41,6 @@ export interface TableRowProps {
   metrics?: readonly AssetMenuMetric[];
   /** The width of one metric column, shared with the header so they line up. */
   columnStyle(metric: AssetMenuMetric): CSSProperties;
-  /** Resolves a raw facet id (a DLC's numeric id) to the name the filter shows. */
-  resolveFacetLabel(groupId: string, value: string): string | null;
   onPlace(entry: BuildingCatalogEntry): void;
   onToggleExpanded(id: number): void;
 }
@@ -62,7 +60,6 @@ export const TableRow = memo(function TableRow({
   hoverCard,
   metrics = ASSET_MENU_TABLE_METRICS,
   columnStyle,
-  resolveFacetLabel,
   onPlace,
   onToggleExpanded,
 }: TableRowProps) {
@@ -213,7 +210,7 @@ export const TableRow = memo(function TableRow({
         />
       </Button>
       {expanded && (
-        <BuildingResultDetails entry={entry} resolveFacetLabel={resolveFacetLabel} />
+        <BuildingResultDetails entry={entry} />
       )}
     </div>
   );

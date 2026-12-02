@@ -48,7 +48,6 @@ export interface TableViewProps {
   /** The width of one metric column; the header and every row read the same numbers. */
   columnStyle(metric: AssetMenuMetric): CSSProperties;
   nameBudget: number;
-  resolveFacetLabel(groupId: string, value: string): string | null;
   sortColumn: SortColumn;
   descending: boolean;
   onSort(column: SortColumn): void;
@@ -78,7 +77,6 @@ export const TableView = ({
   metrics,
   columnStyle,
   nameBudget,
-  resolveFacetLabel,
   sortColumn,
   descending,
   onSort,
@@ -181,7 +179,6 @@ export const TableView = ({
               hoverCard={hoverCard}
               metrics={metrics}
               columnStyle={columnStyle}
-              resolveFacetLabel={resolveFacetLabel}
               onPlace={onPlace}
               onToggleExpanded={onToggleExpanded}
             />

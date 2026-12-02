@@ -151,14 +151,6 @@ export const BuildingCatalogComponent = memo(function BuildingCatalogComponent()
   const nameBudget = tableLabelCharBudget(nameWidth, textScale);
   const rowGeometry = getAssetMenuRowGeometry(density);
   const catalogMaxHeight = getAssetMenuCatalogMaxHeight(typeof window === "undefined" ? 720 : window.innerHeight);
-  // Row and filter name the same asset the same way: the entry carries raw ids
-  // while the facet groups hold the display names, so resolving through those
-  // beats a second lookup table that would drift.
-  const resolveFacetLabel = useCallback((groupId: string, value: string): string | null => {
-    const group = facets?.groups?.find((candidate) => candidate.id === groupId);
-
-    return group?.options?.find((option) => option.id === value)?.label ?? null;
-  }, [facets]);
   const scopeNotice = getSearchScopeNotice({
     searchText: currentSearch ?? "",
     shown: items.length,
@@ -315,7 +307,6 @@ export const BuildingCatalogComponent = memo(function BuildingCatalogComponent()
           metrics={tableMetrics}
           columnStyle={columnStyle}
           nameBudget={nameBudget}
-          resolveFacetLabel={resolveFacetLabel}
           sortColumn={sortColumn}
           descending={descending}
           onSort={setSort}

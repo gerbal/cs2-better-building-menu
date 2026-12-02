@@ -27,10 +27,11 @@ namespace BetterBuildingMenu.Tests
 		}
 
 		[Theory]
-		[InlineData("theme", FacetIds.Theme)]
 		[InlineData("BUILDINGTYPE", FacetIds.BuildingType)]
-		// Cut with the Placement facet (cm-0rp6.10).
+		// Cut: Placement (cm-0rp6.10); Source and Theme (cm-0rp6.9), which the game's own row covers.
 		[InlineData(" placement ", null)]
+		[InlineData("theme", null)]
+		[InlineData("provenance", null)]
 		[InlineData("dlc", FacetIds.Content)]
 		[InlineData(" DLC ", FacetIds.Content)]
 		[InlineData("ZoneType", "zone")]

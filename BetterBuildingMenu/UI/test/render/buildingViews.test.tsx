@@ -26,7 +26,6 @@ const TableRowInTable = ({ entry: rowEntry }: { entry: BuildingCatalogEntry }) =
     labels={{ place: "Place", inspect: "Details" }}
     hoverCard={useHoverCardContext()}
     columnStyle={() => ({})}
-    resolveFacetLabel={() => null}
     onPlace={() => {}}
     onToggleExpanded={() => {}}
   />
@@ -203,7 +202,6 @@ const TableOf = ({ entries }: { entries: BuildingCatalogEntry[] }) => (
     metrics={ASSET_MENU_TABLE_METRICS}
     columnStyle={() => ({})}
     nameBudget={40}
-    resolveFacetLabel={() => null}
     sortColumn="Name"
     descending={false}
     onSort={() => {}}

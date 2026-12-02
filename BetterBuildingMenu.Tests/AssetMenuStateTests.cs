@@ -20,12 +20,12 @@ public sealed class AssetMenuStateTests
             MinCapacity: 100,
             MaxCapacity: 1000,
             BuildingTypes: new[] { "School" },
-            Themes: new[] { "European" });
+            ParkingVehicles: new[] { "Vehicles" });
 
         AssetMenuState cleared = new AssetMenuState(query, SearchText: "school").ClearFilters();
 
         Assert.Null(cleared.Query.BuildingTypes);
-        Assert.Null(cleared.Query.Themes);
+        Assert.Null(cleared.Query.ParkingVehicles);
         Assert.Null(cleared.Query.MinCapacity);
         Assert.Null(cleared.Query.MaxCapacity);
         Assert.Null(cleared.Query.MinConstructionCost);
@@ -253,7 +253,7 @@ public sealed class AssetMenuStateTransitionTests
             .SetSortColumn("ConstructionCost")
             .SetDescending(true)
             .SetGroupBy("cost")
-            .ToggleFacet("theme", "European")
+            .ToggleFacet("vehicle", "Vehicles")
             .SetMetricRange("cost", "1000", "5000"));
 
         var reset = state.ResetMenu();
@@ -266,7 +266,7 @@ public sealed class AssetMenuStateTransitionTests
         Assert.Equal("", reset.Query.SortColumn);
         Assert.False(reset.Query.Descending);
         Assert.Equal("", reset.Query.GroupBy);
-        Assert.Null(reset.Query.Themes);
+        Assert.Null(reset.Query.ParkingVehicles);
         Assert.Equal(BuildingCatalogMetricRangeState.Empty, reset.MetricRanges);
         Assert.Null(reset.Query.MinConstructionCost);
         Assert.Equal(0, reset.Query.Offset);
@@ -313,13 +313,13 @@ public sealed class AssetMenuStateTransitionTests
     [Fact]
     public void FacetTogglesAreNoOpsOnlyWhenTheSelectionDoesNotMove()
     {
-        var on = S().ToggleFacet("theme", "European");
-        Assert.Equal(new[] { "European" }, on.Query.Themes);
+        var on = S().ToggleFacet("vehicle", "Vehicles");
+        Assert.Equal(new[] { "Vehicles" }, on.Query.ParkingVehicles);
 
-        var off = on.ToggleFacet("theme", "European");
-        Assert.True(off.Query.Themes is null || off.Query.Themes.Count == 0);
+        var off = on.ToggleFacet("vehicle", "Vehicles");
+        Assert.True(off.Query.ParkingVehicles is null || off.Query.ParkingVehicles.Count == 0);
 
-        Assert.Null(on.ClearFacets().Query.Themes);
+        Assert.Null(on.ClearFacets().Query.ParkingVehicles);
     }
 
     [Fact]
@@ -359,7 +359,7 @@ public sealed class AssetMenuStateTransitionTests
         foreach (var narrowed in new[]
         {
             grown.Search("bridge"),
-            grown.ToggleFacet("theme", "European"),
+            grown.ToggleFacet("vehicle", "Vehicles"),
             grown.SetMetricRange("cost", "1000", "6000"),
             grown.ClearMetricRanges(),
             grown.ClearFilters(),
@@ -383,7 +383,7 @@ public sealed class AssetMenuStateTransitionTests
             ("search", s => s.Search("  bridge ")),
             ("load more", s => s.LoadMoreTo(BuildingCatalogQuery.MaxLimit)),
             ("same search, spaced", s => s.Search("bridge")),
-            ("facet", s => s.ToggleFacet("theme", "European")),
+            ("facet", s => s.ToggleFacet("vehicle", "Vehicles")),
             ("load more", s => s.LoadMore()),
             ("metric", s => s.SetMetricRange("upkeep", "10", "")),
             ("load more", s => s.LoadMore()),

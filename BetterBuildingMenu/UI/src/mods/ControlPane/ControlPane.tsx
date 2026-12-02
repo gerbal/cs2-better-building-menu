@@ -16,6 +16,7 @@ import { FilterRail } from "mods/FilterRail/FilterRail";
 import { BuildingCatalogMetricFilters } from "mods/BuildingCatalog/BuildingCatalogMetricFilters";
 import { buildFilterChips, removableChipCount } from "domain/filterChips";
 import {
+  SET_MODS_SELECTED_TRIGGER,
   SET_SELECTED_ASSET_PACKS_TRIGGER,
   SET_VANILLA_SELECTED_TRIGGER,
   TOOLBAR_TRIGGER_GROUP,
@@ -51,6 +52,7 @@ import {
   BuildingCatalogThenBy$,
   CurrentSearch$,
   SelectedAssetPacks$,
+  ModsSelected$,
   VanillaSelected$,
   send,
   sendSort,
@@ -87,6 +89,7 @@ export const ControlPane = memo(function ControlPane() {
   const separators = useNumberSeparators();
   const selectedAssetPacks = useValue(SelectedAssetPacks$) ?? [];
   const vanillaSelected = useValue(VanillaSelected$) ?? false;
+  const modsSelected = useValue(ModsSelected$) ?? false;
 
   const [groupPickerOpen, setGroupPickerOpen] = useState(false);
   const [thenByPickerOpen, setThenByPickerOpen] = useState(false);
@@ -110,8 +113,8 @@ export const ControlPane = memo(function ControlPane() {
 
   const fire = send;
 
-  // Content is ONE axis over three pieces of state, so a click has to find its
-  // way back to whichever owns it — two are the game's, and routing there keeps
+  // Content is ONE axis over four pieces of state, so a click has to find its
+  // way back to whichever owns it — three are the game's, and routing there keeps
   // the vanilla row and the rail agreeing. See domain/assetPackSelection.
   const toggleFacetOption = (groupId: string, optionId: string) => {
     if (groupId !== CONTENT_FACET_ID) {
@@ -129,6 +132,9 @@ export const ControlPane = memo(function ControlPane() {
         return;
       case "vanilla":
         trigger(TOOLBAR_TRIGGER_GROUP, SET_VANILLA_SELECTED_TRIGGER, !vanillaSelected);
+        return;
+      case "mods":
+        trigger(TOOLBAR_TRIGGER_GROUP, SET_MODS_SELECTED_TRIGGER, !modsSelected);
         return;
       default:
         fire(toggleAssetMenuFacetCommand(groupId, optionId));

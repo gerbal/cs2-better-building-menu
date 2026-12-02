@@ -52,6 +52,10 @@ namespace BetterBuildingMenu.Domain
 		/// write back to the game's own toolbar. Backend only — never serialized.
 		/// </remarks>
 		int[]? AssetPackIndices = null,
+		// The game's own test for what its Mods toggle governs (VanillaAssetFacts.IsModAsset), which the
+		// Content facet's Mods option mirrors. Not "not vanilla": an asset whose pack carries the mod
+		// prerequisite answers to the pack filter instead. Backend only — never serialized.
+		bool IsModAsset = false,
 		string[]? Extensions = null,
 		string? CategoryLabel = null,
 		string? SubCategoryLabel = null,
