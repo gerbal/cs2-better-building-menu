@@ -109,6 +109,6 @@ export const VanillaMenuWatcher = () => {
   }, [enabled, selected]);
 
   // Mounted rather than given changing actions: the last consumer attached wins Escape, and one
-  // that changes its actions keeps its place (as Find It 2.0 found, 5cedb8a).
+  // that changes its actions keeps its place, as Find It 2.0 found.
   return enabled && route === "claim-back" ? <InputActionConsumer actions={BackActions} ignoreFocusState={true} /> : null;
 };

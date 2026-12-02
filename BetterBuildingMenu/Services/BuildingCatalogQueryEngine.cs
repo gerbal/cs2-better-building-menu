@@ -446,7 +446,7 @@ namespace BetterBuildingMenu.Services
 			foreach (var entry in entries)
 			{
 				var group = dimension.PrimaryKey(entry)
-					+ ""
+					+ "\u001f"
 					+ dimension.SecondaryKey(entry);
 
 				if (!seen.TryGetValue(group, out var first))

@@ -39,7 +39,6 @@ namespace BetterBuildingMenu.Domain
 				or PrefabCategory.Trees
 				or PrefabCategory.Props;
 
-		/// <summary>Sets an entry's figures and adds its facts from what its prefab holds.</summary>
 		/// <summary>What a prefab parks: its facility's answer, or, for one the game files in Roads'
 		/// Parking with no facility (the bicycle stands), what its parking lanes park. Outside Parking a
 		/// car park is not what a building is for, so the lanes say nothing there.</summary>
@@ -64,6 +63,7 @@ namespace BetterBuildingMenu.Domain
 			};
 		}
 
+		/// <summary>Sets an entry's figures and adds its facts from what its prefab holds.</summary>
 		public static void Apply(PrefabSnapshot snapshot, PrefabIndex prefabIndex)
 		{
 			if (snapshot.PlaceableObjectData is { } placeableData)

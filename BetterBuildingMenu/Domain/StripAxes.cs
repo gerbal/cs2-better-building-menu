@@ -36,7 +36,7 @@ namespace BetterBuildingMenu.Domain
 		/// </remarks>
 		public static class DensityTab
 		{
-			private const char Separator = '';
+			private const char Separator = '\u001f';
 
 			public static string Format(string category, string tier) =>
 				$"{category}{Separator}{tier}";

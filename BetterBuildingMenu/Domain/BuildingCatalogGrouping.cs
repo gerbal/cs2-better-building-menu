@@ -504,8 +504,6 @@ namespace BetterBuildingMenu.Domain
 			menu is { Length: > 0 }
 			&& menu.IndexOf("Transportation", StringComparison.OrdinalIgnoreCase) >= 0;
 
-		/// <summary>The tier beneath the game's own category. It needs a KEY, not just a heading, so a
-		/// group cannot straddle a page boundary; three sources, prefixed so they cannot collide.</summary>
 		/// <summary>A transit asset's tier key: the ways keep their subcategory in it, so lanes,
 		/// seaways and tracks are each their own heading, all ahead of the stations.</summary>
 		private static string TransitTierKey(BuildingCatalogEntry entry) =>
@@ -516,6 +514,8 @@ namespace BetterBuildingMenu.Domain
 				_ => "s9" + Normalize(entry.SubCategory),
 			};
 
+		/// <summary>The tier beneath the game's own category. It needs a KEY, not just a heading, so a
+		/// group cannot straddle a page boundary; three sources, prefixed so they cannot collide.</summary>
 		private static string MenuCategoryTierKey(BuildingCatalogEntry entry)
 		{
 			// Signature is a marker, not a density: every signature building

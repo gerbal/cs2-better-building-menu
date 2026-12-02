@@ -443,8 +443,6 @@ namespace BetterBuildingMenu.Systems
 			return VanillaAssetFacts.From(requirements, packs, EntityManager.HasComponent<ModPrerequisiteData>(entity));
 		}
 
-		/// <summary>How many cars the asset can park, its sub-objects' included. See
-		/// <see cref="ParkingSlots.Own"/>.</summary>
 		/// <summary>The road types its parking lanes park, its sub-objects' included.</summary>
 		private Game.Net.RoadTypes GetParkingRoadTypes(PrefabBase prefab)
 		{
@@ -475,6 +473,8 @@ namespace BetterBuildingMenu.Systems
 			return types;
 		}
 
+		/// <summary>How many cars the asset can park, its sub-objects' included. See
+		/// <see cref="ParkingSlots.Own"/>.</summary>
 		private int GetParkingSlots(PrefabBase prefab)
 		{
 			var garageCapacity = prefab.TryGet<ParkingFacility>(out var parkingFacility)
