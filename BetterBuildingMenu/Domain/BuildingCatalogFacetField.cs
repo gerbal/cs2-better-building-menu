@@ -79,11 +79,6 @@ namespace BetterBuildingMenu.Domain
 			query => query.BuildingTypes, (query, selection) => query with { BuildingTypes = selection },
 			entry => entry.BuildingType);
 
-		public static readonly BuildingCatalogFacetField Provenance = OneValue(
-			FacetIds.Provenance, "Source",
-			query => query.Provenance, (query, selection) => query with { Provenance = selection },
-			entry => entry.Provenance);
-
 		/// <summary>Progression, which the vanilla menu shows only by greying an asset out.</summary>
 		public static readonly BuildingCatalogFacetField Availability = OneValue(
 			FacetIds.Availability, "Availability",
@@ -91,7 +86,7 @@ namespace BetterBuildingMenu.Domain
 			BuildingCatalogFacetSelection.Availability.Of,
 			BuildingCatalogFacetSelection.Availability.All);
 
-		/// <summary>Where it came from. Only its DLC options toggle here: the game owns packs and the base game.</summary>
+		/// <summary>Where it came from. Only its DLC options toggle here: the game owns packs, the base game and mods.</summary>
 		/// <remarks>The engine does not filter on it: the adapter's ContentVisible applies DlcIds, so it UNIONS
 		/// with the game's own selection rather than intersecting it.</remarks>
 		public static readonly BuildingCatalogFacetField Content = new(
@@ -100,11 +95,6 @@ namespace BetterBuildingMenu.Domain
 			matches: null,
 			optionValue: ContentOption.DlcIdOf,
 			alias: "dlc");
-
-		public static readonly BuildingCatalogFacetField Theme = OneValue(
-			FacetIds.Theme, "Theme",
-			query => query.Themes, (query, selection) => query with { Themes = selection },
-			entry => entry.Theme);
 
 		/// <summary>What a parking building parks; the game has no motorcycle type.</summary>
 		public static readonly BuildingCatalogFacetField Vehicle = new(
@@ -123,7 +113,7 @@ namespace BetterBuildingMenu.Domain
 		/// <summary>Every facet, the ones the adapter publishes first in its order.</summary>
 		public static readonly IReadOnlyList<BuildingCatalogFacetField> All = new[]
 		{
-			BuildingType, Provenance, Availability, Content, Theme, Vehicle, Zone,
+			BuildingType, Availability, Content, Vehicle, Zone,
 		};
 
 		/// <summary>The facets the adapter publishes, in the order it emits them.</summary>

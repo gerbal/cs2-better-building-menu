@@ -24,7 +24,7 @@ A better version of the vanilla building menu, with sorting, categories and more
 * Grid, list, cards or table. Category tabs and a search box.
 * Sort by cost, upkeep, workers, capacity, lot, level or parking.
 * Group by type, theme, source, density, footprint, cost or progression.
-* Filter by unlocked, DLC, theme, asset pack, role or source. Density has its own tabs.
+* Filter by unlocked, DLC, mods, role or vehicle, alongside the game's own theme and pack filters. Density has its own tabs.
 * Set a range for cost, upkeep, workers, capacity, lot width or lot depth.
 * Hover an asset to see its numbers and what unlocks it.
 * Building upgrades get names, cost and footprint too.
@@ -51,7 +51,7 @@ This mod was developed with AI assistance (Anthropic's Claude), under human dire
   <Screenshot Value="Properties/Screenshot_04.jpg" />
 
   <Tag Value="Code Mod" />
-  <ModVersion Value="0.2.7" />
+  <ModVersion Value="0.2.8" />
   <GameVersion Value="1.7.*" />
   <AccessLevel Value="Public" />
   <ForumLink Value="https://forum.paradoxplaza.com/forum/threads/mod-better-building-menu.1941089/" />
@@ -59,9 +59,22 @@ This mod was developed with AI assistance (Anthropic's Claude), under human dire
   <Dependency Id="74417" />
 
   <ChangeLog>
-0.2.7
+0.2.8
+
+Changes
+* The Source and Theme filters are gone from the filter pane. They repeated the game's own Vanilla, Mods and theme filters in the row beside it. Content now has a Mods option that follows the game's Mods toggle, as Base game follows Vanilla. Group by Source and Group by Theme stay.
+* The Placement filter is gone. Its options were the game engine's internal flags, such as "Has low voltage node", and the table's Details listed the same flags; those are gone too.
+* Sort by Category is gone. Group by Category already orders the list by category.
+* The setting that widened every search to all menus is gone. A search with no matches in a menu still offers Search everything.
+* The menu chip above the results names the menu you are in; pick another from the toolbar. The category chip still opens its list.
+* The mod no longer records what you place in ModsData/BetterBuildingMenu/history.json. Nothing used it, and you can delete the file.
 
 Fixed
-* Updated for game version 1.7.0. The leisure types 1.7.0 added (Zoo, Nature Reserve, Amusement Park and the rest) are named in the game's words on the hover card, instead of from their raw names such as "City Park2".
+* A fault in one part of the menu no longer stops the rest of it or shows the game's error every frame.
+* The table's Details name a building's DLC and asset pack instead of their numeric ids.
+* Borders that never drew now do: a metric range you mistyped is outlined, and the active metric toggle, the search notice, a hovered list item and the current breadcrumb show their accent.
+* The hover card's secondary lines are smaller and dimmer than its main figures, as intended.
+* The filter pane no longer redraws for every page of results.
+* Another UI mod's stylesheet can no longer restyle the menu by sharing its class names.
   </ChangeLog>
 </Publish>

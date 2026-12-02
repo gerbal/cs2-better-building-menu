@@ -8,10 +8,8 @@ namespace BetterBuildingMenu.Domain
 	public static class FacetIds
 	{
 		public const string BuildingType = "buildingType";
-		public const string Provenance = "provenance";
 		public const string Availability = "availability";
 		public const string Content = "content";
-		public const string Theme = "theme";
 		public const string Vehicle = "vehicle";
 
 		/// <summary>Every facet the adapter can emit, in the order it emits them.</summary>

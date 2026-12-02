@@ -100,10 +100,14 @@ namespace BetterBuildingMenu.Tests
 			// Dropping it would strand the filter: applied, shrinking the
 			// results, with nothing on screen saying so or able to undo it.
 			var state = BuildingCatalogAdapter.BuildFacetState(
-				new[] { Entry(1, "School", "BaseGame"), Entry(2, "Hospital", "BaseGame") },
-				new BuildingCatalogQuery(Provenance: new[] { "BaseGame" }));
+				new[]
+				{
+					Entry(1, "School", "BaseGame") with { ParkingVehicles = new[] { "Vehicles" } },
+					Entry(2, "Hospital", "BaseGame") with { ParkingVehicles = new[] { "Vehicles" } },
+				},
+				new BuildingCatalogQuery(ParkingVehicles: new[] { "Vehicles" }));
 
-			Assert.Contains("provenance", state.Groups.Select(group => group.Id));
+			Assert.Contains("vehicle", state.Groups.Select(group => group.Id));
 		}
 
 		[Fact]

@@ -18,8 +18,6 @@ public sealed class QueryEngineAllocationTests
             SchoolTier: 1,
             Availability: new[] { BuildingCatalogFacetSelection.Availability.Unlocked },
             BuildingTypes: new[] { "school" },
-            Provenance: new[] { "vanilla" },
-            Themes: new[] { "european" },
             ZoneTypes: new[] { "low" },
             MinLotWidth: 1,
             MaxLotWidth: 4,

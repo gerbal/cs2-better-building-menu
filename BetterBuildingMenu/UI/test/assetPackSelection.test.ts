@@ -63,10 +63,11 @@ describe("asset pack selection", () => {
   });
 
   it("routes each option to whichever state owns it", () => {
-    // One axis, three owners: the game's pack selection, the game's Vanilla
-    // toggle, and our DlcIds. The prefix is the whole routing table.
+    // One axis, four owners: the game's pack selection, the game's Vanilla
+    // and Mods toggles, and our DlcIds. The id is the whole routing table.
     assert.equal(contentOptionKind("pack:4211:1"), "pack");
     assert.equal(contentOptionKind("vanilla"), "vanilla");
+    assert.equal(contentOptionKind("mods"), "mods");
     assert.equal(contentOptionKind("dlc:-2009"), "dlc");
   });
 

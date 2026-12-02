@@ -33,13 +33,13 @@ namespace BetterBuildingMenu.Tests
 			// no chip on screen and no way to clear it.
 			BuildingCatalogFacetState state = BuildingCatalogAdapter.BuildFacetState(
 				new[] { Entry(1, cost: 100, workers: null, lotWidth: 2) },
-				new BuildingCatalogQuery(Themes: new[] { "European" }));
+				new BuildingCatalogQuery(ParkingVehicles: new[] { "Vehicles" }));
 
-			BuildingCatalogFacetGroup theme = Assert.Single(
-				state.Groups, group => group.Id == "theme");
-			BuildingCatalogFacetOption option = Assert.Single(theme.Options);
+			BuildingCatalogFacetGroup vehicle = Assert.Single(
+				state.Groups, group => group.Id == "vehicle");
+			BuildingCatalogFacetOption option = Assert.Single(vehicle.Options);
 
-			Assert.Equal("European", option.Id);
+			Assert.Equal("Vehicles", option.Id);
 			Assert.True(option.Selected);
 		}
 

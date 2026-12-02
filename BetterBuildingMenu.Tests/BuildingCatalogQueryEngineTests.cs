@@ -219,6 +219,7 @@ public sealed class BuildingCatalogQueryEngineTests
         {
             BuildingType = "School",
             Theme = "European",
+            ParkingVehicles = new[] { "Vehicles" },
         };
         BuildingCatalogEntry hospitalEuropean = schoolEuropean with
         {
@@ -233,13 +234,14 @@ public sealed class BuildingCatalogQueryEngineTests
             PrefabName = "SchoolB",
             Name = "School B",
             Theme = "Modern",
+            ParkingVehicles = new[] { "Bicycles" },
         };
 
         BuildingCatalogPage page = BuildingCatalogQueryEngine.Query(
             new[] { schoolEuropean, hospitalEuropean, schoolModern },
             new BuildingCatalogQuery(
                 BuildingTypes: new[] { "school", "hospital" },
-                Themes: new[] { "european" },
+                ParkingVehicles: new[] { "vehicles" },
                 SortColumn: "BuildingLevel"));
 
         Assert.Equal(new[] { 6, 7 }, page.Items.Select(item => item.Id).ToArray());
@@ -292,8 +294,9 @@ public sealed class BuildingCatalogQueryEngineTests
         Assert.True(state.HasSelection);
         // "availability" is offered even where every entry is unlocked: the set
         // is exhaustive, so its resting state is a fact about the view. "content"
-        // merges the DLC and pack axes, which are one axis wearing two hats.
-        Assert.Equal(new[] { "buildingType", "provenance", "availability", "content", "theme" }, state.Groups.Select(group => group.Id).ToArray());
+        // merges the DLC and pack axes, which are one axis wearing two hats. No
+        // Source and no Theme: the game's own row has Vanilla, Mods and Theme.
+        Assert.Equal(new[] { "buildingType", "availability", "content" }, state.Groups.Select(group => group.Id).ToArray());
 
         // Nothing ticked at rest, like the vanilla Pack row this control sits
         // beside: nothing picked means nothing excluded.
@@ -307,24 +310,16 @@ public sealed class BuildingCatalogQueryEngineTests
 		Assert.False(role.Options.Single(option => option.Id == "Library").Selected);
 
         // The DLC half of Content. Its options carry a "dlc:" prefix so a click
-        // finds which of the group's three mechanisms owns it; base game carries
-        // none, because the game's own Vanilla toggle owns that.
+        // finds which of the group's mechanisms owns it; base game carries none,
+        // because the game's own Vanilla toggle owns that. "Base game" now that no
+        // Source facet beside it uses the words for something else.
         BuildingCatalogFacetGroup content = Assert.Single(state.Groups, group => group.Id == "content");
-        Assert.Equal("No DLC required", content.Options.Single(option => option.Id == "vanilla").Label);
+        Assert.Equal("Base game", content.Options.Single(option => option.Id == "vanilla").Label);
         Assert.Equal(
             "Unresolved DLC content (ID 123)",
             content.Options.Single(option => option.Id == "dlc:123").Label);
-
-        BuildingCatalogFacetGroup provenance = Assert.Single(state.Groups, group => group.Id == "provenance");
-        Assert.Equal("Base game", provenance.Options.Single(option => option.Id == "Vanilla").Label);
-        Assert.Equal("Custom content", provenance.Options.Single(option => option.Id == "Custom").Label);
-
-        // Source and Content answer different questions — "who made it" versus
-        // "where did it come from" — so they must not offer the same option label
-        // in adjacent groups, which reads as one control duplicated.
-        Assert.NotEqual(
-            provenance.Options.Single(option => option.Id == "Vanilla").Label,
-            content.Options.Single(option => option.Id == "vanilla").Label);
+        // Nothing here is a mod asset, so there is no Mods option to offer.
+        Assert.DoesNotContain(content.Options, option => option.Id == "mods");
     }
 
     [Fact]

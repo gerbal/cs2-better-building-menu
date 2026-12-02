@@ -1,6 +1,35 @@
 [
   {
     "Stable": true,
+    "Version": "0.2.8",
+    "Date": "2026-12-02",
+    "ChangeGroups": [
+      {
+        "Name": "Changes",
+        "Changes": [
+          "The Source and Theme filters are gone from the filter pane. They repeated the game's own Vanilla, Mods and theme filters in the row beside it. Content now has a Mods option that follows the game's Mods toggle, as Base game follows Vanilla. Group by Source and Group by Theme stay.",
+          "The Placement filter is gone. Its options were the game engine's internal flags, such as \"Has low voltage node\", and the table's Details listed the same flags; those are gone too.",
+          "Sort by Category is gone. Group by Category already orders the list by category.",
+          "The setting that widened every search to all menus is gone. A search with no matches in a menu still offers Search everything.",
+          "The menu chip above the results names the menu you are in; pick another from the toolbar. The category chip still opens its list.",
+          "The mod no longer records what you place in ModsData/BetterBuildingMenu/history.json. Nothing used it, and you can delete the file."
+        ]
+      },
+      {
+        "Name": "Fixed",
+        "Changes": [
+          "A fault in one part of the menu no longer stops the rest of it or shows the game's error every frame.",
+          "The table's Details name a building's DLC and asset pack instead of their numeric ids.",
+          "Borders that never drew now do: a metric range you mistyped is outlined, and the active metric toggle, the search notice, a hovered list item and the current breadcrumb show their accent.",
+          "The hover card's secondary lines are smaller and dimmer than its main figures, as intended.",
+          "The filter pane no longer redraws for every page of results.",
+          "Another UI mod's stylesheet can no longer restyle the menu by sharing its class names."
+        ]
+      }
+    ]
+  },
+  {
+    "Stable": true,
     "Version": "0.2.7",
     "Date": "2026-12-02",
     "ChangeGroups": [

@@ -109,12 +109,6 @@ export function getBuildingExtensionLabels(extensions: readonly string[] | null 
   return extensions.map((extension) => extension.trim()).filter((extension) => extension.length > 0);
 }
 
-/**
- * Resolves a raw entry value to the label the matching filter facet shows, or
- * null when the facet has no such option and the raw value is used unchanged.
- */
-export type FacetLabelResolver = (groupId: string, value: string) => string | null;
-
 export function getBuildingProvenanceChips(
   entry: {
     dlcId?: string | null;
@@ -123,24 +117,24 @@ export function getBuildingProvenanceChips(
     assetPacks?: readonly string[] | null;
     provenance?: string | null;
   },
-  resolveLabel?: FacetLabelResolver,
   translate?: (key: string) => string | null
 ): BuildingProvenanceChip[] {
-  // Theme and Source resolve through their facets, so row and filter name
-  // things alike. DLC and pack cannot: the content facet lists a DLC only when
-  // no pack speaks for it, and never a pack.
-  const display = (groupId: string, value: string): string => {
-    const trimmed = value.trim();
-    if (!trimmed) return "";
-
-    return resolveLabel?.(groupId, trimmed)?.trim() || trimmed;
+  // In the game's own words where it has them, the way its own filters name
+  // these. Not through our facets: Source and Theme are not facets any more
+  // (cm-0rp6.9), since the game's row has Vanilla, Mods and Theme. A key the
+  // dictionary lacks may come back as itself, which is no name.
+  const named = (key: string, raw: string): string => {
+    const text = translate?.(key)?.trim();
+    return text && text !== key ? text : raw;
   };
 
   // Vanilla's pack filter titles a pack with Assets.NAME[<pack prefab name>].
   const packs = (entry.assetPacks ?? [])
     .map((pack) => pack.trim())
     .filter((pack) => pack.length > 0)
-    .map((pack) => translate?.(`Assets.NAME[${pack}]`)?.trim() || pack);
+    .map((pack) => named(`Assets.NAME[${pack}]`, pack));
+  // And its theme filter a theme with Assets.THEME[<theme prefab name>].
+  const theme = (entry.theme ?? "").trim();
 
   // Colossal.PSI.Common.DlcId's sentinels. None is a DLC, and the Source chip
   // already says where a base-game asset came from, so they draw no chip.
@@ -151,12 +145,26 @@ export function getBuildingProvenanceChips(
 
   const chips: BuildingProvenanceChip[] = [
     { label: "DLC", value: dlcName },
-    { label: "Theme", value: display("theme", entry.theme ?? "") },
+    { label: "Theme", value: theme && named(`Assets.THEME[${theme}]`, theme) },
     { label: "Pack", value: packs.join(", ") },
-    { label: "Source", value: display("provenance", entry.provenance ?? "") },
+    { label: "Source", value: sourceWords(entry.provenance) },
   ];
 
   return chips.filter((chip) => chip.value.length > 0);
+}
+
+/** The adapter's two provenance values in the words the Group by Source headings use. */
+function sourceWords(provenance: string | null | undefined): string {
+  const value = (provenance ?? "").trim();
+
+  switch (value.toLowerCase()) {
+    case "vanilla":
+      return "Base game";
+    case "custom":
+      return "Custom content";
+    default:
+      return value;
+  }
 }
 
 /**
