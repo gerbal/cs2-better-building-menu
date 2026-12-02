@@ -963,10 +963,6 @@ namespace BetterBuildingMenu.Systems
 			if (EntityManager.TryGetComponent<BuildingData>(entity, out var buildingData))
 			{
 				prefabIndex.LotSize = buildingData.m_LotSize;
-				if (prefabIndex.Category is PrefabCategory.Buildings or PrefabCategory.ServiceBuildings)
-				{
-					prefabIndex.BuildingFlagsValue = buildingData.m_Flags;
-				}
 			}
 			else if (EntityManager.TryGetComponent<BuildingExtensionData>(entity, out var extensionData))
 			{

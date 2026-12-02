@@ -22,29 +22,6 @@ namespace BetterBuildingMenu.Services
 		/// </summary>
 	public sealed class BuildingCatalogAdapter
 	{
-		private static readonly (BuildingFlags Flag, string Name)[] PlacementFlagDescriptors =
-		{
-			(BuildingFlags.RequireRoad, nameof(BuildingFlags.RequireRoad)),
-			(BuildingFlags.NoRoadConnection, nameof(BuildingFlags.NoRoadConnection)),
-			(BuildingFlags.LeftAccess, nameof(BuildingFlags.LeftAccess)),
-			(BuildingFlags.RightAccess, nameof(BuildingFlags.RightAccess)),
-			(BuildingFlags.BackAccess, nameof(BuildingFlags.BackAccess)),
-			(BuildingFlags.RestrictedPedestrian, nameof(BuildingFlags.RestrictedPedestrian)),
-			(BuildingFlags.RestrictedCar, nameof(BuildingFlags.RestrictedCar)),
-			(BuildingFlags.ColorizeLot, nameof(BuildingFlags.ColorizeLot)),
-			(BuildingFlags.HasLowVoltageNode, nameof(BuildingFlags.HasLowVoltageNode)),
-			(BuildingFlags.HasWaterNode, nameof(BuildingFlags.HasWaterNode)),
-			(BuildingFlags.HasSewageNode, nameof(BuildingFlags.HasSewageNode)),
-			(BuildingFlags.HasInsideRoom, nameof(BuildingFlags.HasInsideRoom)),
-			(BuildingFlags.RestrictedParking, nameof(BuildingFlags.RestrictedParking)),
-			(BuildingFlags.RestrictedTrack, nameof(BuildingFlags.RestrictedTrack)),
-			(BuildingFlags.CanBeOnRoad, nameof(BuildingFlags.CanBeOnRoad)),
-			(BuildingFlags.CanBeOnRoadArea, nameof(BuildingFlags.CanBeOnRoadArea)),
-			(BuildingFlags.RequireAccess, nameof(BuildingFlags.RequireAccess)),
-			(BuildingFlags.CanBeRoadSide, nameof(BuildingFlags.CanBeRoadSide)),
-			(BuildingFlags.HasResourceNode, nameof(BuildingFlags.HasResourceNode)),
-		};
-
 		private readonly Func<string, string?> _silhouetteUrl;
 
 		/// <param name="silhouetteUrl">
@@ -55,19 +32,6 @@ namespace BetterBuildingMenu.Services
 		public BuildingCatalogAdapter(Func<string, string?>? silhouetteUrl = null)
 		{
 			_silhouetteUrl = silhouetteUrl ?? (_ => null);
-		}
-
-		public static string[] GetPlacementFlagNames(BuildingFlags? flags)
-		{
-			if (!flags.HasValue)
-			{
-				return Array.Empty<string>();
-			}
-
-			return PlacementFlagDescriptors
-				.Where(descriptor => flags.Value.HasFlag(descriptor.Flag))
-				.Select(descriptor => descriptor.Name)
-				.ToArray();
 		}
 
 		/// <summary>
@@ -315,7 +279,6 @@ namespace BetterBuildingMenu.Services
 			// Neither unlock modality is a facet. Development restates the strip's own
 			// axis and collides with Role, and "can I build this now" is the question
 			// Availability answers; both stay reachable as a Group by dimension.
-			AddValueGroup(groups, BuildingCatalogFacetFields.Placement, source, query, FormatFlagLabel);
 			// Only parking answers, so the group shows only where cars and bicycles both park.
 			AddValueGroup(groups, BuildingCatalogFacetFields.Vehicle, source, query);
 			// Upgrades are not a facet: most belong to a single building, so a filter by
@@ -755,7 +718,6 @@ namespace BetterBuildingMenu.Services
 				// the player builds and bulldozes. See PlacedUniques.
 				IsUnique: prefab.IsUnique,
 				IsAlreadyBuilt: placed.IsAlreadyBuilt(prefab.Id),
-				PlacementFlags: GetPlacementFlagNames(prefab.BuildingFlagsValue),
 				Extensions: prefab.ExtensionIds ?? Array.Empty<string>(),
 				SupportedUpgrades: prefab.SupportedUpgradeIds ?? Array.Empty<string>(),
 				ConstructionCost: prefab.ConstructionCost,
@@ -1077,27 +1039,6 @@ namespace BetterBuildingMenu.Services
 			}
 
 			return WordFormat.SplitIdentifier(value);
-		}
-
-		private static string FormatFlagLabel(string value)
-		{
-			if (string.IsNullOrEmpty(value))
-			{
-				return value;
-			}
-
-			var label = new System.Text.StringBuilder(value.Length + 8);
-			for (var index = 0; index < value.Length; index++)
-			{
-				if (index > 0 && char.IsUpper(value[index]))
-				{
-					label.Append(' ');
-				}
-
-				label.Append(index == 0 ? value[index] : char.ToLowerInvariant(value[index]));
-			}
-
-			return label.ToString();
 		}
 	}
 }

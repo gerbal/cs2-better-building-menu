@@ -219,7 +219,6 @@ public sealed class BuildingCatalogQueryEngineTests
         {
             BuildingType = "School",
             Theme = "European",
-            PlacementFlags = new[] { "RequireRoad" },
         };
         BuildingCatalogEntry hospitalEuropean = schoolEuropean with
         {
@@ -234,7 +233,6 @@ public sealed class BuildingCatalogQueryEngineTests
             PrefabName = "SchoolB",
             Name = "School B",
             Theme = "Modern",
-            PlacementFlags = Array.Empty<string>(),
         };
 
         BuildingCatalogPage page = BuildingCatalogQueryEngine.Query(
@@ -242,7 +240,6 @@ public sealed class BuildingCatalogQueryEngineTests
             new BuildingCatalogQuery(
                 BuildingTypes: new[] { "school", "hospital" },
                 Themes: new[] { "european" },
-                PlacementFlags: new[] { "RequireRoad" },
                 SortColumn: "BuildingLevel"));
 
         Assert.Equal(new[] { 6, 7 }, page.Items.Select(item => item.Id).ToArray());
@@ -262,19 +259,6 @@ public sealed class BuildingCatalogQueryEngineTests
     }
 
     [Fact]
-    public void Adapter_ProjectsStablePlacementFlagNames()
-    {
-        BuildingFlags flags = BuildingFlags.RequireRoad
-            | BuildingFlags.HasWaterNode
-            | BuildingFlags.RestrictedCar;
-
-        Assert.Equal(
-            new[] { "RequireRoad", "RestrictedCar", "HasWaterNode" },
-            BuildingCatalogAdapter.GetPlacementFlagNames(flags));
-        Assert.Empty(BuildingCatalogAdapter.GetPlacementFlagNames(null));
-    }
-
-    [Fact]
     public void Adapter_FacetState_UsesDistinctBoundedOptionsAndSelectionState()
     {
         BuildingCatalogEntry school = Entry(6, "SchoolA", "School A", "ServiceBuildings", "", 4, 4, 2, false, "") with
@@ -284,7 +268,6 @@ public sealed class BuildingCatalogQueryEngineTests
             DlcId = "-2009",
             Theme = "European",
             AssetPacks = new[] { "PackA" },
-            PlacementFlags = new[] { "RequireRoad", "HasWaterNode" },
         };
         BuildingCatalogEntry hospital = school with
         {
@@ -294,7 +277,6 @@ public sealed class BuildingCatalogQueryEngineTests
             DlcId = "123",
             Theme = "Modern",
             AssetPacks = new[] { "PackA", "PackB" },
-            PlacementFlags = new[] { "RequireRoad" },
         };
         BuildingCatalogEntry unbundled = school with
         {
@@ -311,7 +293,7 @@ public sealed class BuildingCatalogQueryEngineTests
         // "availability" is offered even where every entry is unlocked: the set
         // is exhaustive, so its resting state is a fact about the view. "content"
         // merges the DLC and pack axes, which are one axis wearing two hats.
-        Assert.Equal(new[] { "buildingType", "provenance", "availability", "content", "theme", "placement" }, state.Groups.Select(group => group.Id).ToArray());
+        Assert.Equal(new[] { "buildingType", "provenance", "availability", "content", "theme" }, state.Groups.Select(group => group.Id).ToArray());
 
         // Nothing ticked at rest, like the vanilla Pack row this control sits
         // beside: nothing picked means nothing excluded.
@@ -709,7 +691,7 @@ public sealed class BuildingCatalogQueryEngineTests
         Assert.Equal(
             new[] { "items", "id", "prefabName", "name", "category", "subCategory", "categoryLabel", "subCategoryLabel", "thumbnail", "fallbackThumbnail", "silhouetteThumbnail", "lotWidth", "lotDepth", "buildingLevel", "zoneType", "hasParking", "isVanilla", "isLocked",
             "isUnique",
-            "isAlreadyBuilt", "unlockMilestone", "devTreeBranch", "devTreeBranchDepth", "unlockRequirements", "bonuses", "costIsPerDistance", "parkingSlots", "pdxModsId", "educationLevel", "buildingType", "provenance", "dlcId", "sourceLabel", "theme", "assetPacks", "placementFlags", "extensions", "supportedUpgrades", "constructionCost", "upkeep", "workers", "households", "capacity", "serviceRange", "serviceFacts", "footprints", "footprintOverflow", "serviceTextFacts", "speedLimit", "networkWidth", "leisureType", "leisureEfficiency", "electricityConsumption", "waterConsumption", "garbageAccumulation", "telecomNeed", "waterCapacity", "sewageCapacity", "groundPollution", "airPollution", "noisePollution", "groupPath", "groupLabelId", "reorderableSortColumns", "totalCount", "offset", "limit", "hasMore", "bestMatch", "searchText", "menu" },
+            "isAlreadyBuilt", "unlockMilestone", "devTreeBranch", "devTreeBranchDepth", "unlockRequirements", "bonuses", "costIsPerDistance", "parkingSlots", "pdxModsId", "educationLevel", "buildingType", "provenance", "dlcId", "sourceLabel", "theme", "assetPacks", "extensions", "supportedUpgrades", "constructionCost", "upkeep", "workers", "households", "capacity", "serviceRange", "serviceFacts", "footprints", "footprintOverflow", "serviceTextFacts", "speedLimit", "networkWidth", "leisureType", "leisureEfficiency", "electricityConsumption", "waterConsumption", "garbageAccumulation", "telecomNeed", "waterCapacity", "sewageCapacity", "groundPollution", "airPollution", "noisePollution", "groupPath", "groupLabelId", "reorderableSortColumns", "totalCount", "offset", "limit", "hasMore", "bestMatch", "searchText", "menu" },
             writer.PropertyNames);
         Assert.Contains("Write:Int32:1", writer.Tokens);
         Assert.Contains("Write:String:Coal Power Plant", writer.Tokens);

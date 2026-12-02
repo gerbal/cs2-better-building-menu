@@ -29,7 +29,8 @@ namespace BetterBuildingMenu.Tests
 		[Theory]
 		[InlineData("theme", FacetIds.Theme)]
 		[InlineData("BUILDINGTYPE", FacetIds.BuildingType)]
-		[InlineData(" placement ", FacetIds.Placement)]
+		// Cut with the Placement facet (cm-0rp6.10).
+		[InlineData(" placement ", null)]
 		[InlineData("dlc", FacetIds.Content)]
 		[InlineData(" DLC ", FacetIds.Content)]
 		[InlineData("ZoneType", "zone")]

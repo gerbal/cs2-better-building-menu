@@ -35,7 +35,6 @@ namespace BetterBuildingMenu.Domain
 		/// a school.
 		/// </summary>
 		public int? EducationLevel { get; set; }
-		public BuildingFlags? BuildingFlagsValue { get; set; }
 		public bool IsVanilla { get; set; }
 
 		/// <summary>

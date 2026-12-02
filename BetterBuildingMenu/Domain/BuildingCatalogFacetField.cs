@@ -106,14 +106,6 @@ namespace BetterBuildingMenu.Domain
 			query => query.Themes, (query, selection) => query with { Themes = selection },
 			entry => entry.Theme);
 
-		/// <summary>Any flag, not all, the way every other facet reads: the rail draws them identically,
-		/// and "road or water" is the question a player asks.</summary>
-		public static readonly BuildingCatalogFacetField Placement = new(
-			FacetIds.Placement, "Placement",
-			query => query.PlacementFlags, (query, selection) => query with { PlacementFlags = selection },
-			(entry, selection) => MatchesAny(entry.PlacementFlags, selection),
-			values: entry => entry.PlacementFlags);
-
 		/// <summary>What a parking building parks; the game has no motorcycle type.</summary>
 		public static readonly BuildingCatalogFacetField Vehicle = new(
 			FacetIds.Vehicle, "Vehicle",
@@ -131,7 +123,7 @@ namespace BetterBuildingMenu.Domain
 		/// <summary>Every facet, the ones the adapter publishes first in its order.</summary>
 		public static readonly IReadOnlyList<BuildingCatalogFacetField> All = new[]
 		{
-			BuildingType, Provenance, Availability, Content, Theme, Placement, Vehicle, Zone,
+			BuildingType, Provenance, Availability, Content, Theme, Vehicle, Zone,
 		};
 
 		/// <summary>The facets the adapter publishes, in the order it emits them.</summary>

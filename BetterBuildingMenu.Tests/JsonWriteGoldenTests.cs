@@ -87,7 +87,6 @@ public sealed class JsonWriteGoldenTests
                 "PropertyName:sourceLabel", "Write:String:",
                 "PropertyName:theme", "Write:String:",
                 "PropertyName:assetPacks", "ArrayBegin:0", "ArrayEnd",
-                "PropertyName:placementFlags", "ArrayBegin:0", "ArrayEnd",
                 "PropertyName:extensions", "ArrayBegin:0", "ArrayEnd",
                 "PropertyName:supportedUpgrades", "ArrayBegin:0", "ArrayEnd",
                 "PropertyName:constructionCost", "WriteNull",
@@ -159,7 +158,6 @@ public sealed class JsonWriteGoldenTests
             DlcId = "dlc1",
             Theme = "European",
             AssetPacks = new[] { "PackA", "PackB" },
-            PlacementFlags = new[] { "Flag" },
             Extensions = new[] { "Ext1" },
             SupportedUpgrades = new[] { "Up1", "Up2" },
             ConstructionCost = 80000,
@@ -227,7 +225,6 @@ public sealed class JsonWriteGoldenTests
                 "PropertyName:sourceLabel", "Write:String:DLC One",
                 "PropertyName:theme", "Write:String:European",
                 "PropertyName:assetPacks", "ArrayBegin:2", "Write:String:PackA", "Write:String:PackB", "ArrayEnd",
-                "PropertyName:placementFlags", "ArrayBegin:1", "Write:String:Flag", "ArrayEnd",
                 "PropertyName:extensions", "ArrayBegin:1", "Write:String:Ext1", "ArrayEnd",
                 "PropertyName:supportedUpgrades", "ArrayBegin:2", "Write:String:Up1", "Write:String:Up2", "ArrayEnd",
                 "PropertyName:constructionCost", "Write:Double:80000",
@@ -298,7 +295,7 @@ public sealed class JsonWriteGoldenTests
     }
 
     [Fact]
-    public void Entry_WithBlankAndNullListMembers_FiltersSixListsAndKeepsGroupPathAsGiven()
+    public void Entry_WithBlankAndNullListMembers_FiltersFiveListsAndKeepsGroupPathAsGiven()
     {
         string[] members = { "keep", null!, " ", string.Empty, "\t", "also" };
         BuildingCatalogEntry entry = TestEntries.Make() with
@@ -306,7 +303,6 @@ public sealed class JsonWriteGoldenTests
             UnlockRequirements = members,
             Bonuses = members,
             AssetPacks = members,
-            PlacementFlags = members,
             Extensions = members,
             SupportedUpgrades = members,
             GroupPath = members,
@@ -314,7 +310,7 @@ public sealed class JsonWriteGoldenTests
 
         List<string> tokens = Record(entry);
 
-        foreach (string property in new[] { "unlockRequirements", "bonuses", "assetPacks", "placementFlags", "extensions", "supportedUpgrades" })
+        foreach (string property in new[] { "unlockRequirements", "bonuses", "assetPacks", "extensions", "supportedUpgrades" })
         {
             Assert.Equal(new[] { "ArrayBegin:2", "Write:String:keep", "Write:String:also", "ArrayEnd" }, Written(tokens, property));
         }

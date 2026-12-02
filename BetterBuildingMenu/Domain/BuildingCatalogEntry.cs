@@ -52,7 +52,6 @@ namespace BetterBuildingMenu.Domain
 		/// write back to the game's own toolbar. Backend only — never serialized.
 		/// </remarks>
 		int[]? AssetPackIndices = null,
-		string[]? PlacementFlags = null,
 		string[]? Extensions = null,
 		string? CategoryLabel = null,
 		string? SubCategoryLabel = null,
@@ -279,7 +278,6 @@ namespace BetterBuildingMenu.Domain
 			writer.Prop("sourceLabel", SourceLabel ?? string.Empty);
 			writer.Prop("theme", Theme ?? string.Empty);
 			writer.Prop("assetPacks", NonBlank(AssetPacks));
-			writer.Prop("placementFlags", NonBlank(PlacementFlags));
 			writer.Prop("extensions", NonBlank(Extensions));
 			writer.Prop("supportedUpgrades", NonBlank(SupportedUpgrades));
 			writer.Prop("constructionCost", ConstructionCost);

@@ -35,7 +35,6 @@ namespace BetterBuildingMenu.Domain
 		IReadOnlyList<string>? Provenance = null,
 		IReadOnlyList<string>? DlcIds = null,
 		IReadOnlyList<string>? Themes = null,
-		IReadOnlyList<string>? PlacementFlags = null,
 		IReadOnlyList<string>? ZoneTypes = null,
 		// The game's own menu placement — UIObject.m_Group — which is the only
 		// scope there is.
