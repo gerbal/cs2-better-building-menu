@@ -1,6 +1,28 @@
 [
   {
     "Stable": true,
+    "Version": "0.2.11",
+    "Date": "2026-12-03",
+    "ChangeGroups": [
+      {
+        "Name": "Changes",
+        "Changes": [
+          "Milestones show their number as well as their name. A locked asset's hover card says \"Milestone 8: Big Town\" under Requires, in the game's own wording, and Group by Progression headings put the number first, \"8 · Big Town\", so a heading cut short still says which milestone it is."
+        ]
+      },
+      {
+        "Name": "Fixed",
+        "Changes": [
+          "Speed limits on a network's hover card were twice what the game's signs say: a Two-Lane Road read 80 km/h and a highway 240. They now match the signs, 40 and 120 km/h, and with US units they read as the US signs do, 30 and 70 mph. Tracks, paths, waterways and taxiways are halved the same way.",
+          "A locked asset's hover card no longer lists a milestone your city has already reached under Requires. After Tiny Village, the Hospital asked for Tiny Village as well as the tech node it was really waiting on.",
+          "An asset unlocked while its menu is open now gets its green \"new\" mark straight away. Before, it got none while you stayed in the menu, and leaving the menu could clear the mark before you came back. School-level, branch and density tabs now show the mark too when they hold a new unlock.",
+          "Density headings (Low Density, Row Housing and so on) appear in the game's language where a translation exists, instead of always in English."
+        ]
+      }
+    ]
+  },
+  {
+    "Stable": true,
     "Version": "0.2.10",
     "Date": "2026-12-03",
     "ChangeGroups": [

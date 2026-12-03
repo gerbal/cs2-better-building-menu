@@ -77,7 +77,7 @@ This mod was developed with AI assistance (Anthropic's Claude), under human dire
   <Screenshot Value="Properties/Screenshot_10.jpg" />
 
   <Tag Value="Code Mod" />
-  <ModVersion Value="0.2.10" />
+  <ModVersion Value="0.2.11" />
   <GameVersion Value="1.7.*" />
   <AccessLevel Value="Public" />
   <ForumLink Value="https://forum.paradoxplaza.com/forum/threads/mod-better-building-menu.1941089/" />
@@ -85,15 +85,13 @@ This mod was developed with AI assistance (Anthropic's Claude), under human dire
   <Dependency Id="74417" />
 
   <ChangeLog>
-0.2.10
-
+0.2.11
 Changes
-* Search everything now lists only what the build menus offer. Single growable buildings are no longer in it. 0.2.9 already took them out of Zones, so Better Building Menu can no longer place most single growables; use Find It for those.
-* When a search finds nothing in a menu, its count of matches elsewhere no longer includes growables. If growables were its only matches, it no longer offers Search everything.
-* Assets a milestone or the development tree has just unlocked carry the green corner mark the game's own menus use for new unlocks, in Grid, List, Cards and Table, and so does their category's tab. Before, the menu cleared these marks without showing them. A mark lasts until you leave that menu. The game's Highlight Unlocked option, under Interface in the Options, turns them on or off.
-* Group by Asset type is gone. Where a menu opened grouped by it, as Search everything did, it now opens grouped by Type. Menus whose tabs follow the development tree still open grouped by it.
-
+* Milestones show their number as well as their name. A locked asset's hover card says "Milestone 8: Big Town" under Requires, in the game's own wording, and Group by Progression headings put the number first, "8 · Big Town", so a heading cut short still says which milestone it is.
 Fixed
-* The two pickers beside Group by cut a longer choice to fit, with "…", as soon as you pick it. Before, it could be cut off with no "…" until something on screen changed size.
+* Speed limits on a network's hover card were twice what the game's signs say: a Two-Lane Road read 80 km/h and a highway 240. They now match the signs, 40 and 120 km/h, and with US units they read as the US signs do, 30 and 70 mph. Tracks, paths, waterways and taxiways are halved the same way.
+* A locked asset's hover card no longer lists a milestone your city has already reached under Requires. After Tiny Village, the Hospital asked for Tiny Village as well as the tech node it was really waiting on.
+* An asset unlocked while its menu is open now gets its green "new" mark straight away. Before, it got none while you stayed in the menu, and leaving the menu could clear the mark before you came back. School-level, branch and density tabs now show the mark too when they hold a new unlock.
+* Density headings (Low Density, Row Housing and so on) appear in the game's language where a translation exists, instead of always in English.
   </ChangeLog>
 </Publish>
