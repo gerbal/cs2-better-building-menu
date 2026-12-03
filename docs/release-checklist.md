@@ -53,7 +53,8 @@ CS2_BUILD_CONFIG=Release ./build.sh all
   render suites.
 - `package` writes `artifacts/BetterBuildingMenu/` from the Release build unless
   `CS2_BUILD_CONFIG` names another, and prints which DLL it packaged. With no Release
-  build on disk it stops rather than package the Debug one.
+  build on disk it stops rather than package the Debug one. It also stops, listing
+  them, if `images/` holds a file the bundle, stylesheet or DLL never names.
 
 ## Deploy
 
