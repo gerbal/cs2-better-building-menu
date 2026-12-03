@@ -6,6 +6,7 @@ import { useRef } from "react";
 import {
   ASSET_MENU_RESIZE_HANDLE_HEIGHT,
   clampAssetMenuHeight,
+  getAssetMenuCatalogMaxHeight,
   draggedAssetMenuHeight,
   isPrimaryPress,
   pxPerRemFrom,
@@ -16,6 +17,7 @@ import styles from "mods/AssetMenuResizeHandle/assetMenuResizeHandle.module.scss
 import { AssetMenuHeight$, send } from "mods/bindings";
 import { useLabel } from "mods/useLabel";
 import { useRafDrag, type RafDrag } from "mods/useRafDrag";
+import { useViewportHeightRem } from "mods/useViewportWidthRem";
 
 export interface AssetMenuHeight extends Pick<RafDrag, "isResizing" | "blocker"> {
   /** In rem, already clamped to the range the layout can hold. */
@@ -32,7 +34,9 @@ export interface AssetMenuHeight extends Pick<RafDrag, "isResizing" | "blocker">
 export function useAssetMenuHeight(shown = true): AssetMenuHeight {
   const gesture = useRef<{ startY: number; startHeight: number; pxPerRem?: number }>({ startY: 0, startHeight: 0 });
 
-  const height = clampAssetMenuHeight(useValue(AssetMenuHeight$));
+  // The stored height is the player's preference; what shows is what this screen
+  // can hold, so a move to a smaller screen does not lose the preference.
+  const height = clampAssetMenuHeight(useValue(AssetMenuHeight$), getAssetMenuCatalogMaxHeight(useViewportHeightRem()));
 
   const drag = useRafDrag({
     move: (event) => {

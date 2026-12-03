@@ -5,19 +5,33 @@ import { viewportWidthRem } from "domain/assetMenuLayout";
 /** The probe's width in rem: long, so a pixel's rounding is a small error. */
 const PROBE_REM = 1000;
 
-type Listener = (width: number) => void;
+interface ViewportRem {
+  width: number;
+  height: number;
+}
+
+type Listener = (viewport: ViewportRem) => void;
+
+const UNMEASURED: ViewportRem = { width: Number.NaN, height: Number.NaN };
 
 const listeners = new Set<Listener>();
-let current = Number.NaN;
+let current: ViewportRem = UNMEASURED;
 let probe: HTMLDivElement | null = null;
 let observer: ResizeObserver | null = null;
 let outer = 0;
 let inner = 0;
 
+const same = (a: number, b: number) => a === b || (Number.isNaN(a) && Number.isNaN(b));
+
 function read(): void {
-  const next = viewportWidthRem(window.innerWidth, probe?.getBoundingClientRect().width, PROBE_REM);
+  // One rem-per-pixel ratio off the probe's width serves both sides.
+  const probePx = probe?.getBoundingClientRect().width;
+  const next = {
+    width: viewportWidthRem(window.innerWidth, probePx, PROBE_REM),
+    height: viewportWidthRem(window.innerHeight, probePx, PROBE_REM),
+  };
   // NaN is never equal to itself, so an unmeasured reading never notifies twice.
-  if (next === current || (Number.isNaN(next) && Number.isNaN(current))) return;
+  if (same(next.width, current.width) && same(next.height, current.height)) return;
   current = next;
   listeners.forEach((listener) => listener(current));
 }
@@ -62,7 +76,24 @@ function stop(): void {
   cancelAnimationFrame(inner);
   probe?.remove();
   probe = null;
-  current = Number.NaN;
+  current = UNMEASURED;
+}
+
+function useViewportRem(): ViewportRem {
+  const [viewport, setViewport] = useState(current);
+
+  useEffect(() => {
+    listeners.add(setViewport);
+    start();
+    setViewport(current);
+
+    return () => {
+      listeners.delete(setViewport);
+      if (listeners.size === 0) stop();
+    };
+  }, []);
+
+  return viewport;
 }
 
 /**
@@ -71,18 +102,14 @@ function stop(): void {
  * and gone when the last of them unmounts.
  */
 export function useViewportWidthRem(): number {
-  const [width, setWidth] = useState(current);
+  return useViewportRem().width;
+}
 
-  useEffect(() => {
-    listeners.add(setWidth);
-    start();
-    setWidth(current);
-
-    return () => {
-      listeners.delete(setWidth);
-      if (listeners.size === 0) stop();
-    };
-  }, []);
-
-  return width;
+/**
+ * The screen's height in rem, measured off the same probe; NaN until the first
+ * reading, which caps nothing. 1080 with the game's interface scaling on, the
+ * pixel height with it off.
+ */
+export function useViewportHeightRem(): number {
+  return useViewportRem().height;
 }

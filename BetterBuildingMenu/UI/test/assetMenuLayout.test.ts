@@ -7,6 +7,7 @@ import {
   getAssetMenuMetricLabel,
   getAssetMenuMetricTextScale,
   getAssetMenuCatalogMaxHeight,
+  ASSET_MENU_VIEWPORT_RESERVE,
   clampAssetMenuHeight,
   draggedAssetMenuHeight,
   ASSET_MENU_MIN_HEIGHT,
@@ -75,10 +76,25 @@ describe("Asset menu geometry", () => {
     });
   });
 
-  it("budgets the catalog below the shell chrome at the 1280x720 render target", () => {
-    assert.equal(getAssetMenuCatalogMaxHeight(720), 765);
-    assert.equal(getAssetMenuCatalogMaxHeight(1080), 870);
-    assert.equal(getAssetMenuCatalogMaxHeight(Number.NaN), 765);
+  it("caps the catalog at the screen's height in rem, less the chrome around it", () => {
+    // Interface scaling off: a rem is a pixel, so the screen's height is its rem.
+    assert.equal(getAssetMenuCatalogMaxHeight(1440), ASSET_MENU_MAX_HEIGHT);
+    assert.equal(getAssetMenuCatalogMaxHeight(720), 720 - ASSET_MENU_VIEWPORT_RESERVE);
+    // Scaling on: 1080 rem tall at any resolution.
+    assert.equal(getAssetMenuCatalogMaxHeight(1080), Math.min(ASSET_MENU_MAX_HEIGHT, 1080 - ASSET_MENU_VIEWPORT_RESERVE));
+  });
+
+  it("never caps below the drag's floor, and does not cap before the first reading", () => {
+    assert.equal(getAssetMenuCatalogMaxHeight(200), ASSET_MENU_MIN_HEIGHT);
+    assert.equal(getAssetMenuCatalogMaxHeight(Number.NaN), ASSET_MENU_MAX_HEIGHT);
+    assert.equal(getAssetMenuCatalogMaxHeight(0), ASSET_MENU_MAX_HEIGHT);
+  });
+
+  it("holds the shown height under the screen's cap, keeping the range's floor", () => {
+    assert.equal(clampAssetMenuHeight(900, 510), 510);
+    assert.equal(clampAssetMenuHeight(400, 510), 400);
+    assert.equal(clampAssetMenuHeight(50, 510), ASSET_MENU_MIN_HEIGHT);
+    assert.equal(clampAssetMenuHeight(900, Number.NaN), 900);
   });
 });
 

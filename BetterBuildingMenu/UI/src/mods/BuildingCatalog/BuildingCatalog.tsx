@@ -8,6 +8,7 @@ import { BuildingCatalogEntry } from "domain/buildingCatalog";
 import {
   ASSET_MENU_CHROME_WIDTH,
   catalogLayoutWidth,
+  clampAssetMenuHeight,
   getAssetMenuCatalogMaxHeight,
   ASSET_MENU_IDENTITY_MIN,
   CONTROL_PANE_TOTAL,
@@ -36,6 +37,7 @@ import { useLabel } from "mods/useLabel";
 import { useAssetMenuShown } from "mods/BuildingMenu/assetMenuShown";
 import { GroupedResults } from "mods/GroupedResults/GroupedResults";
 import { useViewShape } from "mods/viewShape";
+import { useViewportHeightRem } from "mods/useViewportWidthRem";
 import { TableView } from "./TableView";
 import { useCatalogWindow } from "./useCatalogWindow";
 import { useRevealExpandedRow, useScrollAnchor, useScrollToTopOnShow } from "./useScrollAnchor";
@@ -92,7 +94,8 @@ export const BuildingCatalogComponent = memo(function BuildingCatalogComponent()
   // The table draws a screen of rows and more as the player scrolls: its 92 rem rows
   // show four or five of the page's 40, and drawing the rest cost about 55 ms of DOM
   // and layout on every open. The other views show most of a page and draw all of it.
-  const catalogHeight = useValue(AssetMenuHeight$);
+  const catalogMaxHeight = getAssetMenuCatalogMaxHeight(useViewportHeightRem());
+  const catalogHeight = clampAssetMenuHeight(useValue(AssetMenuHeight$), catalogMaxHeight);
   const tableRows = tableMode ? rowsThatFit(catalogHeight, getAssetMenuRowGeometry(getAssetMenuDensity(layoutWidth)).rowHeight) : null;
   // The anchor is read on every render, not memoised: it is set by placing a building,
   // while this kept menu stays built, and the open after that must draw its row.
@@ -150,7 +153,6 @@ export const BuildingCatalogComponent = memo(function BuildingCatalogComponent()
   );
   const nameBudget = tableLabelCharBudget(nameWidth, textScale);
   const rowGeometry = getAssetMenuRowGeometry(density);
-  const catalogMaxHeight = getAssetMenuCatalogMaxHeight(typeof window === "undefined" ? 720 : window.innerHeight);
   const scopeNotice = getSearchScopeNotice({
     searchText: currentSearch ?? "",
     shown: items.length,
