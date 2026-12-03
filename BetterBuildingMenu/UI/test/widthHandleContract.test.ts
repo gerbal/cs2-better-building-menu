@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { declarationsOf, everyDeclaration, rem, sides } from "./harness/compiledCss.ts";
 
-const HEIGHT = "mods/AssetMenuResizeHandle/assetMenuResizeHandle.module.scss";
-const WIDTH = "mods/AssetMenuWidthHandle/assetMenuWidthHandle.module.scss";
-const CATALOG = "mods/AssetMenuResults/assetMenuResults.module.scss";
+const HEIGHT = "menu/AssetMenuResizeHandle/assetMenuResizeHandle.module.scss";
+const WIDTH = "menu/AssetMenuWidthHandle/assetMenuWidthHandle.module.scss";
+const CATALOG = "menu/results/AssetMenuResults/assetMenuResults.module.scss";
 const fill = (sheet: string, selector: string) => declarationsOf(sheet, selector)["background-color"];
 const topFill = (selector: string) => declarationsOf(HEIGHT, selector)["background-image"] ?? "";
 
@@ -16,8 +16,8 @@ describe("the grab strips", () => {
   const strip = declarationsOf(WIDTH, ".widthHandle");
   const grip = declarationsOf(WIDTH, ".widthGrip");
   const reach = declarationsOf(WIDTH, ".widthReach");
-  const content = declarationsOf("mods/AssetMenu/assetMenu.module.scss", ".content");
-  const pane = declarationsOf("mods/ControlPane/controlPane.module.scss", ".pane");
+  const content = declarationsOf("menu/AssetMenu/assetMenu.module.scss", ".content");
+  const pane = declarationsOf("menu/pane/ControlPane/controlPane.module.scss", ".pane");
   const rightPadding = (selector: string) => {
     const rule = declarationsOf(CATALOG, selector);
     return rem(rule["padding-right"] ?? sides(rule.padding)[1]);

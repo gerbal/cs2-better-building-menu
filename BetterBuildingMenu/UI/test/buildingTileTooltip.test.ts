@@ -5,7 +5,7 @@ import {
   buildTileTooltipLines,
   isMetricPresent,
   type TileTooltipCandidate,
-} from "../src/domain/buildingTileTooltip.ts";
+} from "../src/domain/presentation/buildingTileTooltip.ts";
 
 const candidate = (over: Partial<TileTooltipCandidate> = {}): TileTooltipCandidate => ({
   key: "cost",

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
-import { ASSET_MENU_MIN_HEIGHT, ASSET_MENU_RESIZE_HANDLE_HEIGHT } from "../src/domain/assetMenuLayout.ts";
+import { ASSET_MENU_MIN_HEIGHT, ASSET_MENU_RESIZE_HANDLE_HEIGHT } from "../src/domain/layout/assetMenuLayout.ts";
 import { declarationsOf, everyDeclaration, moduleSheets, rem, selectorsOf, sides } from "./harness/compiledCss.ts";
 
 /**
@@ -10,16 +10,16 @@ import { declarationsOf, everyDeclaration, moduleSheets, rem, selectorsOf, sides
  * layout, so no markup assertion can see a heading clipped or a row of tabs
  * sliced.
  */
-const CATALOG = "mods/AssetMenuResults/assetMenuResults.module.scss";
-const PANE = "mods/ControlPane/controlPane.module.scss";
-const ASSET_MENU = "mods/AssetMenu/assetMenu.module.scss";
-const HEADER = "mods/AssetMenu/assetMenuHeader.module.scss";
-const GROUPS = "mods/GroupedResults/groupedResults.module.scss";
-const CARD = "mods/BuildingHoverCard/buildingHoverCard.module.scss";
-const PICKER = "mods/ExtensionMenu/extensionMenu.module.scss";
-const RESIZE = "mods/AssetMenuResizeHandle/assetMenuResizeHandle.module.scss";
-const LIST = "mods/BuildingList/buildingList.module.scss";
-const GRID = "mods/BuildingGrid/buildingGrid.module.scss";
+const CATALOG = "menu/results/AssetMenuResults/assetMenuResults.module.scss";
+const PANE = "menu/pane/ControlPane/controlPane.module.scss";
+const ASSET_MENU = "menu/AssetMenu/assetMenu.module.scss";
+const HEADER = "menu/AssetMenu/assetMenuHeader.module.scss";
+const GROUPS = "menu/results/GroupedResults/groupedResults.module.scss";
+const CARD = "menu/results/BuildingHoverCard/buildingHoverCard.module.scss";
+const PICKER = "extensions/ExtensionMenu/extensionMenu.module.scss";
+const RESIZE = "menu/AssetMenuResizeHandle/assetMenuResizeHandle.module.scss";
+const LIST = "menu/results/BuildingList/buildingList.module.scss";
+const GRID = "menu/results/BuildingGrid/buildingGrid.module.scss";
 
 const catalog = (selector: string) => declarationsOf(CATALOG, selector);
 const pane = (selector: string) => declarationsOf(PANE, selector);

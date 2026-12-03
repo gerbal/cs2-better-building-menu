@@ -3,10 +3,10 @@ import { beforeEach, describe, it } from "node:test";
 import { act, create } from "react-test-renderer";
 import { setBinding, resetBindings } from "../harness/stubs/cs2-api";
 import { seed } from "../harness/seed";
-import { resetAssetMenuView, setAssetMenuView } from "../../src/domain/assetMenuViewStore";
-import { ASSET_MENU_CATALOG_FULL } from "../../src/domain/assetMenuLayout";
-import { useAssetMenuLayout, type AssetMenuLayout } from "../../src/mods/useAssetMenuLayout";
-import { AssetMenuCatalogWidth$, AssetMenuWidth$, ControlPaneShown$ } from "../../src/mods/bindings";
+import { resetAssetMenuView, setAssetMenuView } from "../../src/domain/menu/assetMenuViewStore";
+import { ASSET_MENU_CATALOG_FULL } from "../../src/domain/layout/assetMenuLayout";
+import { useAssetMenuLayout, type AssetMenuLayout } from "../../src/menu/useAssetMenuLayout";
+import { AssetMenuCatalogWidth$, AssetMenuWidth$, ControlPaneShown$ } from "../../src/bindings/bindings";
 
 let layout: AssetMenuLayout;
 const Probe = () => {

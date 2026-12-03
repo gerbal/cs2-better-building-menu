@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { CATALOG_WINDOW_STEP, loadMoreCount } from "../src/domain/catalogWindow.ts";
+import { CATALOG_WINDOW_STEP, loadMoreCount } from "../src/domain/catalog/catalogWindow.ts";
 
 describe("the Load more button", () => {
   it("names the step, or what is left when that is less", () => {

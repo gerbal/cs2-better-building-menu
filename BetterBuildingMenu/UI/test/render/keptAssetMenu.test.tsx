@@ -5,10 +5,10 @@ import { catalogPage, entry } from "../harness/render";
 import { drawnEntryIds, FakeElement, installFakeDom } from "../harness/fakeDom";
 import { resetBindings } from "../harness/stubs/cs2-api";
 import { seed } from "../harness/seed";
-import { resetAssetMenuView, setAssetMenuView } from "../../src/domain/assetMenuViewStore";
-import { AssetMenu } from "../../src/mods/AssetMenu/AssetMenu";
-import { AssetMenuSlot, KeptAssetMenu } from "../../src/mods/AssetMenu/KeptAssetMenu";
-import { AssetMenuWidth$, BuildingCatalog$ } from "../../src/mods/bindings";
+import { resetAssetMenuView, setAssetMenuView } from "../../src/domain/menu/assetMenuViewStore";
+import { AssetMenu } from "../../src/menu/AssetMenu/AssetMenu";
+import { AssetMenuSlot, KeptAssetMenu } from "../../src/menu/AssetMenu/KeptAssetMenu";
+import { AssetMenuWidth$, BuildingCatalog$ } from "../../src/bindings/bindings";
 
 // The game's own pieces, as the kept menu meets them: the asset-menu slot, which the
 // game mounts when a menu opens and unmounts when it closes, and the catalog page,

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { joinEntityIndices, toolbarSelectionKey } from "../src/domain/vanillaToolbarSelection.ts";
+import { joinEntityIndices, toolbarSelectionKey } from "../src/domain/filters/vanillaToolbarSelection.ts";
 import { setVanillaToolbarSelectionCommand } from "../src/domain/commands.ts";
 
 describe("Carrying the vanilla toolbar row to the backend", () => {

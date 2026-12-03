@@ -1,0 +1,85 @@
+@use "../../../base.scss" as _base;
+@use "../../../numberBadge" as *;
+
+// The rail itself is one row. Each dimension opens the game's own dropdown,
+// which floats above the layout, so an open filter costs nothing in the
+// layout — the whole reason this replaces the stacked facet and metric drawers.
+// It takes the row's free width rather than hugging its icons. Hugged, the
+// rail was exactly as wide as its icons, and at a resolution where 1rem is a
+// fraction of a pixel the rounding wrapped the last icon onto a second line.
+.rail {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+// Inside the game's options bank now, so no padding or rule of its own — the
+// row it sits in supplies both.
+.icons {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  flex-wrap: wrap;
+  // Right-aligned, where the hugging rail used to put them.
+  justify-content: flex-end;
+}
+
+// Vanilla's own icon-button treatment, taken from the Theme row this rail sits
+// under. DropdownToggle's own chrome is the game's light form control, which
+// reads wrong in a dark options bank, so it is overridden with !important.
+.icon {
+  position: relative;
+  width: 29rem !important;
+  height: 29rem !important;
+  // Vanilla's spacing, on the right so the row starts flush with the label the
+  // way Theme's does. A margin here rather than on .icons.
+  margin: 0 3rem 2rem 0 !important;
+  padding: 0 !important;
+  border: none !important;
+  border-radius: 4rem !important;
+  background-color: rgba(20, 27, 34, 1) !important;
+
+  img {
+    width: 24rem !important;
+    height: 24rem !important;
+  }
+}
+
+.icon:hover {
+  background-color: rgba(52, 63, 74, 1) !important;
+}
+
+// Dropdown owns its own open/close chrome; this only flags "something in this
+// dimension is filtered". Vanilla says that with its accent fill, which its
+// own multi-select buttons use for the same meaning one row above.
+.iconActive {
+  background-color: rgba(30, 131, 170, 1) !important;
+}
+
+// Answers "is anything filtered" without opening anything: the game's count badge,
+// tucked closer to the corner than on the larger header button.
+.badge {
+  @include number-badge;
+  position: absolute;
+  top: -3rem;
+  right: -3rem;
+}
+
+// The dropdown's own surface. Sizing only — colour, border, positioning and
+// painting all come from the game's Dropdown.
+// See docs/design-notes.md, "Hand-rolled floating surfaces in Cohtml".
+.menu {
+  min-width: 160rem;
+  max-width: 260rem;
+}
+
+.menuSearch {
+  width: 100%;
+  margin-bottom: 4rem;
+}
+
+.menuList {
+  max-height: 220rem;
+}

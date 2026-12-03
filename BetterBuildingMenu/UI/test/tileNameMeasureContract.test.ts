@@ -10,12 +10,12 @@ import { describe, it } from "node:test";
  * scrollWidth in the same tick, and a brand-new line reads 0. Measuring
  * synchronously after every re-render shrinks the budget to its floor.
  */
-const grid = readFileSync(new URL("../src/mods/BuildingGrid/BuildingGrid.tsx", import.meta.url), "utf8");
+const grid = readFileSync(new URL("../src/menu/results/BuildingGrid/BuildingGrid.tsx", import.meta.url), "utf8");
 const tileName = grid.slice(grid.indexOf("const TileName"), grid.indexOf("export const BuildingGrid"));
 // The reader TileName hands the scheduler, made once for every tile.
 const fitTileName = grid.slice(grid.indexOf("\nconst fitTileName = "), grid.indexOf("const TileName"));
 // The scheduler the tile name reads through, shared with the hover card's line.
-const settled = readFileSync(new URL("../src/mods/useSettledMeasure.ts", import.meta.url), "utf8");
+const settled = readFileSync(new URL("../src/ui/useSettledMeasure.ts", import.meta.url), "utf8");
 
 describe("the tile name measures what Cohtml has laid out", () => {
   it("never reads the lines in the same tick as the render that changed them", () => {

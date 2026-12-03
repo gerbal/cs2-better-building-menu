@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { getAssetMenuEmptyStateMessage, getAssetMenuFilterSummary } from "../src/domain/assetMenuFilterSummary.ts";
+import { getAssetMenuEmptyStateMessage, getAssetMenuFilterSummary } from "../src/domain/filters/assetMenuFilterSummary.ts";
 import { clearAssetMenuFiltersCommand } from "../src/domain/commands.ts";
-import { FALLBACK_SEPARATORS } from "../src/domain/assetMenuMetricFormat.ts";
+import { FALLBACK_SEPARATORS } from "../src/domain/presentation/assetMenuMetricFormat.ts";
 
 describe("Asset menu active-filter summary", () => {
   it("counts selected facets and metric ranges as one summary", () => {

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { findScrollContainer, lastCatalogRow, scrollToTopAbove } from "../src/mods/AssetMenuResults/catalogDom.ts";
-import { CATALOG_SCROLL_MIN_OVERFLOW, isScrollContainer } from "../src/domain/catalogWindow.ts";
+import { findScrollContainer, lastCatalogRow, scrollToTopAbove } from "../src/menu/results/AssetMenuResults/catalogDom.ts";
+import { CATALOG_SCROLL_MIN_OVERFLOW, isScrollContainer } from "../src/domain/catalog/catalogWindow.ts";
 
 type Box = { scrollHeight: number; clientHeight: number; parentElement: Box | null; overflowY?: string };
 const box = (over: number, parent: Box | null, overflowY = "auto"): Box => ({

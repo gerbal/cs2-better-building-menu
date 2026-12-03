@@ -10,14 +10,14 @@ import {
   ASSET_MENU_WIDTH_HANDLE_REACH,
   ASSET_MENU_WIDTH_HANDLE_WIDTH,
   draggedCatalogWidth,
-} from "../../src/domain/assetMenuLayout";
+} from "../../src/domain/layout/assetMenuLayout";
 import {
   AssetMenuWidthHandle,
   AssetMenuWidthReach,
   DOUBLE_PRESS_MS,
   useAssetMenuWidthDrag,
   type AssetMenuWidthDrag,
-} from "../../src/mods/AssetMenuWidthHandle/AssetMenuWidthHandle";
+} from "../../src/menu/AssetMenuWidthHandle/AssetMenuWidthHandle";
 
 // The band at the reference resolution; with the pane shown the room is 1,091.
 const BAND = 1476;

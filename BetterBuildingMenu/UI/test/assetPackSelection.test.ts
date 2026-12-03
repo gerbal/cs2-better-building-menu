@@ -8,7 +8,7 @@ import {
   isContentFacetCommand,
   parseAssetPackId,
   toggleAssetPack,
-} from "../src/domain/assetPackSelection.ts";
+} from "../src/domain/filters/assetPackSelection.ts";
 import { setBuildingCatalogMetricRangeCommand, toggleAssetMenuFacetCommand } from "../src/domain/commands.ts";
 
 describe("asset pack selection", () => {

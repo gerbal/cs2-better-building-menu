@@ -3,9 +3,9 @@ import { beforeEach, describe, it } from "node:test";
 import { resetBindings } from "../harness/stubs/cs2-api";
 import { mountEach } from "../harness/mount";
 import { seed } from "../harness/seed";
-import { resetAssetMenuView, setAssetMenuView } from "../../src/domain/assetMenuViewStore";
-import { AssetMenuViewMode$, BuildingCatalogGroupBy$ } from "../../src/mods/bindings";
-import { currentViewShape, useViewShape, type ViewShape } from "../../src/mods/viewShape";
+import { resetAssetMenuView, setAssetMenuView } from "../../src/domain/menu/assetMenuViewStore";
+import { AssetMenuViewMode$, BuildingCatalogGroupBy$ } from "../../src/bindings/bindings";
+import { currentViewShape, useViewShape, type ViewShape } from "../../src/menu/viewShape";
 
 let drawn: ViewShape;
 const Probe = () => {

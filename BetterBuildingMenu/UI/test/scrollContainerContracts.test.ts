@@ -9,8 +9,8 @@ import { declarationsOf } from "./harness/compiledCss.ts";
  * present in the DOM and invisible on screen.
  */
 const SCROLL_CONTAINERS: { file: string; selector: string }[] = [
-  { file: "mods/AssetMenuResults/assetMenuResults.module.scss", selector: ".rows" },
-  { file: "mods/GroupedResults/groupedResults.module.scss", selector: ".groupScroll" },
+  { file: "menu/results/AssetMenuResults/assetMenuResults.module.scss", selector: ".rows" },
+  { file: "menu/results/GroupedResults/groupedResults.module.scss", selector: ".groupScroll" },
 ];
 
 describe("asset menu scroll containers", () => {

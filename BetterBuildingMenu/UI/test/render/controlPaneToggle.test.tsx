@@ -4,10 +4,10 @@ import { create } from "react-test-renderer";
 import { renderHtml } from "../harness/render";
 import { resetBindings, triggers } from "../harness/stubs/cs2-api";
 import { seed } from "../harness/seed";
-import { ControlPaneToggle } from "../../src/mods/ControlPaneToggle/ControlPaneToggle";
-import { AssetMenuHeader } from "../../src/mods/AssetMenu/AssetMenuHeader";
-import { buildFilterChips, removableChipCount } from "../../src/domain/filterChips";
-import { AssetMenuFacets$, BuildingCatalogMetricRanges$, ControlPaneShown$ } from "../../src/mods/bindings";
+import { ControlPaneToggle } from "../../src/menu/pane/ControlPaneToggle/ControlPaneToggle";
+import { AssetMenuHeader } from "../../src/menu/AssetMenu/AssetMenuHeader";
+import { buildFilterChips, removableChipCount } from "../../src/domain/filters/filterChips";
+import { AssetMenuFacets$, BuildingCatalogMetricRanges$, ControlPaneShown$ } from "../../src/bindings/bindings";
 
 const toggle = (shown: boolean, filterCount: number) =>
   renderHtml(<ControlPaneToggle shown={shown} filterCount={filterCount} onToggle={() => {}} />);

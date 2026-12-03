@@ -26,7 +26,7 @@ import {
   groupDigits,
   hasFootprint,
   type NumberSeparators,
-} from "../src/domain/assetMenuMetricFormat.ts";
+} from "../src/domain/presentation/assetMenuMetricFormat.ts";
 import { separators } from "./harness/locale.ts";
 
 describe("Asset menu metric formatting", () => {
@@ -126,7 +126,7 @@ describe("Asset menu metric formatting", () => {
 
 describe("Building level", () => {
   it("shows a zone building's real level", async () => {
-    const { formatBuildingLevel } = await import("../src/domain/assetMenuMetricFormat.ts");
+    const { formatBuildingLevel } = await import("../src/domain/presentation/assetMenuMetricFormat.ts");
 
     assert.equal(formatBuildingLevel(1), "1");
     assert.equal(formatBuildingLevel(5), "5");
@@ -136,7 +136,7 @@ describe("Building level", () => {
     // Service buildings have no level, so a bare "0" would sit beside the "—"
     // in Workers that means "not known": two absences rendering as two lies.
     const { formatBuildingLevel, METRIC_NOT_APPLICABLE } = await import(
-      "../src/domain/assetMenuMetricFormat.ts"
+      "../src/domain/presentation/assetMenuMetricFormat.ts"
     );
 
     assert.equal(formatBuildingLevel(0), METRIC_NOT_APPLICABLE);
@@ -146,7 +146,7 @@ describe("Building level", () => {
     // Not just "render a dash": the table uses a different mark for each, and
     // Parking makes the same distinction.
     const { METRIC_NOT_APPLICABLE, METRIC_NO_DATA } = await import(
-      "../src/domain/assetMenuMetricFormat.ts"
+      "../src/domain/presentation/assetMenuMetricFormat.ts"
     );
 
     // Both asserted non-empty first: comparing an undefined export against a
@@ -163,7 +163,7 @@ describe("Building level", () => {
     // Defensive: the wire always sends a number, but a null here means the
     // projection failed, which is a gap rather than a fact about the building.
     const { formatBuildingLevel, METRIC_NO_DATA } = await import(
-      "../src/domain/assetMenuMetricFormat.ts"
+      "../src/domain/presentation/assetMenuMetricFormat.ts"
     );
 
     assert.equal(formatBuildingLevel(null), METRIC_NO_DATA);
@@ -174,7 +174,7 @@ describe("Building level", () => {
 
 describe("Asset menu detail metrics", () => {
   it("surfaces the projected metrics the table never rendered", async () => {
-    const { getBuildingDetailMetrics } = await import("../src/domain/assetMenuMetricFormat.ts");
+    const { getBuildingDetailMetrics } = await import("../src/domain/presentation/assetMenuMetricFormat.ts");
 
     const details = getBuildingDetailMetrics({
       electricityConsumption: 1200,
@@ -200,7 +200,7 @@ describe("Asset menu detail metrics", () => {
     // The detail view is where an asset is compared properly, so it cannot
     // know less than the row above it: offered only utilities and pollution,
     // a building with neither expands to an empty box.
-    const { getBuildingDetailMetrics } = await import("../src/domain/assetMenuMetricFormat.ts");
+    const { getBuildingDetailMetrics } = await import("../src/domain/presentation/assetMenuMetricFormat.ts");
 
     const keys = getBuildingDetailMetrics({
       constructionCost: 45000,
@@ -236,7 +236,7 @@ describe("Asset menu detail metrics", () => {
     // A pollution of zero is a measurement. A building LEVEL of zero is not a
     // level — service buildings have none — and printing "0" beside dashes
     // that mean "unknown" is a lie. No parking bays is not a bay count.
-    const { getBuildingDetailMetrics } = await import("../src/domain/assetMenuMetricFormat.ts");
+    const { getBuildingDetailMetrics } = await import("../src/domain/presentation/assetMenuMetricFormat.ts");
 
     const details = getBuildingDetailMetrics({
       airPollution: 0,
@@ -256,7 +256,7 @@ describe("Asset menu detail metrics", () => {
     // A road prices by length. 12,500 for a road and 12,500 for a hospital are
     // not the same kind of number, and the existing formatter already says so —
     // the detail view has to use it rather than printing the bare figure.
-    const { getBuildingDetailMetrics } = await import("../src/domain/assetMenuMetricFormat.ts");
+    const { getBuildingDetailMetrics } = await import("../src/domain/presentation/assetMenuMetricFormat.ts");
 
     const [cost] = getBuildingDetailMetrics({ constructionCost: 12500, costIsPerDistance: true });
 
@@ -266,7 +266,7 @@ describe("Asset menu detail metrics", () => {
   it("draws no lot for something without a footprint", async () => {
     // Networks and zones measure 0 x 0. "0 × 0" is a confident measurement of
     // something that does not exist.
-    const { getBuildingDetailMetrics } = await import("../src/domain/assetMenuMetricFormat.ts");
+    const { getBuildingDetailMetrics } = await import("../src/domain/presentation/assetMenuMetricFormat.ts");
 
     const keys = getBuildingDetailMetrics({ lotWidth: 0, lotDepth: 0, workers: 4 }).map((d) => d.key);
 
@@ -274,7 +274,7 @@ describe("Asset menu detail metrics", () => {
   });
 
   it("omits metrics that were never projected rather than showing empty rows", async () => {
-    const { getBuildingDetailMetrics } = await import("../src/domain/assetMenuMetricFormat.ts");
+    const { getBuildingDetailMetrics } = await import("../src/domain/presentation/assetMenuMetricFormat.ts");
 
     assert.deepEqual(getBuildingDetailMetrics({}), []);
     assert.deepEqual(
@@ -286,7 +286,7 @@ describe("Asset menu detail metrics", () => {
 
 describe("Asset menu lot dimensions", () => {
   it("emits one text node with non-breaking spaces", async () => {
-    const { formatLotDimensions } = await import("../src/domain/assetMenuMetricFormat.ts");
+    const { formatLotDimensions } = await import("../src/domain/presentation/assetMenuMetricFormat.ts");
 
     // JSX's `{w} × {d}` produced three text nodes, and Cohtml broke the cell
     // across three lines at those boundaries even under white-space: nowrap.
@@ -296,7 +296,7 @@ describe("Asset menu lot dimensions", () => {
   });
 
   it("still renders when a dimension is missing", async () => {
-    const { formatLotDimensions } = await import("../src/domain/assetMenuMetricFormat.ts");
+    const { formatLotDimensions } = await import("../src/domain/presentation/assetMenuMetricFormat.ts");
 
     assert.equal(formatLotDimensions(null, 16), METRIC_NO_DATA);
     assert.equal(formatLotDimensions(4, undefined), METRIC_NO_DATA);

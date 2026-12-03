@@ -9,7 +9,7 @@ import {
   VANILLA_FACT_KEYS,
   SERVICE_FACT_KEYS,
   SERVICE_TEXT_FACT_KEYS,
-} from "../src/domain/serviceFacts.ts";
+} from "../src/domain/presentation/serviceFacts.ts";
 
 const noTranslation = () => null;
 

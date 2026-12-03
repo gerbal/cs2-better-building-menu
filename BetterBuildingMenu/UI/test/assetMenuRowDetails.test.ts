@@ -5,7 +5,7 @@ import {
   getBuildingExtensionLabels,
   getBuildingProvenanceChips,
   leisureLabel,
-} from "../src/domain/assetMenuRowDetails.ts";
+} from "../src/domain/presentation/assetMenuRowDetails.ts";
 
 describe("Building description lookup", () => {
   it("asks for the asset description the game itself uses", () => {
@@ -129,7 +129,7 @@ describe("Resolving an asset's description", () => {
     Object.prototype.hasOwnProperty.call(dictionary, key) ? dictionary[key] : key || fallback;
 
   it("returns the game's own sentence for a building", async () => {
-    const { resolveAssetDescription } = await import("../src/domain/assetMenuRowDetails.ts");
+    const { resolveAssetDescription } = await import("../src/domain/presentation/assetMenuRowDetails.ts");
 
     // The CRLF the game ships comes back as a single space; see the
     // line-break suite below for why.
@@ -140,7 +140,7 @@ describe("Resolving an asset's description", () => {
   });
 
   it("returns one for a network too", async () => {
-    const { resolveAssetDescription } = await import("../src/domain/assetMenuRowDetails.ts");
+    const { resolveAssetDescription } = await import("../src/domain/presentation/assetMenuRowDetails.ts");
 
     // Verified in the running game: networks carry descriptions, so the card
     // is not a buildings-only feature.
@@ -151,13 +151,13 @@ describe("Resolving an asset's description", () => {
   });
 
   it("falls through to the upgrade key when there is no ordinary description", async () => {
-    const { resolveAssetDescription } = await import("../src/domain/assetMenuRowDetails.ts");
+    const { resolveAssetDescription } = await import("../src/domain/presentation/assetMenuRowDetails.ts");
 
     assert.equal(resolveAssetDescription("ElementarySchool01 Wing", translate), "Adds classroom space.");
   });
 
   it("never renders the locale key as if it were prose", async () => {
-    const { resolveAssetDescription } = await import("../src/domain/assetMenuRowDetails.ts");
+    const { resolveAssetDescription } = await import("../src/domain/presentation/assetMenuRowDetails.ts");
 
     // The whole reason this function exists. translate echoes a missing key
     // back rather than returning null, so without the guard an unlocalized
@@ -166,7 +166,7 @@ describe("Resolving an asset's description", () => {
   });
 
   it("has nothing to say about an asset with no prefab name", async () => {
-    const { resolveAssetDescription } = await import("../src/domain/assetMenuRowDetails.ts");
+    const { resolveAssetDescription } = await import("../src/domain/presentation/assetMenuRowDetails.ts");
 
     assert.equal(resolveAssetDescription("", translate), null);
     assert.equal(resolveAssetDescription(null, translate), null);
@@ -174,7 +174,7 @@ describe("Resolving an asset's description", () => {
   });
 
   it("treats whitespace-only text as no description", async () => {
-    const { resolveAssetDescription } = await import("../src/domain/assetMenuRowDetails.ts");
+    const { resolveAssetDescription } = await import("../src/domain/presentation/assetMenuRowDetails.ts");
 
     const blank = (key: string) => (key === "Assets.DESCRIPTION[Blank]" ? "   " : key);
 
@@ -182,7 +182,7 @@ describe("Resolving an asset's description", () => {
   });
 
   it("survives a translate that returns null", async () => {
-    const { resolveAssetDescription } = await import("../src/domain/assetMenuRowDetails.ts");
+    const { resolveAssetDescription } = await import("../src/domain/presentation/assetMenuRowDetails.ts");
 
     assert.equal(resolveAssetDescription("Anything", () => null), null);
   });
@@ -190,7 +190,7 @@ describe("Resolving an asset's description", () => {
 
 describe("Clamping a description to the hover card", () => {
   it("leaves a short description alone", async () => {
-    const { clampAssetDescription } = await import("../src/domain/assetMenuRowDetails.ts");
+    const { clampAssetDescription } = await import("../src/domain/presentation/assetMenuRowDetails.ts");
 
     const short = "A facility for performing geological research and field studies.";
 
@@ -199,7 +199,7 @@ describe("Clamping a description to the hover card", () => {
 
   it("cuts a long one on a word boundary and says so", async () => {
     const { clampAssetDescription, ASSET_DESCRIPTION_CLAMP_CHARS } = await import(
-      "../src/domain/assetMenuRowDetails.ts"
+      "../src/domain/presentation/assetMenuRowDetails.ts"
     );
 
     // The Medical University's real text, 231 characters — longer than the
@@ -216,7 +216,7 @@ describe("Clamping a description to the hover card", () => {
   });
 
   it("does not leave punctuation stranded before the ellipsis", async () => {
-    const { clampAssetDescription } = await import("../src/domain/assetMenuRowDetails.ts");
+    const { clampAssetDescription } = await import("../src/domain/presentation/assetMenuRowDetails.ts");
 
     // "…of education, …" reads as a comma that lost its clause.
     const clamped = clampAssetDescription("one two three, four five six", 15) ?? "";
@@ -225,13 +225,13 @@ describe("Clamping a description to the hover card", () => {
   });
 
   it("keeps half a word rather than nothing when one word exceeds the budget", async () => {
-    const { clampAssetDescription } = await import("../src/domain/assetMenuRowDetails.ts");
+    const { clampAssetDescription } = await import("../src/domain/presentation/assetMenuRowDetails.ts");
 
     assert.equal(clampAssetDescription("Supercalifragilistic", 8), "Supercal…");
   });
 
   it("has nothing to clamp when there is no description", async () => {
-    const { clampAssetDescription } = await import("../src/domain/assetMenuRowDetails.ts");
+    const { clampAssetDescription } = await import("../src/domain/presentation/assetMenuRowDetails.ts");
 
     assert.equal(clampAssetDescription(null), null);
     assert.equal(clampAssetDescription(undefined), null);
@@ -240,7 +240,7 @@ describe("Clamping a description to the hover card", () => {
 
   it("falls back to the shared budget on a nonsense one", async () => {
     const { clampAssetDescription, ASSET_DESCRIPTION_CLAMP_CHARS } = await import(
-      "../src/domain/assetMenuRowDetails.ts"
+      "../src/domain/presentation/assetMenuRowDetails.ts"
     );
 
     const long = "word ".repeat(80);
@@ -251,7 +251,7 @@ describe("Clamping a description to the hover card", () => {
 
 describe("Rendering the game's own line break", () => {
   it("collapses the CRLF the engine cannot honour", async () => {
-    const { resolveAssetDescription } = await import("../src/domain/assetMenuRowDetails.ts");
+    const { resolveAssetDescription } = await import("../src/domain/presentation/assetMenuRowDetails.ts");
 
     // white-space: pre-line computes to normal in Cohtml, so the break renders
     // as a space however it is asked for. Collapsed in the resolver, so the
@@ -265,7 +265,7 @@ describe("Rendering the game's own line break", () => {
 
 describe("Where the clamp prefers to cut", () => {
   it("ends on a finished sentence rather than a dangling word", async () => {
-    const { clampAssetDescription } = await import("../src/domain/assetMenuRowDetails.ts");
+    const { clampAssetDescription } = await import("../src/domain/presentation/assetMenuRowDetails.ts");
 
     // The word-boundary cut can land a few characters past the end of a
     // sentence and produce "…buildings. Can…".
@@ -279,7 +279,7 @@ describe("Where the clamp prefers to cut", () => {
   });
 
   it("keeps the word cut when the last sentence ended too far back", async () => {
-    const { clampAssetDescription } = await import("../src/domain/assetMenuRowDetails.ts");
+    const { clampAssetDescription } = await import("../src/domain/presentation/assetMenuRowDetails.ts");
 
     // Honouring a sentence that ended in the first half of the budget would
     // throw away a line of text to save one word.
@@ -289,7 +289,7 @@ describe("Where the clamp prefers to cut", () => {
   });
 
   it("does not mistake a decimal point for the end of a thought", async () => {
-    const { clampAssetDescription } = await import("../src/domain/assetMenuRowDetails.ts");
+    const { clampAssetDescription } = await import("../src/domain/presentation/assetMenuRowDetails.ts");
 
     const clamped = clampAssetDescription("Increases efficiency by 12.5 percent across the whole city always", 30) ?? "";
 

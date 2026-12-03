@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import type { BuildingCatalogEntry } from "../src/domain/buildingCatalog.ts";
-import { getNumberSeparators } from "../src/domain/assetMenuMetricFormat.ts";
-import { TILE_TOOLTIP_MAX_LINES } from "../src/domain/buildingTileTooltip.ts";
-import { hoverCardLabels, hoverCardTiers, type HoverCardLineContext } from "../src/domain/hoverCardLines.ts";
+import type { BuildingCatalogEntry } from "../src/domain/catalog/buildingCatalog.ts";
+import { getNumberSeparators } from "../src/domain/presentation/assetMenuMetricFormat.ts";
+import { TILE_TOOLTIP_MAX_LINES } from "../src/domain/presentation/buildingTileTooltip.ts";
+import { hoverCardLabels, hoverCardTiers, type HoverCardLineContext } from "../src/domain/presentation/hoverCardLines.ts";
 import { entry as catalogEntry } from "./harness/entries.ts";
 import { english } from "./harness/locale.ts";
 

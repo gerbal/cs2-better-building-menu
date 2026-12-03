@@ -16,7 +16,7 @@ import { readFileSync } from "node:fs";
 const read = (p: string) => readFileSync(new URL(p, import.meta.url), "utf8");
 
 const ENTRY_CS = read("../../Domain/Query/BuildingCatalogEntry.cs");
-const ENTRY_TS = read("../src/domain/buildingCatalog.ts");
+const ENTRY_TS = read("../src/domain/catalog/buildingCatalog.ts");
 
 /** The JSON names the C# writer emits, in the order it emits them. */
 function writtenNames(): string[] {

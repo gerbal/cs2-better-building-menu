@@ -6,8 +6,8 @@ import { declarationsOf } from "./harness/compiledCss.ts";
 // bold text on the accent with a soft shadow. Both of the mod's badges draw it,
 // sized by the text scale.
 describe("the count badges", () => {
-  const toggle = declarationsOf("mods/ControlPaneToggle/controlPaneToggle.module.scss", ".badge");
-  const rail = declarationsOf("mods/FilterRail/filterRail.module.scss", ".badge");
+  const toggle = declarationsOf("menu/pane/ControlPaneToggle/controlPaneToggle.module.scss", ".badge");
+  const rail = declarationsOf("menu/pane/FilterRail/filterRail.module.scss", ".badge");
 
   it("are the game's number badge", () => {
     const game: Record<string, string> = {

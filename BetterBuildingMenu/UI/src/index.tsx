@@ -1,16 +1,16 @@
 import { ModRegistrar, ModuleRegistryExtend } from "cs2/modding";
 import { VANILLA_MODULES, type VanillaModuleKey } from "game/vanillaModules";
 
-import { AssetMenuTakeover } from "mods/AssetMenuTakeover/AssetMenuTakeover";
-import { ExtensionMenuComponent } from "mods/ExtensionMenu/ExtensionMenu";
-import { ToolOptionsVisibility } from "mods/ToolOptionsVisibility/ToolOptionsVisibility";
-import { ToolOptionsPanelRefresh } from "mods/ToolOptionsVisibility/ToolOptionsPanelRefresh";
-import { AssetMenuToolOptions } from "mods/AssetMenuToolOptions/AssetMenuToolOptions";
+import { AssetMenuTakeover } from "extensions/AssetMenuTakeover/AssetMenuTakeover";
+import { ExtensionMenuComponent } from "extensions/ExtensionMenu/ExtensionMenu";
+import { ToolOptionsVisibility } from "extensions/ToolOptionsVisibility/ToolOptionsVisibility";
+import { ToolOptionsPanelRefresh } from "extensions/ToolOptionsVisibility/ToolOptionsPanelRefresh";
+import { AssetMenuToolOptions } from "extensions/AssetMenuToolOptions/AssetMenuToolOptions";
 
-import { KeptAssetMenu } from "mods/AssetMenu/KeptAssetMenu";
-import { VanillaMenuWatcher } from "mods/VanillaMenuWatcher/VanillaMenuWatcher";
-import { VanillaToolbarWatcher } from "mods/VanillaMenuWatcher/VanillaToolbarWatcher";
-import { safeAppend, safeExtension } from "mods/ExtensionBoundary";
+import { KeptAssetMenu } from "menu/AssetMenu/KeptAssetMenu";
+import { VanillaMenuWatcher } from "extensions/VanillaMenuWatcher/VanillaMenuWatcher";
+import { VanillaToolbarWatcher } from "extensions/VanillaMenuWatcher/VanillaToolbarWatcher";
+import { safeAppend, safeExtension } from "extensions/ExtensionBoundary";
 
 const register: ModRegistrar = (moduleRegistry) => {
   // Every module path lives in the manifest, which a test checks against the game's bundle.

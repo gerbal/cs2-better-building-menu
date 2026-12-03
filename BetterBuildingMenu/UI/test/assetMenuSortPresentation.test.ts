@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-const sortPresentationModulePath = "../src/domain/assetMenuSortPresentation.ts";
+const sortPresentationModulePath = "../src/domain/presentation/assetMenuSortPresentation.ts";
 
 async function loadSortPresentationModule(): Promise<{ module: any } | { error: unknown }> {
   try {

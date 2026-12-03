@@ -4,7 +4,7 @@ import {
   countActiveMetricRanges,
   hasMetricRange,
   metricRangesFromState,
-} from "../src/domain/buildingCatalogRanges.ts";
+} from "../src/domain/filters/buildingCatalogRanges.ts";
 
 // One count for the rail's badge and the drawer's, in the unit the chips use:
 // a range is one filter however many of its ends are set.

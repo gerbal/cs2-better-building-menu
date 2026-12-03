@@ -4,15 +4,15 @@ import { createRef, forwardRef } from "react";
 import { act, create, type ReactTestRenderer } from "react-test-renderer";
 import "../harness/render";
 import { resetBindings } from "../harness/stubs/cs2-api";
-import { ExtensionBoundary, safeAppend, safeExtension } from "../../src/mods/ExtensionBoundary";
+import { ExtensionBoundary, safeAppend, safeExtension } from "../../src/extensions/ExtensionBoundary";
 import { PlainTextInput } from "../../src/game/vanillaComponents";
 import { VANILLA_MODULES, vanillaClasses, vanillaModule } from "../../src/game/vanillaModules";
 import { resetModules, setModule } from "../harness/stubs/cs2-modding";
-import { AssetMenuToolOptions } from "../../src/mods/AssetMenuToolOptions/AssetMenuToolOptions";
+import { AssetMenuToolOptions } from "../../src/extensions/AssetMenuToolOptions/AssetMenuToolOptions";
 import register from "../../src/index";
 import { mountEach } from "../harness/mount";
 import { seed } from "../harness/seed";
-import { AssetMenuFacets$, OwnsCurrentMenu$ } from "../../src/mods/bindings";
+import { AssetMenuFacets$, OwnsCurrentMenu$ } from "../../src/bindings/bindings";
 
 // React and the boundary both log a caught render error; the tests count ours.
 const originalError = console.error;

@@ -15,7 +15,7 @@ import {
   takeRows,
   thenByOptionsFor,
   type GroupedEntry,
-} from "../src/domain/buildingGroups.ts";
+} from "../src/domain/catalog/buildingGroups.ts";
 
 /** A page item as C# sends it: its headings already decided. */
 const item = (id: number, groupPath: string[], over: Record<string, unknown> = {}) => ({

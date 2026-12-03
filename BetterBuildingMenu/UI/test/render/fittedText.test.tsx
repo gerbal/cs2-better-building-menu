@@ -4,8 +4,8 @@ import type { ReactElement } from "react";
 import { act } from "react-test-renderer";
 import { installFakeBrowser } from "../harness/fakeBrowser";
 import { mountEach } from "../harness/mount";
-import { fitLabelToWidth } from "../../src/domain/buildingGroups";
-import { useFittedText, type FittedTextOptions } from "../../src/mods/useFittedText";
+import { fitLabelToWidth } from "../../src/domain/catalog/buildingGroups";
+import { useFittedText, type FittedTextOptions } from "../../src/ui/useFittedText";
 
 const globals = globalThis as unknown as Record<string, unknown>;
 

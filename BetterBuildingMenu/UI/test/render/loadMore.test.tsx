@@ -6,11 +6,11 @@ import { installFakeBrowser } from "../harness/fakeBrowser";
 import { resetBindings, triggers } from "../harness/stubs/cs2-api";
 import { mountEach } from "../harness/mount";
 import { seed } from "../harness/seed";
-import { getAssetMenuAnchorKey, resetAssetMenuView, setAssetMenuAnchor, setAssetMenuView } from "../../src/domain/assetMenuViewStore";
-import { AssetMenuResults } from "../../src/mods/AssetMenuResults/AssetMenuResults";
-import { CATALOG_WINDOW_STEP } from "../../src/domain/catalogWindow";
-import { groupDigits } from "../../src/domain/assetMenuMetricFormat";
-import { AssetMenuHeight$, AssetMenuWidth$, BuildingCatalog$ } from "../../src/mods/bindings";
+import { getAssetMenuAnchorKey, resetAssetMenuView, setAssetMenuAnchor, setAssetMenuView } from "../../src/domain/menu/assetMenuViewStore";
+import { AssetMenuResults } from "../../src/menu/results/AssetMenuResults/AssetMenuResults";
+import { CATALOG_WINDOW_STEP } from "../../src/domain/catalog/catalogWindow";
+import { groupDigits } from "../../src/domain/presentation/assetMenuMetricFormat";
+import { AssetMenuHeight$, AssetMenuWidth$, BuildingCatalog$ } from "../../src/bindings/bindings";
 
 // Mounted, so the button's handler runs. The effects need a document and a
 // frame clock; neither does anything here.

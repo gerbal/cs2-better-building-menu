@@ -1,8 +1,8 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 
-import { allTabTotal } from "../src/domain/vanillaMenuCategories.ts";
-import { lockedThumbnail } from "../src/domain/buildingLockState.ts";
+import { allTabTotal } from "../src/domain/menu/vanillaMenuCategories.ts";
+import { lockedThumbnail } from "../src/domain/presentation/buildingLockState.ts";
 
 /**
  * The strip's "All" chip must be the size of the result set.

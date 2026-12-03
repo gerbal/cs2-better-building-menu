@@ -1,0 +1,23 @@
+import { useMemo } from "react";
+import { AssetMenuNewUnlockCategories$, AssetMenuNewUnlocks$ } from "bindings/bindings";
+import { useValue } from "bindings/panelValue";
+
+const NONE: ReadonlySet<never> = new Set();
+
+/**
+ * The prefab ids marked "new": what a milestone has just unlocked, for one visit to
+ * its menu (see C#'s UnlockMarks). One set per binding value, so a view reads it
+ * once and hands each memoised tile a boolean.
+ */
+export function useNewUnlocks(): ReadonlySet<number> {
+  const ids = useValue(AssetMenuNewUnlocks$);
+
+  return useMemo(() => (ids.length > 0 ? new Set(ids) : NONE), [ids]);
+}
+
+/** The shown menu's categories that hold a "new" asset: the strip tabs to pip. */
+export function useNewUnlockCategories(): ReadonlySet<string> {
+  const categories = useValue(AssetMenuNewUnlockCategories$);
+
+  return useMemo(() => (categories.length > 0 ? new Set(categories) : NONE), [categories]);
+}

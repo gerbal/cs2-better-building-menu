@@ -4,7 +4,7 @@
  * matches its registration fails the typecheck.
  */
 import type { GroupDimensionId, MetricRangeId, SortColumn, TriggerArgs } from "./sharedContracts.generated";
-import { joinEntityIndices, type VanillaToolbarState } from "./vanillaToolbarSelection";
+import { joinEntityIndices, type VanillaToolbarState } from "./filters/vanillaToolbarSelection";
 
 type TriggerName = keyof TriggerArgs;
 

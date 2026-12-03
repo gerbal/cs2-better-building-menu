@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { formatBuildingCatalogLabels } from "../src/domain/buildingCatalog.ts";
-import type { BuildingCatalogEntry } from "../src/domain/buildingCatalog.ts";
+import { formatBuildingCatalogLabels } from "../src/domain/catalog/buildingCatalog.ts";
+import type { BuildingCatalogEntry } from "../src/domain/catalog/buildingCatalog.ts";
 
 function identity(
   category: string,

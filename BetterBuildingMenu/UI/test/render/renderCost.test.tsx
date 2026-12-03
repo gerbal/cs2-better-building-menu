@@ -6,10 +6,10 @@ import { installFakeBrowser } from "../harness/fakeBrowser";
 import { resetBindings } from "../harness/stubs/cs2-api";
 import { mountEach } from "../harness/mount";
 import { seed } from "../harness/seed";
-import { resetAssetMenuView, setAssetMenuView } from "../../src/domain/assetMenuViewStore";
-import type { BuildingCatalogEntry } from "../../src/domain/buildingCatalog";
-import { AssetMenuResults } from "../../src/mods/AssetMenuResults/AssetMenuResults";
-import { AssetMenuWidth$, BuildingCatalog$, CurrentSearch$ } from "../../src/mods/bindings";
+import { resetAssetMenuView, setAssetMenuView } from "../../src/domain/menu/assetMenuViewStore";
+import type { BuildingCatalogEntry } from "../../src/domain/catalog/buildingCatalog";
+import { AssetMenuResults } from "../../src/menu/results/AssetMenuResults/AssetMenuResults";
+import { AssetMenuWidth$, BuildingCatalog$, CurrentSearch$ } from "../../src/bindings/bindings";
 
 // Mounted, so bindings re-render their readers as they do in the game. Each row
 // reads its entry's prefabName once per render (the name is blank), so a

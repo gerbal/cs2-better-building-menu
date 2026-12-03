@@ -6,10 +6,10 @@ import { installFakeBrowser, type FakeBrowser } from "../harness/fakeBrowser";
 import { resetBindings, triggers } from "../harness/stubs/cs2-api";
 import { mountEach } from "../harness/mount";
 import { seed } from "../harness/seed";
-import { resetAssetMenuView } from "../../src/domain/assetMenuViewStore";
-import { ASSET_MENU_CATALOG_FULL, ASSET_MENU_WIDTH_HANDLE_REACH, draggedCatalogWidth } from "../../src/domain/assetMenuLayout";
-import { AssetMenu } from "../../src/mods/AssetMenu/AssetMenu";
-import { AssetMenuCatalogWidth$, AssetMenuWidth$, ControlPaneShown$ } from "../../src/mods/bindings";
+import { resetAssetMenuView } from "../../src/domain/menu/assetMenuViewStore";
+import { ASSET_MENU_CATALOG_FULL, ASSET_MENU_WIDTH_HANDLE_REACH, draggedCatalogWidth } from "../../src/domain/layout/assetMenuLayout";
+import { AssetMenu } from "../../src/menu/AssetMenu/AssetMenu";
+import { AssetMenuCatalogWidth$, AssetMenuWidth$, ControlPaneShown$ } from "../../src/bindings/bindings";
 
 // The widths AssetMenu writes inline, read off the markup by class.
 const widthOf = (html: string, className: string): number =>

@@ -3,14 +3,14 @@ import { beforeEach, describe, it } from "node:test";
 import { renderHtml, count } from "../harness/render";
 import { resetBindings } from "../harness/stubs/cs2-api";
 import { seed as seedBinding } from "../harness/seed";
-import { MenuCategoryStrip } from "../../src/mods/MenuCategoryStrip/MenuCategoryStrip";
+import { MenuCategoryStrip } from "../../src/menu/MenuCategoryStrip/MenuCategoryStrip";
 import {
   AssetMenu$,
   AssetMenuCategories$,
   AssetMenuCategory$,
   AssetMenuCategoryCounts$,
   AssetMenuStripTabs$,
-} from "../../src/mods/bindings";
+} from "../../src/bindings/bindings";
 
 const category = (id: string) => ({ id, name: id, icon: `Media/Game/Icons/${id}.svg`, priority: 0 });
 

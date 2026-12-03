@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 
 /**
@@ -11,7 +11,10 @@ import { describe, it } from "node:test";
  * no render test can see a module that was never extended.
  */
 const src = (relative: string): string => readFileSync(new URL(`../src/${relative}`, import.meta.url), "utf8");
-const has = (relative: string): boolean => existsSync(new URL(`../src/${relative}`, import.meta.url));
+// By file name anywhere under src: a guard by path passes once its folder moves.
+const shipped = new Set(
+  readdirSync(new URL("../src/", import.meta.url), { recursive: true, encoding: "utf8" }).map((path) => path.split(/[\\/]/).pop())
+);
 
 describe("the object picker is gone", () => {
   it("registers no toolbar glyph, tool options or menu opener for it", () => {
@@ -22,26 +25,26 @@ describe("the object picker is gone", () => {
   });
 
   it("ships none of its modules or its glyph", () => {
-    for (const path of [
-      "mods/ToolbarIcon/ToolbarIcon.tsx",
-      "mods/PickerComponent/PickerComponent.tsx",
-      "mods/OptionsPanel/OptionsPanel.tsx",
-      "mods/VanillaMenuWatcher/PickerMenuOpener.tsx",
-      "domain/pickerMenuRequest.ts",
-      "images/PickerPicker.svg",
+    for (const name of [
+      "ToolbarIcon.tsx",
+      "PickerComponent.tsx",
+      "OptionsPanel.tsx",
+      "PickerMenuOpener.tsx",
+      "pickerMenuRequest.ts",
+      "PickerPicker.svg",
     ]) {
-      assert.equal(has(path), false, `${path} still ships`);
+      assert.equal(shipped.has(name), false, `${name} still ships`);
     }
   });
 
   it("keeps the options bank visible for the asset menu alone", () => {
-    const visibility = src("mods/ToolOptionsVisibility/ToolOptionsVisibility.tsx");
+    const visibility = src("extensions/ToolOptionsVisibility/ToolOptionsVisibility.tsx");
     assert.doesNotMatch(visibility, /BetterBuildingMenu\.Picker/);
     assert.match(visibility, /ownsCurrentMenu/);
   });
 
   it("offers no picker action on the asset menu", () => {
     assert.doesNotMatch(src("domain/commands.ts"), /PickerOption/);
-    assert.doesNotMatch(src("domain/buildingCatalogContracts.ts"), /pickerOption/);
+    assert.doesNotMatch(src("domain/catalog/buildingCatalogContracts.ts"), /pickerOption/);
   });
 });

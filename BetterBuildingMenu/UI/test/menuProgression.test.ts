@@ -5,7 +5,7 @@ import {
   romanNumeral,
   expandedTabsFor,
   branchTabTooltip,
-} from "../src/domain/menuProgression.ts";
+} from "../src/domain/menu/menuProgression.ts";
 
 describe("education tier tabs", () => {
   it("orders the levels by career, which the alphabet gets wrong", () => {

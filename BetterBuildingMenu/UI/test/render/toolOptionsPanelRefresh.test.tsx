@@ -5,9 +5,9 @@ import { act, create, type ReactTestRendererJSON } from "react-test-renderer";
 import { resetBindings } from "../harness/stubs/cs2-api";
 import { resetModules, setModule } from "../harness/stubs/cs2-modding";
 import { seed } from "../harness/seed";
-import { ToolOptionsVisibility } from "../../src/mods/ToolOptionsVisibility/ToolOptionsVisibility";
-import { ToolOptionsPanelRefresh } from "../../src/mods/ToolOptionsVisibility/ToolOptionsPanelRefresh";
-import { OwnsCurrentMenu$, ReplaceVanillaBuildMenu$ } from "../../src/mods/bindings";
+import { ToolOptionsVisibility } from "../../src/extensions/ToolOptionsVisibility/ToolOptionsVisibility";
+import { ToolOptionsPanelRefresh } from "../../src/extensions/ToolOptionsVisibility/ToolOptionsPanelRefresh";
+import { OwnsCurrentMenu$, ReplaceVanillaBuildMenu$ } from "../../src/bindings/bindings";
 import { VANILLA_MODULES } from "../../src/game/vanillaModules";
 
 // The visibility wrapper reads the binding without a hook, so something else

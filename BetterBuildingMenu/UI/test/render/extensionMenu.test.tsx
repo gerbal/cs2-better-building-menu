@@ -3,8 +3,8 @@ import { beforeEach, describe, it } from "node:test";
 import { renderHtml, entry } from "../harness/render";
 import { setBinding, setMapBinding, resetBindings, triggers } from "../harness/stubs/cs2-api";
 import { seed } from "../harness/seed";
-import { ExtensionMenuComponent } from "../../src/mods/ExtensionMenu/ExtensionMenu";
-import { AssetMenuHeight$, BuildingExtensionMenu$, ReplaceVanillaBuildMenu$ } from "../../src/mods/bindings";
+import { ExtensionMenuComponent } from "../../src/extensions/ExtensionMenu/ExtensionMenu";
+import { AssetMenuHeight$, BuildingExtensionMenu$, ReplaceVanillaBuildMenu$ } from "../../src/bindings/bindings";
 
 // The game's own UpgradesMenu, as the extension point hands it to us. What it
 // renders is what the player sees whenever we decline.

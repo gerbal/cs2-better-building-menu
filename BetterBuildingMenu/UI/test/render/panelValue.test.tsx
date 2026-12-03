@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import { beforeEach, describe, it } from "node:test";
 import { act, create } from "react-test-renderer";
 import { bindValue, resetBindings, setBinding } from "../harness/stubs/cs2-api";
-import { createPanelFreeze, PanelFreezeContext, setPanelFrozen, useValue } from "../../src/mods/panelValue";
-import { useAssetMenuView } from "../../src/mods/useAssetMenuView";
-import { resetAssetMenuView, setAssetMenuView } from "../../src/domain/assetMenuViewStore";
+import { createPanelFreeze, PanelFreezeContext, setPanelFrozen, useValue } from "../../src/bindings/panelValue";
+import { useAssetMenuView } from "../../src/menu/useAssetMenuView";
+import { resetAssetMenuView, setAssetMenuView } from "../../src/domain/menu/assetMenuViewStore";
 import type { ValueBinding } from "cs2/api";
 
 // Every toolbar menu keeps a built panel; the hidden ones are frozen so they do no

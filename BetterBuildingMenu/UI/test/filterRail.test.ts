@@ -7,7 +7,7 @@ import {
   buildFilterRail,
   filterRailOptions,
   isBankDimension,
-} from "../src/domain/filterRail.ts";
+} from "../src/domain/filters/filterRail.ts";
 
 const group = (id: string, label: string, n: number, selected = 0) => ({
   id,
