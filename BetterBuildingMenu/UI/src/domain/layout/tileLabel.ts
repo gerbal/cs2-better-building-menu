@@ -174,7 +174,9 @@ const fitLastLine = (rest: string, perLine: number): string => {
   const headChars = perLine - ELLIPSIS_CHARS - tail.length;
   if (words.length > 1 && headChars >= 0) return `${words[0].slice(0, headChars)}…${tail}`;
 
-  return clipWordEnd(rest, perLine);
+  // Not even the mark fits before the last word, so the head is spent whole, as
+  // a redundant prefix is: "Harbor…" would draw Warehouse and Terminal alike.
+  return tail.length <= perLine ? tail : clipWordEnd(tail, perLine);
 };
 
 /**

@@ -392,6 +392,40 @@ describe("A word longer than its line", () => {
       }
     }
   });
+
+  it("keeps the last word when it fits the line, though nothing fits in front of it", () => {
+    // "Harbor…" for both: the head kept, the word that tells them apart spent.
+    const pairs = [
+      ["Cargo Harbor Warehouse", "Cargo Harbor Terminal"],
+      ["Industrial Waste Management", "Industrial Waste Incinerator"],
+      ["Regional Police Headquarters", "Regional Police Observatory"],
+    ];
+
+    for (const tileSize of TILE_SIZES) {
+      for (const textScale of TEXT_SCALES) {
+        const line = tileLabelLineBudget(tileSize, textScale);
+        for (const pair of pairs) {
+          const drawn = pair.map((name) => wrapTileLabel(name, line));
+          const where = `${tileSize}rem at ${textScale * 100} %`;
+
+          pair.forEach((name, index) => {
+            const last = name.split(/\s+/).pop() as string;
+            if (last.length > line) return;
+
+            const lastLine = drawn[index][drawn[index].length - 1];
+            assert.ok(lastLine.endsWith(last), `"${lastLine}" (${name}, ${where}) lost "${last}"`);
+          });
+          assert.notDeepEqual(drawn[0], drawn[1], `${pair.join(" and ")} draw alike at ${where}`);
+        }
+      }
+    }
+
+    assert.deepEqual(wrapTileLabel("Cargo Harbor Warehouse", 10), ["Cargo", "Warehouse"]);
+    assert.deepEqual(wrapTileLabel("Industrial Waste Management", tileLabelLineBudget(100)), [
+      "Industrial",
+      "Management",
+    ]);
+  });
 });
 
 describe("list and card row names", () => {
