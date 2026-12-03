@@ -5,7 +5,6 @@ import { BuildingCatalogEntry } from "domain/buildingCatalog";
 import {
   groupTreeFromPaths,
   fitGroupLabel,
-  fitLabelToWidth,
   headingBands,
   shouldShowHeading,
   type GroupNode,
@@ -14,6 +13,7 @@ import { resolveVanillaLabel, vanillaCategoryNameKeys } from "domain/vanillaServ
 import { useLocalization } from "cs2/l10n";
 import { BuildingGrid } from "mods/BuildingGrid/BuildingGrid";
 import { BuildingList } from "mods/BuildingList/BuildingList";
+import { useFittedText } from "mods/useFittedText";
 import styles from "./groupedResults.module.scss";
 
 /** Grid recognises, List scans, Cards weighs, Table compares. */
@@ -34,8 +34,8 @@ interface GroupedResultsProps {
 
 /**
  * A group heading that trims its label to the width it was actually given. The
- * estimate paints first and a measurement corrects it, taken from two elements
- * the answer cannot disturb: a `flex: 1 1 auto` box, and a full-string probe.
+ * estimate paints first and a settled measurement corrects it, taken from two
+ * elements the answer cannot disturb: a `flex: 1 1 auto` box, and a full-string probe.
  */
 const GroupHeading = ({
   label,
@@ -55,78 +55,25 @@ const GroupHeading = ({
   onHeight?: (px: number) => void;
 }): JSX.Element => {
   const headingRef = useRef<HTMLDivElement>(null);
-  const boxRef = useRef<HTMLSpanElement>(null);
-  const probeRef = useRef<HTMLSpanElement>(null);
-  const [fitted, setFitted] = useState(estimate);
-  // The parent hands a fresh callback every render; the fit below re-runs on
-  // the label alone and reports through whichever is current.
-  const latestOnHeight = useRef(onHeight);
-  latestOnHeight.current = onHeight;
-
-  useEffect(() => {
-    const box = boxRef.current;
-    const probe = probeRef.current;
-
-    if (!box || !probe) {
-      return;
-    }
-
-    const report = () => {
+  // The height is read off the same settled layout as the fit, whether or not
+  // the label could be fitted yet.
+  const fitted = useFittedText(label, {
+    fallback: estimate,
+    onRead: () => {
       const heading = headingRef.current;
 
       if (heading) {
-        latestOnHeight.current?.(heading.offsetHeight);
+        onHeight?.(heading.offsetHeight);
       }
-    };
-
-    const fit = () => {
-      report();
-
-      const available = box.clientWidth;
-      const needed = probe.scrollWidth;
-
-      // A box that has not been laid out reports 0. Keep the estimate rather
-      // than fitting to a width that is not real.
-      if (available > 0 && needed > 0) {
-        setFitted(fitLabelToWidth(label, available, needed));
-      }
-    };
-
-    // WATCH the box instead of guessing when it settles: Cohtml relayouts a
-    // frame AFTER a view-mode change, so a single rAF fits the heading to the
-    // view the player has just left. Nothing here feeds back into the width.
-    if (typeof ResizeObserver === "function") {
-      const observer = new ResizeObserver(fit);
-
-      observer.observe(box);
-      // The probe too, so a changed label or a font swap re-fits even when the
-      // width it has stayed the same.
-      observer.observe(probe);
-      fit();
-
-      return () => observer.disconnect();
-    }
-
-    // No observer: settle for the second frame, which is where the relayout
-    // lands. Strictly worse — it cannot see a later resize — so it is the
-    // fallback rather than the design.
-    let inner = 0;
-    const outer = requestAnimationFrame(() => {
-      inner = requestAnimationFrame(fit);
-    });
-
-    return () => {
-      cancelAnimationFrame(outer);
-      cancelAnimationFrame(inner);
-    };
-  }, [label]);
+    },
+  });
 
   return (
     <div ref={headingRef} className={classNames(styles.groupHeading, nested && styles.groupHeadingNested)}>
-      <span ref={boxRef} className={styles.groupLabel} title={label}>
-        {fitted}
+      <span ref={fitted.boxRef} className={styles.groupLabel} title={label}>
+        {fitted.text}
       </span>
-      <span ref={probeRef} className={styles.groupLabelProbe} aria-hidden="true">
+      <span ref={fitted.probeRef} className={styles.groupLabelProbe} aria-hidden="true">
         {label}
       </span>
       <span className={styles.groupCount}>{count}</span>

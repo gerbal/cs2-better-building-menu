@@ -5,7 +5,6 @@ import classNames from "classnames";
 import type { SortColumn } from "domain/buildingCatalogContracts";
 import { getAssetMenuSortPresentation } from "domain/assetMenuSortPresentation";
 import {
-  fitLabelToWidth,
   groupDimensionsFor,
   groupDimensionLabel,
   thenByOptionsFor,
@@ -40,9 +39,10 @@ import { DEFAULT_VIEW_MODE, ViewModeBar } from "mods/GroupedResults/ViewModeBar"
 import type { CatalogViewMode } from "mods/GroupedResults/GroupedResults";
 import { setAssetMenuView } from "domain/assetMenuViewStore";
 import { useNumberSeparators } from "mods/gameSettings";
+import { useFittedText } from "mods/useFittedText";
 import { useLabel } from "mods/useLabel";
 import { useViewShape } from "mods/viewShape";
-import { memo, useEffect, useRef, useState } from "react";
+import { memo, useState } from "react";
 import {
   BuildingCatalog$,
   BuildingCatalogMetricRanges$,
@@ -445,44 +445,12 @@ function Picker({
  * hidden copy of the whole text is what that room is measured against.
  */
 function FittedLabel({ text }: { text: string }) {
-  const boxRef = useRef<HTMLSpanElement>(null);
-  const probeRef = useRef<HTMLSpanElement>(null);
-  const [fitted, setFitted] = useState(text);
-
-  useEffect(() => {
-    const box = boxRef.current;
-    const probe = probeRef.current;
-
-    if (!box || !probe) {
-      return;
-    }
-
-    const fit = () => {
-      const available = box.clientWidth;
-      const needed = probe.scrollWidth;
-
-      // Not laid out yet: keep the whole text rather than fit to a width that is not real.
-      setFitted(available > 0 && needed > 0 ? fitLabelToWidth(text, available, needed) : text);
-    };
-
-    if (typeof ResizeObserver !== "function") {
-      fit();
-      return;
-    }
-
-    const observer = new ResizeObserver(fit);
-
-    observer.observe(box);
-    observer.observe(probe);
-    fit();
-
-    return () => observer.disconnect();
-  }, [text]);
+  const fitted = useFittedText(text);
 
   return (
     <>
-      <span ref={boxRef} className={styles.pickerLabel}>{fitted}</span>
-      <span ref={probeRef} className={styles.pickerProbe} aria-hidden="true">{text}</span>
+      <span ref={fitted.boxRef} className={styles.pickerLabel}>{fitted.text}</span>
+      <span ref={fitted.probeRef} className={styles.pickerProbe} aria-hidden="true">{text}</span>
     </>
   );
 }
