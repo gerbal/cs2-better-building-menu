@@ -24,7 +24,7 @@ namespace BetterBuildingMenu.Domain
 				AccessorSaysPlaced = accessorSaysPlaced;
 			}
 
-			/// <summary>Prefab index, as PrefabIndexBase.Id is.</summary>
+			/// <summary>Prefab index, as PrefabIndex.Id is.</summary>
 			public int Id { get; }
 
 			public bool IsUnique { get; }

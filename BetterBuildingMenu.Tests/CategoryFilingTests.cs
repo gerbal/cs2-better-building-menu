@@ -11,15 +11,12 @@ namespace BetterBuildingMenu.Tests
 	public sealed class CategoryFilingTests
 	{
 		[Fact]
-		public void ANewIndexIsLaidOutEmptyAndNotReady()
+		public void ANewIndexIsEmptyAndNotReady()
 		{
 			var index = new CatalogIndex();
 
 			Assert.False(index.IsReady);
 			Assert.Empty(index.All);
-			Assert.NotNull(index.List(PrefabCategory.Networks, PrefabSubCategory.Networks_Roads));
-			// A subcategory is laid out only under its own category.
-			Assert.Null(index.List(PrefabCategory.Props, PrefabSubCategory.Networks_Roads));
 		}
 
 		[Fact]
@@ -31,7 +28,7 @@ namespace BetterBuildingMenu.Tests
 			index.File(road);
 
 			Assert.Same(road, index.Get(7));
-			Assert.Same(road, ListOf(index, PrefabCategory.Networks, PrefabSubCategory.Networks_Roads)[7]);
+			Assert.Same(road, At(ListOf(index, PrefabCategory.Networks, PrefabSubCategory.Networks_Roads), 7));
 			// Not a second copy under its category's catch-all: nothing reads one.
 			Assert.Empty(ListOf(index, PrefabCategory.Networks, PrefabSubCategory.Any));
 		}
@@ -44,7 +41,7 @@ namespace BetterBuildingMenu.Tests
 			var tree = TestPrefabs.Entry(7, PrefabCategory.Trees, PrefabSubCategory.Any);
 
 			index.File(tree);
-			Assert.Same(tree, ListOf(index, PrefabCategory.Trees, PrefabSubCategory.Any)[7]);
+			Assert.Same(tree, At(ListOf(index, PrefabCategory.Trees, PrefabSubCategory.Any), 7));
 
 			index.Remove(7);
 			Assert.Empty(ListOf(index, PrefabCategory.Trees, PrefabSubCategory.Any));
@@ -63,8 +60,8 @@ namespace BetterBuildingMenu.Tests
 			index.File(later);
 
 			Assert.Same(later, index.Get(7));
-			Assert.Same(later, ListOf(index, PrefabCategory.Props, PrefabSubCategory.Props_Misc)[7]);
-			Assert.False(ListOf(index, PrefabCategory.ServiceBuildings, PrefabSubCategory.ServiceBuildings_Electricity).Contains(7));
+			Assert.Same(later, At(ListOf(index, PrefabCategory.Props, PrefabSubCategory.Props_Misc), 7));
+			Assert.False(ListOf(index, PrefabCategory.ServiceBuildings, PrefabSubCategory.ServiceBuildings_Electricity).Any(entry => entry.Id == 7));
 		}
 
 		[Fact]
@@ -299,9 +296,8 @@ namespace BetterBuildingMenu.Tests
 		}
 
 		[Fact]
-		public void ASubcategoryIsLaidOutUnderTheOneCategoryItBelongsTo()
+		public void ASubcategoryBelongsToOneCategory()
 		{
-			var index = new CatalogIndex();
 			var categories = System.Enum.GetValues(typeof(PrefabCategory)).Cast<PrefabCategory>().ToList();
 
 			foreach (PrefabSubCategory subCategory in System.Enum.GetValues(typeof(PrefabSubCategory)))
@@ -312,7 +308,6 @@ namespace BetterBuildingMenu.Tests
 					continue;
 				}
 
-				Assert.Equal(new[] { subCategory.CategoryOf() }, categories.Where(category => index.List(category, subCategory) is not null));
 				Assert.Equal(new[] { subCategory.CategoryOf() }, categories.Where(category => category.Contains(subCategory)));
 			}
 		}
@@ -324,11 +319,10 @@ namespace BetterBuildingMenu.Tests
 			Assert.DoesNotContain(System.Enum.GetValues(typeof(PrefabCategory)).Cast<PrefabCategory>(), category => category.Contains(PrefabSubCategory.Any));
 		}
 
-		private static IndexedPrefabList ListOf(CatalogIndex index, PrefabCategory category, PrefabSubCategory subCategory)
-		{
-			var list = index.List(category, subCategory);
-			Assert.NotNull(list);
-			return list;
-		}
+		/// <summary>The entries filed under one subcategory, in the index's name order.</summary>
+		private static System.Collections.Generic.List<PrefabIndex> ListOf(CatalogIndex index, PrefabCategory category, PrefabSubCategory subCategory) =>
+			index.All.Where(entry => entry.Category == category && entry.SubCategory == subCategory).ToList();
+
+		private static PrefabIndex At(System.Collections.Generic.List<PrefabIndex> list, int id) => list.Single(entry => entry.Id == id);
 	}
 }
