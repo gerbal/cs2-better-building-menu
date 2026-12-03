@@ -13,7 +13,8 @@ import { entryLabel, entryStateAttributes, entryStateWordOf, isArmedEntry, sorte
 import { canPlace } from "domain/buildingLockState";
 import { listLabel } from "domain/tileLabel";
 import { BuildingHoverCard, useHoverCardContext, type HoverCardContext } from "mods/BuildingHoverCard/BuildingHoverCard";
-import { entryThumbnail, uniqueBadge, type UniqueBadgeClasses } from "mods/entryArtwork";
+import { entryThumbnail, uniqueBadge, unlockMark, type UniqueBadgeClasses } from "mods/entryArtwork";
+import { useNewUnlocks } from "mods/unlockMarks";
 import { useGuardedPlace } from "mods/useGuardedPlace";
 import { sortedMetricFor } from "domain/sortedMetric";
 import styles from "./buildingList.module.scss";
@@ -55,6 +56,7 @@ export const BuildingList = ({ entries, onPlace, variant = "compact", armedId }:
   const sortedMetric = sortedMetricFor(useValue(BuildingCatalogSortColumn$));
   const cards = variant === "cards";
   const activePrefabId = useValue(ActivePrefabId$);
+  const newUnlocks = useNewUnlocks();
 
   // Locked assets are shown and refused, not hidden.
   const place = useGuardedPlace(onPlace);
@@ -68,6 +70,7 @@ export const BuildingList = ({ entries, onPlace, variant = "compact", armedId }:
           entry={entry}
           cards={cards}
           armed={isArmedEntry(entry, armedId ?? activePrefabId)}
+          isNew={newUnlocks.has(entry.id)}
           sortedMetric={sortedMetric}
           hoverCard={hoverCard}
           onPlace={place}
@@ -82,6 +85,8 @@ interface BuildingListCardProps {
   cards: boolean;
   /** Whether the row is lit as the armed building; see isArmedEntry. */
   armed: boolean;
+  /** Just unlocked: drawn with the game's "new" pip; see UnlockMarks. */
+  isNew: boolean;
   sortedMetric: ReturnType<typeof sortedMetricFor>;
   /** The hover card's context, whose separators and state words the row draws with too. */
   hoverCard: HoverCardContext;
@@ -96,6 +101,7 @@ const BuildingListCard = memo(function BuildingListCard({
   entry,
   cards,
   armed,
+  isNew,
   sortedMetric,
   hoverCard,
   onPlace,
@@ -140,8 +146,12 @@ const BuildingListCard = memo(function BuildingListCard({
           ? <span className={classNames(styles.artwork, cards && styles.artworkLarge)}>
               {entryThumbnail(entry, classNames(styles.icon, cards && styles.iconLarge))}
               {uniqueBadge(entry, cards ? UNIQUE_BADGE_LARGE : UNIQUE_BADGE)}
+              {unlockMark(isNew, cards ? styles.newMarkLarge : styles.newMark)}
             </span>
-          : <span className={classNames(styles.iconPlaceholder, cards && styles.iconLarge)} aria-hidden="true" />}
+          : <span className={classNames(styles.iconPlaceholder, cards && styles.iconLarge)} aria-hidden="true">
+              {/* A building with no picture yet is as new as one with. */}
+              {unlockMark(isNew, styles.newMark)}
+            </span>}
         <span className={styles.text}>
           <span className={styles.name}>{label}</span>
           {/* A zone's own figures arrive as service facts and are drawn

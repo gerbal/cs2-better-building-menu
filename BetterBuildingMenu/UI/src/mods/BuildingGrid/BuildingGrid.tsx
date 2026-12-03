@@ -7,7 +7,8 @@ import { BuildingCatalogEntry } from "domain/buildingCatalog";
 import { canPlace, isEntryLocked } from "domain/buildingLockState";
 import { entryLabel, entryStateAttributes, entryStateWordOf, isArmedEntry, sortedBadgeText } from "domain/buildingEntryView";
 import { BuildingHoverCard, useHoverCardContext, type HoverCardContext } from "mods/BuildingHoverCard/BuildingHoverCard";
-import { entryThumbnail, uniqueBadge, type UniqueBadgeClasses } from "mods/entryArtwork";
+import { entryThumbnail, uniqueBadge, unlockMark, type UniqueBadgeClasses } from "mods/entryArtwork";
+import { useNewUnlocks } from "mods/unlockMarks";
 import { stripRedundantNamePrefix, tileLabelLineBudget, wrapTileLabel } from "domain/tileLabel";
 import { lineBudgetFromDrawn } from "domain/measuredFit";
 import { sortedMetricFor } from "domain/sortedMetric";
@@ -85,6 +86,7 @@ export const BuildingGrid = ({ entries, onPlace, footer, standalone = true }: Bu
   // The name line is fontSizeM; its character budget follows the text scale.
   const textScale = useTextScale();
   const activePrefabId = useValue(ActivePrefabId$);
+  const newUnlocks = useNewUnlocks();
   // Vanilla's own grid routes a locked click to a disabled sound, not a placement.
   const place = useGuardedPlace(onPlace);
 
@@ -96,6 +98,7 @@ export const BuildingGrid = ({ entries, onPlace, footer, standalone = true }: Bu
           key={`grid-${entry.id}`}
           entry={entry}
           armed={isArmedEntry(entry, activePrefabId)}
+          isNew={newUnlocks.has(entry.id)}
           sortedMetric={sortedMetric}
           tileSize={tileSize}
           textScale={textScale}
@@ -128,6 +131,8 @@ interface BuildingTileProps {
   entry: BuildingCatalogEntry;
   /** Whether the tile is lit as the armed building; see isArmedEntry. */
   armed: boolean;
+  /** Just unlocked: drawn with the game's "new" pip; see UnlockMarks. */
+  isNew: boolean;
   sortedMetric: ReturnType<typeof sortedMetricFor>;
   tileSize: number;
   textScale: number;
@@ -144,6 +149,7 @@ interface BuildingTileProps {
 const BuildingTile = memo(function BuildingTile({
   entry,
   armed,
+  isNew,
   sortedMetric,
   tileSize,
   textScale,
@@ -201,6 +207,8 @@ const BuildingTile = memo(function BuildingTile({
               padlock answers "can I build it yet" and this answers "is there
               only one of these, and have I got it". A locked unique carries both. */}
           {uniqueBadge(entry, UNIQUE_BADGE)}
+          {/* Vanilla's corner, of the artwork rather than the tile like the marks above. */}
+          {unlockMark(isNew, styles.newMark)}
         </span>
         {/* One element per line rather than one that wraps: tileLabel.ts
             decides the break, where it is testable and the last line can be

@@ -70,6 +70,10 @@
   @include _base.unique-mark(60rem, 68rem);
 }
 
+.thumbnail .newMark {
+  @include _base.new-mark(60rem);
+}
+
 .uniqueMark {
   opacity: 0;
 }

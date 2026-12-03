@@ -55,6 +55,10 @@ export const AssetMenuSchoolTier$ = bindValue<number>(mod.id, "AssetMenuSchoolTi
 export const AssetMenuSchoolTierCounts$ = bindValue<MenuBranchCount[]>(mod.id, "AssetMenuSchoolTierCounts", []);
 export const AssetMenuStripTabs$ = bindValue<MenuBranchCount[]>(mod.id, "AssetMenuStripTabs", []);
 export const AssetMenuStripTab$ = bindValue<string[]>(mod.id, "AssetMenuStripTab", []);
+// What a milestone has just unlocked, marked "new" for one visit to its menu (C#'s UnlockMarks):
+// the prefab ids, and the shown menu's categories that hold one.
+export const AssetMenuNewUnlocks$ = bindValue<number[]>(mod.id, "AssetMenuNewUnlocks", []);
+export const AssetMenuNewUnlockCategories$ = bindValue<string[]>(mod.id, "AssetMenuNewUnlockCategories", []);
 export const AssetMenuExpandedCategories$ = bindValue<MenuCategoryTabs[]>(mod.id, "AssetMenuExpandedCategories", []);
 
 // --- The asset menu ---------------------------------------------------------

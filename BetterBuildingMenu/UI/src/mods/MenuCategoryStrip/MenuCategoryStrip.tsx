@@ -30,6 +30,8 @@ import {
   AssetMenuStripTabs$,
   send,
 } from "mods/bindings";
+import { unlockMark } from "mods/entryArtwork";
+import { useNewUnlockCategories } from "mods/unlockMarks";
 
 /**
  * Vanilla's second tier, rebuilt: the categories, tiers or branches that cut one
@@ -53,6 +55,8 @@ export const MenuCategoryStrip = () => {
   const selectedStripTabs = useValue(AssetMenuStripTab$) ?? [];
   const noStripTab = selectedStripTabs.length === 0;
   const expandedCategories = useValue(AssetMenuExpandedCategories$) ?? [];
+  // The tabs holding something a milestone just unlocked, pipped as vanilla pips its own.
+  const newCategories = useNewUnlockCategories();
 
   // Vanilla hides its own row below two categories, and a strip offering one
   // choice is not a choice. The branch fallback below carries the strip on the
@@ -222,6 +226,7 @@ export const MenuCategoryStrip = () => {
               and push the results down, while two or three digits keep it one
               line. The name lives in the tooltip, where vanilla puts it. */}
           <span className={styles.tabCount}>{categoryCount(counts, category.id) ?? ""}</span>
+          {unlockMark(newCategories.has(category.id), styles.tabNewMark)}
         </ToolButton>,
             ]
       )}

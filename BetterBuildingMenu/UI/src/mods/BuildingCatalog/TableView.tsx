@@ -19,6 +19,7 @@ import { useLabel } from "mods/useLabel";
 import { ActivePrefabId$ } from "mods/bindings";
 import { TableRow, type TableRowLabels } from "./TableRow";
 import styles from "./buildingCatalog.module.scss";
+import { useNewUnlocks } from "mods/unlockMarks";
 
 const metricColumns: Array<{
   key: AssetMenuMetric;
@@ -93,6 +94,7 @@ export const TableView = ({
   const hoverCard = useHoverCardContext();
   // Read once for every row too, as the grid does for its tiles.
   const activePrefabId = useValue(ActivePrefabId$);
+  const newUnlocks = useNewUnlocks();
   // Memoised so the rows' props hold still between renders.
   const labels: TableRowLabels = useMemo(() => ({
     place: label("Tooltip.LABEL[BetterBuildingMenu.Place]", "Place"),
@@ -174,6 +176,7 @@ export const TableView = ({
               entry={line.entry}
               expanded={expandedId === line.entry.id}
               armed={isArmedEntry(line.entry, activePrefabId)}
+              isNew={newUnlocks.has(line.entry.id)}
               nameBudget={nameBudget}
               labels={labels}
               hoverCard={hoverCard}

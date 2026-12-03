@@ -28,6 +28,7 @@ export const VANILLA_MODULES = {
   // Components drawn as they are.
   Section: { path: "game-ui/game/components/tool-options/mouse-tool-options/mouse-tool-options.tsx", name: "Section" },
   ToolButton: { path: "game-ui/game/components/tool-options/tool-button/tool-button.tsx", name: "ToolButton" },
+  UnlockHighlightBadge: { path: "game-ui/game/components/item-grid/badges/unlock-highlight-badge.tsx", name: "UnlockHighlightBadge" },
   TextInput: { path: "game-ui/common/input/text/text-input.tsx", name: "TextInput" },
   AssetCategoryTabBar: { path: "game-ui/game/components/asset-menu/asset-category-tab-bar/asset-category-tab-bar.tsx", name: "AssetCategoryTabBar" },
 

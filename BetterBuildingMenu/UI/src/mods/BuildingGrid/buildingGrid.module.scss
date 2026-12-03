@@ -75,6 +75,10 @@
       @include _base.unique-mark(45rem);
     }
 
+    .newMark {
+      @include _base.new-mark(45rem);
+    }
+
   }
 
 

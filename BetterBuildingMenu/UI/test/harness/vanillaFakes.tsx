@@ -26,7 +26,10 @@ const ToolButton = ({ children, className, selected, tooltip, onSelect, disabled
 const Section = ({ title, children }: { title?: string | null; children?: ReactNode }) => <div data-section={title ?? ""}>{children}</div>;
 const TextInput = ({ value, className }: { value?: string; className?: string; children?: ReactNode }) => <input className={className} defaultValue={value} />;
 
-export const VANILLA_FAKES: Partial<Record<VanillaModuleKey, unknown>> = { ToolButton, Section, TextInput };
+// The game's pip draws nothing while its Unlock highlights option is off; the fake is always on.
+const UnlockHighlightBadge = ({ className }: { className?: string }) => <div className={className} data-unlock-mark="true" />;
+
+export const VANILLA_FAKES: Partial<Record<VanillaModuleKey, unknown>> = { ToolButton, Section, TextInput, UnlockHighlightBadge };
 
 for (const [key, fake] of Object.entries(VANILLA_FAKES) as [VanillaModuleKey, unknown][]) {
   setDefaultModule(VANILLA_MODULES[key].path, VANILLA_MODULES[key].name, fake);

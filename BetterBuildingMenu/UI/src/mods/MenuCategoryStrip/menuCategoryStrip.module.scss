@@ -33,6 +33,11 @@
     width: 24rem !important;
     height: 24rem !important;
   }
+
+  // Nested, so it outranks the badge's own size; vanilla pips its tabs in the same corner.
+  .tabNewMark {
+    @include _base.new-mark(32rem);
+  }
 }
 
 .tabSelected {

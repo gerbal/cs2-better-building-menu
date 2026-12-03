@@ -60,6 +60,10 @@
   }
 
   // Same ratio as every other mode, derived from this mode's picture.
+  .newMark {
+    @include _base.new-mark(24rem);
+  }
+
   .uniqueAsset {
     @include _base.unique-mark(24rem);
   }
@@ -83,11 +87,16 @@
 // thumbnail yet — thumbnails generate lazily, so a missing one is common on a
 // freshly loaded city and a shifting row is worse than an empty square.
 .iconPlaceholder {
+  position: relative;
   width: 20rem;
   height: 20rem;
   margin-right: 5rem;
   border-radius: 2rem;
   background-color: rgba(255, 255, 255, 0.06);
+
+  .newMark {
+    @include _base.new-mark(20rem);
+  }
 }
 
 .name {
@@ -121,6 +130,10 @@
 
   .uniqueAssetLarge {
     @include _base.unique-mark(40rem);
+  }
+
+  .newMarkLarge {
+    @include _base.new-mark(40rem);
   }
 }
 

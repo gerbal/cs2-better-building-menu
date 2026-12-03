@@ -16,7 +16,7 @@ type PropsToolButton = {
   selectSound?: any;
   uiTag?: string;
   className?: string;
-  children?: string | JSX.Element | JSX.Element[];
+  children?: ReactNode;
   onSelect?: (x: any) => any;
 } & HTMLAttributes<any>;
 
@@ -43,6 +43,15 @@ export const Vanilla = {
   },
   get toolButtonTheme(): Record<string, string> {
     return vanillaClasses("toolButtonClasses");
+  },
+  /**
+   * The game's "newly unlocked" corner pip. It draws nothing while the game's own
+   * Unlock highlights option is off, so drawing it is how that option governs ours.
+   * Undefined, not asserted, when the game no longer has it: a missing pip is not
+   * worth failing a tile over.
+   */
+  get UnlockHighlightBadge(): ((props: { className?: string }) => JSX.Element | null) | undefined {
+    return vanillaModule("UnlockHighlightBadge");
   },
   get itemGridTheme(): Record<string, string> {
     return vanillaClasses("itemGridClasses");
