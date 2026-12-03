@@ -301,9 +301,8 @@ export const SERVICE_FACTS: readonly (NumericFact | WordedFact)[] = [
   numeric("zoneUpkeep", ours("Upkeep", "Upkeep"), { measure: "moneyPerCellPerMonth" }),
   numeric("zoneFireHazard", ours("ZoneFireHazard", "Fire hazard"), { multiplier: true }),
   worded("zoneLotShapes", ours("ZoneLotShapes", "Lot shapes"), {
-    // Our own keys, not the ZoneNarrowLots / ZoneCorners the registry owns:
-    // those are sentence fragments, and reusing them here would read wrong
-    // in a label/value pair or force a casing change on other renderers.
+    // Our own keys, worded as values: a sentence fragment ("narrow lots")
+    // would read wrong in a label/value pair.
     values: {
       narrow: ours("ZoneShapeNarrow", "Narrow"),
       corners: ours("ZoneShapeCorners", "Corners"),

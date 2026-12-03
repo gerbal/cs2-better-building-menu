@@ -25,14 +25,6 @@ const key = (name: string) => `${PREFIX}${name}]`;
 export const LOCALIZABLE_STRINGS: readonly LocalizableString[] = [
   // --- View modes and grouping controls. Already behind translate(). --------
   { key: key("GroupBy"), english: "Group by", source: "BuildingCatalog", plumbed: true },
-  // The spoken form of the two pickers: these announce current state to a
-  // screen reader rather than labelling the control, and the pair has to match
-  // each other's register.
-  { key: key("GroupedBy"), english: "Grouped by {0}", source: "BuildingCatalog", plumbed: true },
-  { key: key("SortedBy"), english: "Sorted by {0}, {1}", source: "BuildingCatalog", plumbed: true },
-  { key: key("SortByOption"), english: "Sort by {0}", source: "BuildingCatalog", plumbed: true },
-  { key: key("SortDirectionAscending"), english: "ascending", source: "BuildingCatalog", plumbed: true },
-  { key: key("SortDirectionDescending"), english: "descending", source: "BuildingCatalog", plumbed: true },
   { key: key("ViewGrid"), english: "Grid", source: "BuildingCatalog", plumbed: true },
   // Households is its own line because Capacity is derived from SERVICE
   // components, which a residential building does not carry.
@@ -69,21 +61,9 @@ export const LOCALIZABLE_STRINGS: readonly LocalizableString[] = [
   // changes: Roads gathers every network, which the game's own word does not
   // describe. Offered ahead of that string rather than instead of it.
   { key: key("MenuRoadsAndNetworks"), english: "Roads & Networks", source: "vanillaServiceLabels", plumbed: true },
-  { key: key("AllTypes"), english: "All types", source: "ChipRow", plumbed: true },
   { key: key("Remove"), english: "Remove", source: "ChipRow", plumbed: true },
   // The end of the feed.
   { key: key("LoadMore"), english: "Load more", source: "BuildingCatalog", plumbed: true },
-
-  // --- Zone facts. Plumbed: the component formats and translates these. ----
-  // Data the game measures and never shows: how tall a zone grows, whether it
-  // takes narrow or corner lots, and what it trades in.
-  { key: key("ZoneLots"), english: "fits {0}", source: "ZoningHierarchy", plumbed: true },
-  { key: key("ZoneMaxHeight"), english: "up to {0}m", source: "ZoningHierarchy", plumbed: true },
-  { key: key("ZoneNarrowLots"), english: "narrow lots", source: "ZoningHierarchy", plumbed: true },
-  { key: key("ZoneCorners"), english: "corners", source: "ZoningHierarchy", plumbed: true },
-  { key: key("ZoneSells"), english: "sells {0}", source: "ZoningHierarchy", plumbed: true },
-  { key: key("ZoneMakes"), english: "makes {0}", source: "ZoningHierarchy", plumbed: true },
-  { key: key("ZoneStores"), english: "stores {0}", source: "ZoningHierarchy", plumbed: true },
 
   // --- Group headings. Returned as text from a pure module. ----------------
   // The headings themselves are C#'s strings, localised on that side. This is

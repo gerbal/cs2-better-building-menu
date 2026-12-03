@@ -3,7 +3,6 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
-import { LOCALIZABLE_STRINGS } from "../src/domain/presentation/localizableStrings.ts";
 import { GROUP_DIMENSIONS } from "../src/domain/catalog/buildingGroups.ts";
 import { SERVICE_FACT_LOCALIZATION_KEYS } from "../src/domain/presentation/serviceFacts.ts";
 
@@ -76,7 +75,9 @@ function builtByCode(key: string): boolean {
     // One per density tier, held by GameLocaleKeyTests; BuildingCatalogLabels.DensityTier
     // asks for each by the tier's enum name.
     if (label.startsWith("Zone") && enumMembers("ZoneTypeFilter.cs").includes(label.slice(4))) return true;
-    if (LOCALIZABLE_STRINGS.some((entry) => entry.key === key)) return true;
+    // Not the LOCALIZABLE_STRINGS register: it lists strings, it does not ask for
+    // them, and counting it as a caller kept seven zone strings shipping for
+    // months after the ZoningHierarchy surface that drew them was deleted (cm-lxps).
   }
   // The game names a setting's label, description, section and tab itself.
   const option = /^Options\.(?:OPTION|OPTION_DESCRIPTION)\[BetterBuildingMenu\.BetterBuildingMenu\.Mod\.BetterBuildingMenuSettings\.(\w+)\]$/.exec(key)?.[1];
