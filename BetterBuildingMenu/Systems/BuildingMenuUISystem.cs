@@ -264,6 +264,10 @@ namespace BetterBuildingMenu.Systems
 			_AssetMenuNewUnlocks = CreateBinding("AssetMenuNewUnlocks", Array.Empty<int>());
 			_AssetMenuNewUnlockCategories = CreateBinding("AssetMenuNewUnlockCategories", Array.Empty<string>());
 			_AssetMenuNewUnlockTabs = CreateBinding("AssetMenuNewUnlockTabs", Array.Empty<string>());
+			_unlockMarkPublisher = new UnlockMarkPublisher(
+				ids => _AssetMenuNewUnlocks.Value = ids,
+				categories => _AssetMenuNewUnlockCategories.Value = categories,
+				tabs => _AssetMenuNewUnlockTabs.Value = tabs);
 			_AssetMenuSchoolTierCounts = CreateBinding("AssetMenuSchoolTierCounts", Array.Empty<MenuBranchCount>());
 			_AssetMenuSchoolTierBinding = CreateBinding(
 				"AssetMenuSchoolTier",
@@ -408,7 +412,7 @@ namespace BetterBuildingMenu.Systems
 				Mod.Log.Error(ex, $"Asset menu {stage} failed; it is skipped each frame it fails"));
 
 			frame.Add("content toggle", SettleContentToggle);
-			frame.Add("unlock marks", CollectUnlocksWhileShown);
+			frame.Add("unlock marks", () => _unlockMarkPublisher.OnFrame(_indexer.Generation, ClearVanillaMenuHighlights));
 			frame.Add("catalog refresh", RefreshCatalogWhenDue);
 			frame.Add("extension menu", RefreshExtensionMenu);
 			frame.Add("selection hand-off", HandSelectionToTheGame);

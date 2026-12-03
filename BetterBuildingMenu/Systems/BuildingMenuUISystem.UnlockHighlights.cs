@@ -90,59 +90,6 @@ namespace BetterBuildingMenu.Systems
 			return cleared + Unmark(group);
 		}
 
-		/// <summary>
-		/// Tells the marks which menu the asset menu now shows, adds what was just unlocked under
-		/// it, and republishes them when they changed.
-		/// </summary>
-		private void ShowUnlockMarks(string? menu, IEnumerable<(int Id, string Category)>? unlocked = null)
-		{
-			_unlockMarks.Show(menu);
-
-			if (menu is not null && unlocked is not null)
-			{
-				_unlockMarks.Add(menu, unlocked);
-			}
-
-			if (_unlockMarks.Version == _publishedUnlockMarks)
-			{
-				return;
-			}
-
-			_publishedUnlockMarks = _unlockMarks.Version;
-			_AssetMenuNewUnlocks.Value = _unlockMarks.Ids();
-			_AssetMenuNewUnlockCategories.Value = _unlockMarks.ShownCategories();
-			PublishUnlockTabs();
-		}
-
-		/// <summary>
-		/// Publishes the shown menu's school-level and branch tabs that hold a marked asset.
-		/// </summary>
-		/// <remarks>
-		/// Which tab holds an asset is the view's to say: the strip's tabs, and the branch an
-		/// entry strips under, are decided per refresh, so the marks alone cannot name them. The
-		/// last refresh's view answers when the marks change between refreshes, as they do for an
-		/// unlock collected while the menu is open; every refresh answers again with its own.
-		/// </remarks>
-		private void PublishUnlockTabs()
-		{
-			_AssetMenuNewUnlockTabs.Value = _unlockMarks.ShownMenu is not null && _unlockTabsView is { } view
-				? view.TabsHolding(_unlockMarks.Ids())
-				: Array.Empty<string>();
-		}
-
-		/// <summary>
-		/// Collects what was unlocked under the shown menu since it opened, once the game has
-		/// highlighted it. See <see cref="UnlockHighlightWatch"/>.
-		/// </summary>
-		private void CollectUnlocksWhileShown()
-		{
-			if (_unlockHighlightWatch.ShouldCollect(_unlockMarks.ShownMenu is not null, _indexer.Generation)
-				&& _unlockMarks.ShownMenu is { } menu)
-			{
-				ShowUnlockMarks(menu, ClearVanillaMenuHighlights(menu));
-			}
-		}
-
 		/// <summary>Removes one highlight, reporting whether there was one.</summary>
 		private int Unmark(Entity entity)
 		{
@@ -192,9 +139,6 @@ namespace BetterBuildingMenu.Systems
 		private Colossal.UI.Binding.RawValueBinding? _toolbarGroupsBinding;
 		private Colossal.UI.Binding.RawMapBinding<Entity>? _assetCategoriesBinding;
 		private readonly LogOnce _toolbarFieldWarnings = new();
-		private readonly UnlockMarks _unlockMarks = new();
-		private readonly UnlockHighlightWatch _unlockHighlightWatch = new();
-		private Services.CatalogView? _unlockTabsView;
-		private int _publishedUnlockMarks;
+		private UnlockMarkPublisher _unlockMarkPublisher = null!;
 	}
 }
