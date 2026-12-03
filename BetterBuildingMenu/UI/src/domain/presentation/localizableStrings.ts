@@ -64,6 +64,7 @@ export const LOCALIZABLE_STRINGS: readonly LocalizableString[] = [
 
   // --- Chip row. Already behind translate(). -------------------------------
   { key: key("AllMenus"), english: "All menus", source: "ChipRow", plumbed: true },
+  { key: key("BackToMenu"), english: "Back to {0}", source: "ChipRow", plumbed: true },
   // The one menu the asset menu renames, because it is the one whose contents it
   // changes: Roads gathers every network, which the game's own word does not
   // describe. Offered ahead of that string rather than instead of it.

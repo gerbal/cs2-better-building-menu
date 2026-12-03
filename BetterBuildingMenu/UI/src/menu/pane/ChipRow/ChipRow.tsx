@@ -4,14 +4,15 @@ import { Button, Scrollable } from "cs2/ui";
 import classNames from "classnames";
 import { useState } from "react";
 import { visibleCategories } from "domain/menu/vanillaMenuCategories";
-import { isScopedToMenu, assetMenuScopeChipsFor } from "domain/filters/assetMenuScopeChips";
+import { isScopedToMenu, assetMenuScopeChipsFor, menuToRestore } from "domain/filters/assetMenuScopeChips";
+import { toolbarEntityIndex } from "domain/menu/toolbarEntity";
 import {
   ALL_CATEGORIES_KEYS,
   resolveVanillaLabel,
   vanillaCategoryNameKeys,
   vanillaMenuNameKeys,
 } from "domain/presentation/vanillaServiceLabels";
-import { clearAssetMenuScopeCommand, setAssetMenuCategoryCommand } from "domain/commands";
+import { clearAssetMenuScopeCommand, setAssetMenuCategoryCommand, vanillaMenuSelectedCommand } from "domain/commands";
 import { useLabel } from "ui/useLabel";
 import styles from "./chipRow.module.scss";
 import {
@@ -19,6 +20,8 @@ import {
   AssetMenuCategories$,
   AssetMenuCategory$,
   AssetMenuCategoryCounts$,
+  OwnedAssetMenus$,
+  SelectedAssetMenu$,
   send,
 } from "bindings/bindings";
 
@@ -48,8 +51,11 @@ export const ChipRow = () => {
   const menuCategory = useValue(AssetMenuCategory$) ?? "";
   const menuCategories = useValue(AssetMenuCategories$) ?? [];
   const menuCategoryCounts = useValue(AssetMenuCategoryCounts$) ?? [];
+  const selectedIndex = toolbarEntityIndex(useValue(SelectedAssetMenu$));
+  const ownedMenus = useValue(OwnedAssetMenus$) ?? [];
 
   const scopedToMenu = isScopedToMenu(menu);
+  const restore = menuToRestore(menu, selectedIndex, ownedMenus);
 
   // One rule, in its own module so it can be tested: a chip is drawn only when
   // the state it writes is applied to the result. See assetMenuScopeChips.ts.
@@ -131,6 +137,9 @@ export const ChipRow = () => {
   // choice reached two ways.
   const allCategoriesLabel = resolveVanillaLabel(ALL_CATEGORIES_KEYS, lookup, "All");
   const allMenusLabel = label("Tooltip.LABEL[BetterBuildingMenu.AllMenus]", "All menus");
+  const restoreLabel = restore
+    ? label("Tooltip.LABEL[BetterBuildingMenu.BackToMenu]", "Back to {0}").replace("{0}", menuLabel(restore.name))
+    : "";
 
   return (
     <div className={styles.chipRow}>
@@ -147,6 +156,23 @@ export const ChipRow = () => {
             scopedToMenu ? () => fire(clearAssetMenuScopeCommand()) : null,
             false
           )}
+
+        {/* The way back to the menu still lit on the toolbar. The scope was dropped but
+            the toolbar's selection could not be: it is what keeps the asset menu up, and
+            pressing the lit button closes it. Scoping back is what that menu's open does. */}
+        {chips.menu && restore && (
+          <div className={classNames(styles.chip, styles.breadcrumb)} key="restore">
+            <Button
+              className={styles.breadcrumbLabel}
+              variant="icon"
+              onSelect={() => fire(vanillaMenuSelectedCommand(restore.index))}
+              aria-label={restoreLabel}
+              title={restoreLabel}
+            >
+              <span className={styles.chipText}>{restoreLabel}</span>
+            </Button>
+          </div>
+        )}
 
         {/* The category within it, which the strip also picks. Two ways to one
             state on purpose: the strip is the fast one, and the chip is what

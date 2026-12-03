@@ -38,6 +38,24 @@ the tool already reads as default, the menu stays open with the tool dropped, an
 the next Escape closes it: vanilla's own order. Find It 2.0 claims Back for its panel
 on the same conditions (5cedb8a).
 
+## All menus under a lit toolbar button
+
+Search everything and the menu chip's × drop the asset menu's scope, and the toolbar
+button that opened it stays lit. It has to. The game mounts the asset menu only while
+its toolbar has a category selected, and its `ClearAssetSelection` nulls menu, category
+and asset together; no trigger unlights the button and leaves the category (picking a
+category selects its menu, and the toolbar's update clears everything once the menu is
+null). Clearing the selection is exactly the close path, so the menu would go with the
+highlight. The lit button is also what the kept panel is filed under, and pressing it
+closes the menu rather than scoping back to it.
+
+So the chip row answers the button instead of the button being put out: with no menu
+scoped and the toolbar's menu one the asset menu stands in for, a "Back to <menu>" chip
+follows "All menus" (`menuToRestore` in `domain/filters/assetMenuScopeChips.ts`). It sends
+the same `VanillaMenuSelected` a toolbar click on that menu does, which scopes the query
+back to the menu's opening view and keeps the search and facets. Without it, the lit
+button's menu was reachable again only by closing and reopening it.
+
 ## Locked artwork for vector thumbnails
 
 Vanilla silhouettes an unplaceable asset by filtering its thumbnail. Cohtml

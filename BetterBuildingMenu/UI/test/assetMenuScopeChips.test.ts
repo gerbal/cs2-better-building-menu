@@ -3,6 +3,7 @@ import { describe, it } from "node:test";
 import {
   isScopedToMenu,
   assetMenuScopeChipsFor,
+  menuToRestore,
   type AssetMenuScopeState,
 } from "../src/domain/filters/assetMenuScopeChips.ts";
 
@@ -52,5 +53,25 @@ describe("which navigation chips get drawn", () => {
 
   it("survives a null state before the first publish", () => {
     assert.deepEqual(assetMenuScopeChipsFor(null), { menu: true, menuCategory: false });
+  });
+});
+
+describe("the menu an unscoped asset menu goes back to", () => {
+  const owned = [{ index: 17, name: "Roads" }, { index: 23, name: "Zoning" }];
+
+  it("is the toolbar's lit menu once the scope is dropped", () => {
+    // Search everything and the menu chip's × drop the scope, but the toolbar keeps
+    // its menu lit: that selection is what keeps the asset menu on screen. See
+    // docs/design-notes.md, "All menus under a lit toolbar button".
+    assert.deepEqual(menuToRestore("", 17, owned), { index: 17, name: "Roads" });
+  });
+
+  it("is nothing while the asset menu is still scoped to a menu", () => {
+    assert.equal(menuToRestore("Roads", 17, owned), null);
+  });
+
+  it("is nothing when the toolbar's menu is not one the asset menu stands in for", () => {
+    assert.equal(menuToRestore("", 99, owned), null);
+    assert.equal(menuToRestore("", null, owned), null);
   });
 });
