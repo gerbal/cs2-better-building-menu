@@ -8,6 +8,7 @@ import { seed } from "../harness/seed";
 import { ToolOptionsVisibility } from "../../src/mods/ToolOptionsVisibility/ToolOptionsVisibility";
 import { ToolOptionsPanelRefresh } from "../../src/mods/ToolOptionsVisibility/ToolOptionsPanelRefresh";
 import { OwnsCurrentMenu$, ReplaceVanillaBuildMenu$ } from "../../src/mods/bindings";
+import { VANILLA_MODULES } from "../../src/game/vanillaModules";
 
 // The visibility wrapper reads the binding without a hook, so something else
 // has to re-render the panel when ownership changes. That is this wrapper.
@@ -40,10 +41,10 @@ describe("ToolOptionsPanelRefresh", () => {
   // only when it re-renders itself. Closing the asset menu re-renders the panel (above)
   // but not the main screen, so the panel stayed mounted, empty, until something else
   // re-rendered the screen: a blue bar above the toolbar.
-  const panelPath = "game-ui/game/components/tool-options/tool-options-panel.tsx";
+  const { path: panelPath, name: hookName } = VANILLA_MODULES.useToolOptionsVisible;
 
   function stuckPanel(vanillaVisible: () => boolean) {
-    setModule(panelPath, "useToolOptionsVisible", ToolOptionsVisibility(() => { useState(0); return vanillaVisible(); }));
+    setModule(panelPath, hookName, ToolOptionsVisibility(() => { useState(0); return vanillaVisible(); }));
     const Vanilla = forwardRef<HTMLDivElement>((_props, ref) => <div ref={ref}>bank</div>);
     const Panel = ToolOptionsPanelRefresh(Vanilla) as typeof Vanilla;
     let root!: ReturnType<typeof create>;

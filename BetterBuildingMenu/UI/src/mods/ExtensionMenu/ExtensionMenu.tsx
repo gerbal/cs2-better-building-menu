@@ -9,11 +9,11 @@ import { BuildingList } from "mods/BuildingList/BuildingList";
 import { AssetMenuResizeHandle, useAssetMenuHeight } from "mods/AssetMenuResizeHandle/AssetMenuResizeHandle";
 import styles from "./extensionMenu.module.scss";
 import { BuildingExtensionMenu$, ReplaceVanillaBuildMenu$ } from "mods/bindings";
-import { gameClasses } from "mods/gameModules";
+import { vanillaClasses } from "game/vanillaModules";
 
 // The same vanilla class the build menu's body wears, so both panels are sized
 // by the one rule vanilla applies to its asset panel.
-const AssetMenuTheme = gameClasses("game-ui/game/components/asset-menu/asset-menu.module.scss");
+const AssetMenuTheme = vanillaClasses("assetMenuClasses");
 
 interface UpgradesMenuProps {
   focusKey?: unknown;

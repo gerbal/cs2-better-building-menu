@@ -2,7 +2,7 @@ import { ModuleRegistryExtend } from "cs2/modding";
 import { useValue } from "cs2/api";
 import { forwardRef, useRef, useState } from "react";
 import { OwnedAssetMenus$, OwnsCurrentMenu$, ReplaceVanillaBuildMenu$, SelectedAssetMenu$ } from "mods/bindings";
-import { gameModule } from "mods/gameModules";
+import { vanillaModule } from "game/vanillaModules";
 import { assetMenuOwnsMenu, type ToolOptionsVisibleHook } from "./ToolOptionsVisibility";
 
 const alwaysVisible: ToolOptionsVisibleHook = () => true;
@@ -29,7 +29,7 @@ export const ToolOptionsPanelRefresh: ModuleRegistryExtend = (Component: any) =>
     // The game's hook as extended by ToolOptionsVisibility, the one the main screen asks.
     // Read once per mount: a mod extending it later would change the hooks this calls.
     const [useToolOptionsVisible] = useState(() =>
-      gameModule<ToolOptionsVisibleHook>("game-ui/game/components/tool-options/tool-options-panel.tsx", "useToolOptionsVisible") ?? alwaysVisible);
+      vanillaModule<ToolOptionsVisibleHook>("useToolOptionsVisible") ?? alwaysVisible);
     const visible = useToolOptionsVisible();
     const heldByAssetMenu = useRef(false);
 

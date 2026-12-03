@@ -12,9 +12,9 @@ import { useAssetMenuShown } from "mods/BuildingMenu/assetMenuShown";
 import { ASSET_MENU_WIDTH_HANDLE_REACH, catalogLayoutWidth } from "domain/assetMenuLayout";
 
 import styles from "mods/BuildingMenu/assetMenu.module.scss";
-import { gameClasses } from "mods/gameModules";
+import { vanillaClasses } from "game/vanillaModules";
 
-const AssetMenuTheme = gameClasses("game-ui/game/components/asset-menu/asset-menu.module.scss");
+const AssetMenuTheme = vanillaClasses("assetMenuClasses");
 
 /**
  * The build menu, rendered from inside the game's own `AssetMenu` extension

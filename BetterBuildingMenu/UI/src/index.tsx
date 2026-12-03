@@ -1,5 +1,5 @@
 import { ModRegistrar, ModuleRegistryExtend } from "cs2/modding";
-import { VanillaComponentResolver } from "mods/VanillaComponentResolver/VanillaComponentResolver";
+import { VANILLA_MODULES, type VanillaModuleKey } from "game/vanillaModules";
 
 import { RemoveVanillaAssetMenuComponent } from "mods/RemoveVanillaAssetMenu/RemoveVanillaAssetMenu";
 import { ExtensionMenuComponent } from "mods/ExtensionMenu/ExtensionMenu";
@@ -13,9 +13,9 @@ import { VanillaToolbarWatcher } from "mods/VanillaMenuWatcher/VanillaToolbarWat
 import { safeAppend, safeExtension } from "mods/ExtensionBoundary";
 
 const register: ModRegistrar = (moduleRegistry) => {
-  // A singleton holding the game components the modding API does not expose
-  // directly.
-  VanillaComponentResolver.setRegistry(moduleRegistry);
+  // Every module path lives in the manifest, which a test checks against the game's bundle.
+  const extend = (key: VanillaModuleKey, extension: ModuleRegistryExtend) =>
+    moduleRegistry.extend(VANILLA_MODULES[key].path, VANILLA_MODULES[key].name, extension);
 
   // Every component we put into vanilla's tree sits behind a boundary: a
   // render error in ours draws the game's own instead of taking the screen.
@@ -23,26 +23,26 @@ const register: ModRegistrar = (moduleRegistry) => {
   // MouseToolOptions, whose boundary is inside it (see below).
 
   // Replaces the asset grid.
-  moduleRegistry.extend("game-ui/game/components/asset-menu/asset-menu.tsx", "AssetMenu", safeExtension("AssetMenu", RemoveVanillaAssetMenuComponent));
+  extend("AssetMenu", safeExtension("AssetMenu", RemoveVanillaAssetMenuComponent));
 
   // The panel a building with upgrades opens, which the game renders into the
   // same column as the asset menu above. Same shape of replacement, same
   // fall-through to vanilla when we decline; see ExtensionMenu for the rule.
-  moduleRegistry.extend("game-ui/game/components/upgrades-menu/upgrades-menu.tsx", "UpgradesMenu", safeExtension("UpgradesMenu", ExtensionMenuComponent));
+  extend("UpgradesMenu", safeExtension("UpgradesMenu", ExtensionMenuComponent));
 
   // Availability, drawn into the game's own tool-options bank beside Theme and
   // Pack; the filter rail draws every other dimension. No boundary here: other
   // mods extend this component by calling it as a function and pushing into its
   // children, so it must stay a plain function returning vanilla's element. The
   // boundary sits around our own section inside it instead.
-  moduleRegistry.extend("game-ui/game/components/tool-options/mouse-tool-options/mouse-tool-options.tsx", "MouseToolOptions", AssetMenuToolOptions);
+  extend("MouseToolOptions", AssetMenuToolOptions);
   // That bank only mounts for an active tool and browsing is not one, so this
   // holds it open while the asset menu owns the menu. The registry types every
   // extension as a component wrapper; this one wraps a hook.
-  moduleRegistry.extend("game-ui/game/components/tool-options/tool-options-panel.tsx", "useToolOptionsVisible", ToolOptionsVisibility as unknown as ModuleRegistryExtend);
+  extend("useToolOptionsVisible", ToolOptionsVisibility as unknown as ModuleRegistryExtend);
   // The hook above reads its binding without subscribing; this re-renders the
   // panel when that value changes.
-  moduleRegistry.extend("game-ui/game/components/tool-options/tool-options-panel.tsx", "ToolOptionsPanel", safeExtension("ToolOptionsPanel", ToolOptionsPanelRefresh));
+  extend("ToolOptionsPanel", safeExtension("ToolOptionsPanel", ToolOptionsPanelRefresh));
 
   // The build menu, kept built between opens and moved into the asset-menu
   // slot above whenever it exists. See KeptAssetMenu.

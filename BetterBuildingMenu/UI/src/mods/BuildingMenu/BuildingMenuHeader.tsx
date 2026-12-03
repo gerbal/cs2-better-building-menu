@@ -8,17 +8,17 @@ import { memo, useRef } from "react";
 import find from "images/find.svg";
 import { searchChangedCommand, setControlPaneShownCommand } from "domain/commands";
 import { MenuCategoryStrip } from "mods/MenuCategoryStrip/MenuCategoryStrip";
-import { VanillaComponentResolver } from "mods/VanillaComponentResolver/VanillaComponentResolver";
 
 import styles from "mods/BuildingMenu/buildingMenuHeader.module.scss";
 import { noteSearchField } from "./searchField";
 import { textInputText } from "domain/textInput";
 import { ControlPaneShown$, CurrentSearch$, IsSearchLoading$, send } from "mods/bindings";
 import { ControlPaneToggle, useActiveFilterCount } from "mods/ControlPaneToggle/ControlPaneToggle";
-import { GameTextInput, gameClasses } from "mods/gameModules";
+import { GameTextInput, Vanilla } from "game/vanillaComponents";
+import { vanillaClasses } from "game/vanillaModules";
 import { useLabel } from "mods/useLabel";
 
-const TextInputTheme = gameClasses("game-ui/editor/widgets/item/editor-item.module.scss");
+const TextInputTheme = vanillaClasses("editorItemClasses");
 
 export interface BuildingMenuHeaderProps {
   /** Narrow asset menu: the strip and the field share a tighter row. */
@@ -93,7 +93,7 @@ export const BuildingMenuHeader = memo(function BuildingMenuHeader({ small, larg
             {CurrentSearch.trim() !== "" && (
               <Tooltip tooltip={label("Tooltip.LABEL[BetterBuildingMenu.ClearSearch]", "Clear search")}>
                 <Button
-                  className={classNames(VanillaComponentResolver.instance.assetGridTheme.item, styles.clearIcon)}
+                  className={classNames(Vanilla.itemGridTheme.item, styles.clearIcon)}
                   variant="icon"
                   aria-label={label("Tooltip.LABEL[BetterBuildingMenu.ClearSearch]", "Clear search")}
                   onSelect={() => setSearchText("")}

@@ -9,6 +9,10 @@ How this mod meets other mods, and a record of how popular ones fared beside it.
   `MouseToolOptions` (availability section), `tool-options-panel.tsx`
   `useToolOptionsVisible` (hook-free) and `ToolOptionsPanel`.
 - Appends two invisible watchers to `Game`.
+- Draws a few vanilla components and reads vanilla stylesheets' class names.
+  Every module it extends or reads is listed in
+  `BetterBuildingMenu/UI/src/game/vanillaModules.ts`, and a test checks the list
+  against the game's bundle.
 - Arms prefabs through `ToolSystem.ActivatePrefabTool`, not through
   `ToolbarUISystem`, so Harmony patches on the toolbar's `Apply`,
   `ActivatePrefabTool` and `BindAssets` do not run for a tile click here.

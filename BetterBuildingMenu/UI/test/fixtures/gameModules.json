@@ -1,0 +1,16 @@
+{
+  "game-ui/common/input/text/text-input.tsx": ["TextInput"],
+  "game-ui/editor/widgets/item/editor-item.module.scss": ["classes"],
+  "game-ui/game/components/asset-menu/asset-category-tab-bar/asset-category-tab-bar.tsx": ["AssetCategoryTabBar"],
+  "game-ui/game/components/asset-menu/asset-menu.module.scss": ["classes"],
+  "game-ui/game/components/asset-menu/asset-menu.tsx": ["AssetMenu"],
+  "game-ui/game/components/game-main-screen.module.scss": ["classes"],
+  "game-ui/game/components/item-grid/item-grid.module.scss": ["classes"],
+  "game-ui/game/components/tool-options/mouse-tool-options/mouse-tool-options.tsx": ["AGE_STEP","DistanceSection","MouseToolOptions","Section","editorVegetationAgeOptions","surfaceLayerIcons","useVegetationAgeOptions","vegetationAgeOptions"],
+  "game-ui/game/components/tool-options/tool-button/tool-button.module.scss": ["classes"],
+  "game-ui/game/components/tool-options/tool-button/tool-button.tsx": ["StepToolButton","ToolButton","ValueToolButton"],
+  "game-ui/game/components/tool-options/tool-options-panel.tsx": ["InfoLayoutBottomContext","ToolOptions","ToolOptionsPanel","useToolOptionsVisible"],
+  "game-ui/game/components/toolbar/toolbar.module.scss": ["classes"],
+  "game-ui/game/components/upgrades-menu/upgrades-menu.tsx": ["UpgradesMenu","useUpgradesMenuVisible"],
+  "game-ui/game/themes/game-dropdown.module.scss": ["classes"]
+}

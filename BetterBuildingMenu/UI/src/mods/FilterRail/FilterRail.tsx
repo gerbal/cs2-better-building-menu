@@ -13,7 +13,8 @@ import { textInputValue } from "domain/textInput";
 import lockIcon from "images/lock.svg";
 import unlockIcon from "images/unlock.svg";
 import styles from "./filterRail.module.scss";
-import { GameTextInput, gameClasses } from "mods/gameModules";
+import { GameTextInput } from "game/vanillaComponents";
+import { vanillaClasses } from "game/vanillaModules";
 
 
 /**
@@ -21,7 +22,7 @@ import { GameTextInput, gameClasses } from "mods/gameModules";
  * settings-screen look, which draws a white panel over the map; taking the
  * game's own theme also keeps its hover, focus and open states.
  */
-const GameDropdownTheme = gameClasses("game-ui/game/themes/game-dropdown.module.scss");
+const GameDropdownTheme = vanillaClasses("gameDropdownClasses");
 
 /**
  * The menu half of that theme, and only that half: whole, it also replaces the

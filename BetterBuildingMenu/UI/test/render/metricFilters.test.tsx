@@ -12,8 +12,9 @@ import { METRIC_RANGE_DEBOUNCE_MS } from "../../src/domain/metricRangeDebouncer"
 import { resetAssetMenuView } from "../../src/domain/assetMenuViewStore";
 import { BuildingCatalogMetricFilters } from "../../src/mods/BuildingCatalog/BuildingCatalogMetricFilters";
 import { BuildingCatalogMetricBounds$, BuildingCatalogMetricRanges$ } from "../../src/mods/bindings";
+import { VANILLA_MODULES } from "../../src/game/vanillaModules";
 
-const TextInput = getModule("game-ui/common/input/text/text-input.tsx", "TextInput") as () => JSX.Element;
+const TextInput = getModule(VANILLA_MODULES.TextInput.path, VANILLA_MODULES.TextInput.name) as () => JSX.Element;
 
 const none: AssetMenuMetricRangeState = {
   minCost: null, maxCost: null,

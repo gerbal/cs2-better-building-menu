@@ -5,10 +5,11 @@ import { act, create, type ReactTestRenderer } from "react-test-renderer";
 import "../harness/render";
 import { resetBindings } from "../harness/stubs/cs2-api";
 import { ExtensionBoundary, safeAppend, safeExtension } from "../../src/mods/ExtensionBoundary";
-import { gameClasses, gameModule, PlainTextInput } from "../../src/mods/gameModules";
+import { PlainTextInput } from "../../src/game/vanillaComponents";
+import { VANILLA_MODULES, vanillaClasses, vanillaModule } from "../../src/game/vanillaModules";
+import { resetModules, setModule } from "../harness/stubs/cs2-modding";
 import { AssetMenuToolOptions } from "../../src/mods/AssetMenuToolOptions/AssetMenuToolOptions";
 import register from "../../src/index";
-import { installVanillaRegistry } from "../harness/vanillaRegistry";
 import { mountEach } from "../harness/mount";
 import { seed } from "../harness/seed";
 import { AssetMenuFacets$, OwnsCurrentMenu$ } from "../../src/mods/bindings";
@@ -105,17 +106,24 @@ describe("a game UI module a game update has moved", () => {
 
   afterEach(() => {
     console.warn = originalWarn;
+    resetModules();
   });
 
-  it("is undefined, logged once, rather than a throw", () => {
-    assert.equal(gameModule("game-ui/moved/away.tsx", "Gone"), undefined);
-    assert.equal(gameModule("game-ui/moved/away.tsx", "Gone"), undefined);
+  // null in the stub is a module the game no longer has.
+  const moved = (key: keyof typeof VANILLA_MODULES) => setModule(VANILLA_MODULES[key].path, VANILLA_MODULES[key].name, null);
 
-    assert.equal(logged.filter((line) => line.includes("game-ui/moved/away.tsx#Gone")).length, 1);
+  it("is undefined, logged once, rather than a throw", () => {
+    moved("Section");
+    assert.equal(vanillaModule("Section"), undefined);
+    assert.equal(vanillaModule("Section"), undefined);
+
+    const { path, name } = VANILLA_MODULES.Section;
+    assert.equal(logged.filter((line) => line.includes(`${path}#${name}`)).length, 1);
   });
 
   it("leaves a stylesheet's classes empty rather than undefined", () => {
-    assert.deepEqual(gameClasses("game-ui/moved/away.tsx"), {});
+    moved("toolButtonClasses");
+    assert.deepEqual(vanillaClasses("toolButtonClasses"), {});
   });
 
   it("leaves the search box a plain text box", () => {
@@ -161,8 +169,6 @@ describe("the tool-options bank", () => {
       extend: (_path: string, name: string, extension: (component: unknown) => unknown) => { extensions.set(name, extension); },
       append: () => undefined,
     } as never);
-    // register() hands the resolver the registry it was given; put the harness's back.
-    installVanillaRegistry();
     const vanillaElement = <div data-bank="true"><span>Theme</span><span>Pack</span></div>;
     const Ours = extensions.get("MouseToolOptions")!(() => vanillaElement) as () => JSX.Element;
     const TheirsAfterUs = (Component: () => JSX.Element) => () => {
