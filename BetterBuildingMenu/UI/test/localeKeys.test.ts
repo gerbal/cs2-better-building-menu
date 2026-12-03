@@ -66,18 +66,6 @@ const optionsScreenKeys = [
   ]),
 ];
 
-// Orphans found when the register stopped counting as a caller, left for their
-// own removal rather than folded into cm-lxps: the pickers' spoken forms and the
-// chip row's "All types", which nothing has asked for since October.
-const KNOWN_ORPHANS = [
-  "Tooltip.LABEL[BetterBuildingMenu.AllTypes]",
-  "Tooltip.LABEL[BetterBuildingMenu.GroupedBy]",
-  "Tooltip.LABEL[BetterBuildingMenu.SortedBy]",
-  "Tooltip.LABEL[BetterBuildingMenu.SortByOption]",
-  "Tooltip.LABEL[BetterBuildingMenu.SortDirectionAscending]",
-  "Tooltip.LABEL[BetterBuildingMenu.SortDirectionDescending]",
-];
-
 function builtByCode(key: string): boolean {
   const label = /^Tooltip\.LABEL\[BetterBuildingMenu\.(\w+)\]$/.exec(key)?.[1];
   if (label !== undefined) {
@@ -116,16 +104,7 @@ describe("Locale.json against the code", () => {
     // Spelled anywhere counts: the unlock requirements are keyed "Requirement.X".
     const orphans = Object.keys(locale).filter((key) => !code.includes(key) && !builtByCode(key));
 
-    assert.deepEqual(
-      orphans.filter((key) => !KNOWN_ORPHANS.includes(key)),
-      []
-    );
-    // The allowance only shrinks: a key deleted from Locale.json, or asked for
-    // again, comes off the list.
-    assert.deepEqual(
-      KNOWN_ORPHANS.filter((key) => !orphans.includes(key)),
-      []
-    );
+    assert.deepEqual(orphans, []);
   });
 
   it("gives every translation only keys the English has", () => {
