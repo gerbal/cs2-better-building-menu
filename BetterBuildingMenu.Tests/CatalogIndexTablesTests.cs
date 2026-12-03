@@ -161,7 +161,7 @@ namespace BetterBuildingMenu.Tests
 					VanillaToolbarSelection.None)
 				.Page;
 
-			Assert.Equal(new[] { "Tiny Village" }, Assert.Single(page.Items).GroupPath);
+			Assert.Equal(new[] { "1 · Tiny Village" }, Assert.Single(page.Items).GroupPath);
 		}
 
 		[Fact]

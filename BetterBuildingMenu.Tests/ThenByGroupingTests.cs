@@ -66,7 +66,7 @@ namespace BetterBuildingMenu.Tests
 		{
 			var path = BuildingCatalogGrouping.Find("theme", "progression").Labels(Signature(), Milestones).Path;
 
-			Assert.Equal(new[] { "European", "Metropolis" }, path);
+			Assert.Equal(new[] { "European", "9 · Metropolis" }, path);
 		}
 
 		[Fact]

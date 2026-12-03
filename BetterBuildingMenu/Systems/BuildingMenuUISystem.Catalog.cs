@@ -117,10 +117,13 @@ namespace BetterBuildingMenu.Systems
 		/// <summary>Publishes the milestone names the UI labels locked assets with.</summary>
 		private void RefreshAssetMenuNavigation()
 		{
-			// Dense by index: entry N is milestone N's name. Every asset ships a bare milestone
-			// index and the UI reads the name out of here, so the names resolve once per index
-			// pass rather than once per asset.
-			_AssetMenuMilestonesBinding.Value = _indexer.Index.Progression.MilestoneNames();
+			// Dense by index: entry N is milestone N's label. Every asset ships a bare milestone
+			// index and the UI reads the label out of here, so the labels resolve once per index
+			// pass rather than once per asset. Worded as vanilla's own unlock requirement words
+			// it, "Milestone 1: Tiny Village", in the active language. See MilestoneTitle.
+			_AssetMenuMilestonesBinding.Value = MilestoneTitle.All(
+				_indexer.Index.Progression.MilestoneNames(),
+				LocaleHelper.TryTranslate(MilestoneTitle.TemplateKey));
 
 		}
 	}

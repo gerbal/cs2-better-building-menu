@@ -965,7 +965,7 @@ namespace BetterBuildingMenu.Domain
 
 			if (names is not null && index.Value < names.Count && !string.IsNullOrEmpty(names[index.Value]))
 			{
-				return names[index.Value];
+				return MilestoneTitle.Heading(index.Value, names[index.Value]);
 			}
 
 			return index.Value == 0 ? ProgressionUngated : "Milestone " + index.Value.ToString(CultureInfo.InvariantCulture);
