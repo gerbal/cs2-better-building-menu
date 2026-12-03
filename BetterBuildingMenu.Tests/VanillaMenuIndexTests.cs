@@ -487,16 +487,18 @@ namespace BetterBuildingMenu.Tests
 		}
 
 		[Fact]
-		public void TheUnscopedCatalogListsANonBuildingOnlyWhenItsIndexPlacesIt()
+		public void TheUnscopedCatalogListsAnAssetOnlyWhenItsIndexPlacesIt()
 		{
+			// A growable is a building no menu offers, so Search everything does not list it.
+			var growable = TestPrefabs.Entry(22, PrefabCategory.Buildings, PrefabSubCategory.Buildings_Residential);
 			var brush = TestPrefabs.Entry(21, PrefabCategory.Props, PrefabSubCategory.Props_Misc);
 
 			int[] Listed(CatalogIndex index) => new BuildingCatalogAdapter()
 				.Build(new CatalogSource(index, new PlacedUniques(), 1), new BuildingCatalogQuery(), VanillaToolbarSelection.None)
 				.Page.Items.Select(item => item.Id).ToArray();
 
-			Assert.Equal(new[] { 21 }, Listed(ReadyIndex(Menus(new[] { (21, "Landscaping", "Terraforming") }), brush)));
-			Assert.Empty(Listed(ReadyIndex(Menus(System.Array.Empty<(int, string, string)>()), brush)));
+			Assert.Equal(new[] { 21 }, Listed(ReadyIndex(Menus(new[] { (21, "Landscaping", "Terraforming") }), brush, growable)));
+			Assert.Empty(Listed(ReadyIndex(Menus(System.Array.Empty<(int, string, string)>()), brush, growable)));
 		}
 
 		[Fact]

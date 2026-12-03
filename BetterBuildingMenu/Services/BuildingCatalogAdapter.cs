@@ -337,36 +337,23 @@ namespace BetterBuildingMenu.Services
 				educationMenu ? source.Index.SchoolTierNames() : null);
 		}
 
-		/// <summary>
-		/// What the asset menu catalogues.
-		/// </summary>
-		/// <remarks>
-		/// Networks belong beside buildings because the asset menu can name and group what the
-		/// vanilla Roads grid leaves unlabelled; placement still hands off to the native
-		/// net tool. This is the floor only — BelongsInCatalog decides per scope.
-		/// </remarks>
-		private static bool IsBuilding(PrefabIndex prefab)
-		{
-			return prefab.Category is PrefabCategory.Buildings
-				or PrefabCategory.ServiceBuildings
-				or PrefabCategory.Networks;
-		}
-
 		/// <summary>Whether an asset belongs in the catalogue at this scope.</summary>
 		/// <remarks>
-		/// Split out from GetIndexedBuildings so the rule that must hold between the two
-		/// scopes — removing the menu scope widens the result, never narrows it — can be
-		/// asserted without a live index. Both placement facts are false when unscoped.
+		/// The menu you clicked decides what is in the list, and with no menu the list is every
+		/// menu's at once: an asset no menu places is not in it, so Search everything never
+		/// finds a building the game offers nowhere (a growable, say). Split out from
+		/// GetIndexedBuildings so the rule that must hold between the two scopes, removing the
+		/// menu scope widens the result and never narrows it, can be asserted without a live
+		/// index. Both menu-relative facts are false when unscoped.
 		/// </remarks>
 		public static bool BelongsInCatalog(
 			bool menuScoped,
-			bool isBuilding,
 			bool placedInThisMenu,
 			bool placedInAnyMenu,
 			bool gatheredNetwork) =>
 			menuScoped
 				? placedInThisMenu || gatheredNetwork
-				: isBuilding || placedInAnyMenu;
+				: placedInAnyMenu;
 
 		/// <summary>Whether the index holds anything the given menu places.</summary>
 		/// <param name="selection">
@@ -419,7 +406,6 @@ namespace BetterBuildingMenu.Services
 				// menu's members, an unscoped one the same tree unioned over every menu.
 				.Where(prefab => BelongsInCatalog(
 					menuScoped: !string.IsNullOrEmpty(menu),
-					isBuilding: IsBuilding(prefab),
 					placedInThisMenu: !string.IsNullOrEmpty(menu)
 						&& index.Menus.IsPlacedIn(prefab.Id, menu),
 					placedInAnyMenu: index.Menus.IsPlaced(prefab.Id),
