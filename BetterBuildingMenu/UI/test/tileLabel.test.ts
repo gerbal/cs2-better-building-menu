@@ -318,6 +318,82 @@ describe("The ellipsis costs the same on every path", () => {
   });
 });
 
+describe("A word longer than its line", () => {
+  // The AssetMenuTileSize slider (Setting.cs: 64 to 144, step 4) at the game's
+  // text scales, 100 to 150 %.
+  const TILE_SIZES = Array.from({ length: (144 - 64) / 4 + 1 }, (_, step) => 64 + step * 4);
+  const TEXT_SCALES = [1, 1.25, 1.5];
+
+  // Where a word is cut, its start is kept and the mark stands at its end: past
+  // the mark only whole words, before it whole words and one word's start.
+  const fragmentsIn = (name: string, line: string): string[] => {
+    const words = name.split(/\s+/);
+    const [before, after = ""] = line.split("…");
+    const head = before.split(/\s+/).filter(Boolean);
+    const tail = after.split(/\s+/).filter(Boolean);
+    const cut = line.includes("…") ? head.pop() : undefined;
+
+    return [
+      ...head.filter((word) => !words.includes(word)),
+      ...tail.filter((word) => !words.includes(word)),
+      ...(cut !== undefined && !words.some((word) => word.startsWith(cut)) ? [cut] : []),
+    ];
+  };
+
+  it("keeps the start of the word and marks its end, never a piece from its middle", () => {
+    // "Fire…ting" and "Perp…cular": the tail of one word names nothing.
+    assert.deepEqual(wrapTileLabel("Firefighting Helicopter Depot", tileLabelLineBudget(88)), [
+      "Firefigh…",
+      "Hel…Depot",
+    ]);
+    assert.deepEqual(wrapTileLabel("Perpendicular Parking Road", tileLabelLineBudget(88)), [
+      "Perpendi…",
+      "Park…Road",
+    ]);
+  });
+
+  it("keeps the last word whole rather than a fragment of the word before it", () => {
+    // "Perpen…r Road" at a 124rem tile: the "r" reads as a word of its own.
+    assert.deepEqual(wrapTileLabel("Two-Lane Perpendicular Road", tileLabelLineBudget(124)), [
+      "Two-Lane",
+      "Perpendi…Road",
+    ]);
+    assert.deepEqual(wrapTileLabel("Two-Lane Perpendicular Road", tileLabelLineBudget(100)), [
+      "Two-Lane",
+      "Perpe…Road",
+    ]);
+  });
+
+  it("cuts no word but at its end, at every tile size and text scale", () => {
+    const names = [
+      "Two-Lane Perpendicular Road",
+      "Two-Lane Perpendicular Parking Road",
+      "One-Lane One-Way Perpendicular Parking Road",
+      "Perpendicular Parking Road",
+      "Firefighting Helicopter Depot",
+      "Antidisestablishmentarianism Hall",
+      "Wastewater Treatment Plant",
+      "Bus Stop Shelter with Bicycle Stands",
+    ];
+
+    for (const tileSize of TILE_SIZES) {
+      for (const textScale of TEXT_SCALES) {
+        const line = tileLabelLineBudget(tileSize, textScale);
+        for (const name of names) {
+          for (const drawn of wrapTileLabel(name, line)) {
+            const where = `"${drawn}" (${name}, ${tileSize}rem at ${textScale * 100} %)`;
+            assert.deepEqual(fragmentsIn(name, drawn), [], `${where} carries a piece of a word`);
+            assert.ok(drawn.split("…").length <= 2, `${where} is marked twice`);
+
+            const cost = drawn.length + (drawn.includes("…") ? 2 : 0);
+            assert.ok(cost <= line, `${where} costs ${cost} of ${line}`);
+          }
+        }
+      }
+    }
+  });
+});
+
 describe("list and card row names", () => {
   it("draws real names whole, the longest vanilla one included", () => {
     const longest = "Fishing And Open Water Fish Farming Area Hub";
