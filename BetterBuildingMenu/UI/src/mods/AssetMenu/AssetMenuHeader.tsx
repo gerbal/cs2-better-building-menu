@@ -9,7 +9,7 @@ import find from "images/find.svg";
 import { searchChangedCommand, setControlPaneShownCommand } from "domain/commands";
 import { MenuCategoryStrip } from "mods/MenuCategoryStrip/MenuCategoryStrip";
 
-import styles from "mods/BuildingMenu/buildingMenuHeader.module.scss";
+import styles from "mods/AssetMenu/assetMenuHeader.module.scss";
 import { noteSearchField } from "./searchField";
 import { textInputText } from "domain/textInput";
 import { ControlPaneShown$, CurrentSearch$, IsSearchLoading$, send } from "mods/bindings";
@@ -20,7 +20,7 @@ import { useLabel } from "mods/useLabel";
 
 const TextInputTheme = vanillaClasses("editorItemClasses");
 
-export interface BuildingMenuHeaderProps {
+export interface AssetMenuHeaderProps {
   /** Narrow asset menu: the strip and the field share a tighter row. */
   small?: boolean;
   /** Wide asset menu. */
@@ -36,7 +36,7 @@ export interface BuildingMenuHeaderProps {
  * The build menu's own header: the category strip, the search field and the
  * game's close X, on one row.
  */
-export const BuildingMenuHeader = memo(function BuildingMenuHeader({ small, large, onClose }: BuildingMenuHeaderProps) {
+export const AssetMenuHeader = memo(function AssetMenuHeader({ small, large, onClose }: AssetMenuHeaderProps) {
   const { translate } = useLocalization();
   const label = useLabel();
   const searchRef = useRef(null);

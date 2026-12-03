@@ -6,7 +6,7 @@ import { declarationsOf } from "./harness/compiledCss.ts";
 // as wide as the whole row would reach past the build menu by the text's width,
 // so the button takes what the text leaves.
 describe("the load-more row", () => {
-  const button = declarationsOf("mods/BuildingCatalog/buildingCatalog.module.scss", ".loadMore");
+  const button = declarationsOf("mods/AssetMenuResults/assetMenuResults.module.scss", ".loadMore");
 
   it("gives the button the room beside the count, not the whole row", () => {
     assert.notEqual(button.width, "100%");

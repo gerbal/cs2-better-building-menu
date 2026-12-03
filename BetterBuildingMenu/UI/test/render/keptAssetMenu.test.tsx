@@ -6,8 +6,8 @@ import { drawnEntryIds, FakeElement, installFakeDom } from "../harness/fakeDom";
 import { resetBindings } from "../harness/stubs/cs2-api";
 import { seed } from "../harness/seed";
 import { resetAssetMenuView, setAssetMenuView } from "../../src/domain/assetMenuViewStore";
-import { AssetMenu } from "../../src/mods/BuildingMenu/AssetMenu";
-import { AssetMenuSlot, KeptAssetMenu } from "../../src/mods/BuildingMenu/KeptAssetMenu";
+import { AssetMenu } from "../../src/mods/AssetMenu/AssetMenu";
+import { AssetMenuSlot, KeptAssetMenu } from "../../src/mods/AssetMenu/KeptAssetMenu";
 import { AssetMenuWidth$, BuildingCatalog$ } from "../../src/mods/bindings";
 
 // The game's own pieces, as the kept menu meets them: the asset-menu slot, which the

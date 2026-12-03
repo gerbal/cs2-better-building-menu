@@ -63,7 +63,7 @@ drives.
 
 ## Patching vanilla's layout for the asset menu
 
-`useVanillaLayoutForAssetMenu` in `mods/BuildingMenu/vanillaLayout.ts` makes two
+`useVanillaLayoutForAssetMenu` in `mods/AssetMenu/vanillaLayout.ts` makes two
 changes to elements the game owns, applied while the asset menu is shown and
 undone when it is hidden or unmounted. Both are imperative and scoped to the
 menu being shown rather than expressed as a stylesheet
@@ -421,7 +421,7 @@ the cards built, and most of a long menu sits below the fold.
   sets it again only when it hears the next selection, a frame after the game has mounted its own
   asset menu; until then vanilla's grid was built and drawn for a frame. C# now publishes the menus it
   would take over (`OwnedAssetMenus`, `MenuRouting.OwnedMenus`, the complement of `ShouldYield`), and
-  `RemoveVanillaAssetMenu` decides in the click frame (`domain/menuOwnership`). A menu is taken over
+  `AssetMenuTakeover` decides in the click frame (`domain/menuOwnership`). A menu is taken over
   early only when it was selected while C# listed it (`MenuClaim`, tracked from the bindings in
   `mods/menuClaim.ts`): C# hears a selection only when it changes, so a menu already open when it
   joins the list, or when the UI first looked, waits for C# as before. The kept menu joins the slot

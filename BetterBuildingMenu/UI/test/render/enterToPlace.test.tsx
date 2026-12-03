@@ -7,8 +7,8 @@ import { resetBindings, triggers } from "../harness/stubs/cs2-api";
 import { mountEach } from "../harness/mount";
 import { seed } from "../harness/seed";
 import { resetAssetMenuView, setAssetMenuView } from "../../src/domain/assetMenuViewStore";
-import { BuildingCatalogComponent } from "../../src/mods/BuildingCatalog/BuildingCatalog";
-import { searchFieldClass } from "../../src/mods/BuildingMenu/searchField";
+import { AssetMenuResults } from "../../src/mods/AssetMenuResults/AssetMenuResults";
+import { searchFieldClass } from "../../src/mods/AssetMenu/searchField";
 import { AssetMenuWidth$, BuildingCatalog$, BuildingCatalogGroupBy$, CurrentSearch$ } from "../../src/mods/bindings";
 
 // Mounted, not rendered to markup: the Enter listener is an effect. Node has no
@@ -63,9 +63,9 @@ describe("Enter in the catalog", () => {
     seed(AssetMenuWidth$, 700);
   });
 
-  const mount = () => tree.mount(<BuildingCatalogComponent />);
+  const mount = () => tree.mount(<AssetMenuResults />);
   const rerender = () => act(() => {
-    tree.renderer.update(<BuildingCatalogComponent />);
+    tree.renderer.update(<AssetMenuResults />);
   });
 
   for (const mode of ["grid", "list", "cards", "table"]) {

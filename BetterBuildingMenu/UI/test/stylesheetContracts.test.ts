@@ -10,10 +10,10 @@ import { declarationsOf, everyDeclaration, moduleSheets, rem, selectorsOf, sides
  * layout, so no markup assertion can see a heading clipped or a row of tabs
  * sliced.
  */
-const CATALOG = "mods/BuildingCatalog/buildingCatalog.module.scss";
+const CATALOG = "mods/AssetMenuResults/assetMenuResults.module.scss";
 const PANE = "mods/ControlPane/controlPane.module.scss";
-const ASSET_MENU = "mods/BuildingMenu/assetMenu.module.scss";
-const HEADER = "mods/BuildingMenu/buildingMenuHeader.module.scss";
+const ASSET_MENU = "mods/AssetMenu/assetMenu.module.scss";
+const HEADER = "mods/AssetMenu/assetMenuHeader.module.scss";
 const GROUPS = "mods/GroupedResults/groupedResults.module.scss";
 const CARD = "mods/BuildingHoverCard/buildingHoverCard.module.scss";
 const PICKER = "mods/ExtensionMenu/extensionMenu.module.scss";

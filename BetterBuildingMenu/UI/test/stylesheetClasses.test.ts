@@ -68,7 +68,7 @@ function isReferenced(name: string, importers: { source: string; binding: string
 describe("module stylesheets", () => {
   it("finds the sheets and their classes", () => {
     assert.ok(sheets.length >= 15, `sheets found: ${sheets.length}`);
-    assert.ok(classesOf(sheets.find((sheet) => sheet.endsWith("buildingCatalog.module.scss"))!).has("catalog"));
+    assert.ok(classesOf(sheets.find((sheet) => sheet.endsWith("assetMenuResults.module.scss"))!).has("catalog"));
   });
 
   for (const sheet of sheets) {

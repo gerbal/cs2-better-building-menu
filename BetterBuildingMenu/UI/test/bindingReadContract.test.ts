@@ -15,7 +15,7 @@ const SRC = join(import.meta.dirname, "..", "src");
 const OUTSIDE_THE_MENU = new Set([
   "mods/AssetMenuToolOptions/AssetMenuToolOptions.tsx",
   "mods/ExtensionMenu/ExtensionMenu.tsx",
-  "mods/RemoveVanillaAssetMenu/RemoveVanillaAssetMenu.tsx",
+  "mods/AssetMenuTakeover/AssetMenuTakeover.tsx",
   "mods/ToolOptionsVisibility/ToolOptionsPanelRefresh.tsx",
   "mods/VanillaMenuWatcher/VanillaMenuWatcher.tsx",
   "mods/VanillaMenuWatcher/VanillaToolbarWatcher.tsx",

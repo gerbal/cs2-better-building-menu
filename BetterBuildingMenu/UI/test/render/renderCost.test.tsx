@@ -8,7 +8,7 @@ import { mountEach } from "../harness/mount";
 import { seed } from "../harness/seed";
 import { resetAssetMenuView, setAssetMenuView } from "../../src/domain/assetMenuViewStore";
 import type { BuildingCatalogEntry } from "../../src/domain/buildingCatalog";
-import { BuildingCatalogComponent } from "../../src/mods/BuildingCatalog/BuildingCatalog";
+import { AssetMenuResults } from "../../src/mods/AssetMenuResults/AssetMenuResults";
 import { AssetMenuWidth$, BuildingCatalog$, CurrentSearch$ } from "../../src/mods/bindings";
 
 // Mounted, so bindings re-render their readers as they do in the game. Each row
@@ -39,7 +39,7 @@ describe("what a keystroke re-renders", () => {
     setAssetMenuView({ viewMode: "table" });
   });
 
-  const mount = () => tree.mount(<BuildingCatalogComponent />);
+  const mount = () => tree.mount(<AssetMenuResults />);
 
   for (const mode of ["table", "grid", "list", "cards"]) {
     it(`leaves the rows alone in ${mode} mode when only the search box moves`, () => {

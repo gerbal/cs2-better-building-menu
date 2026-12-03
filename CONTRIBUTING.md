@@ -137,6 +137,8 @@ or the reader, in a sentence.
 | Term | Meaning |
 |---|---|
 | Asset menu | Vanilla's name for one of its toolbar menus (Roads, Zones, Police & Administration and so on) and for what opens from it. This mod draws its own in place of vanilla's asset grid (`AssetMenu`, bindings and types named `AssetMenu*`): the build menu, with the strip and the results, beside the control pane. The menu the player opens decides what it lists. |
+| Asset menu takeover | Our extension of vanilla's `AssetMenu` (`AssetMenuTakeover`): for a menu C# takes over it draws ours in its place, and vanilla's own for any other. |
+| Results | The asset menu's rows, tiles or table under the strip (`AssetMenuResults`). |
 | Strip | The category tabs across the top of the asset menu (`MenuCategoryStrip`): vanilla's second tier, or tiers and branches where those cut a menu better. |
 | Control pane | The column beside the results with the count, Group by, Sort by and view mode (`ControlPane`). |
 | Filter rail | The row of filter icons, each opening a dropdown of one facet's options (`FilterRail`). |
@@ -144,5 +146,5 @@ or the reader, in a sentence.
 | Index | Every indexed prefab as a `PrefabIndex`, filed in the `CatalogIndex` that `PrefabIndexingSystem` publishes as `Index`. |
 | Processor | An `IPrefabCategoryProcessor`: decides whether a prefab is indexed, and under which category. A pass runs them in the order `PrefabCategoryProcessors` lists them. |
 | Full / partial pass | A rebuild of the whole index, or a re-read of the prefabs that changed. See `docs/indexing.md`. |
-| Catalog | The index as the asset menu sees it. `BuildingCatalogAdapter` projects index entries into `BuildingCatalogEntry` rows, `CatalogView` answers one refresh's questions from them, and `BuildingCatalogQueryEngine` filters, sorts and pages them into a `BuildingCatalogPage`. |
+| Catalog | Data, never a component: the UI is the asset menu, and `BuildingCatalog*` names only what it is fed. The index as the asset menu sees it. `BuildingCatalogAdapter` projects index entries into `BuildingCatalogEntry` rows, `CatalogView` answers one refresh's questions from them, and `BuildingCatalogQueryEngine` filters, sorts and pages them into a `BuildingCatalogPage`. |
 | Asset menu state | The query the asset menu is showing (`AssetMenuState`), held in C#. |

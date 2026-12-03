@@ -18,7 +18,7 @@ import { useHoverCardContext } from "mods/BuildingHoverCard/BuildingHoverCard";
 import { useLabel } from "mods/useLabel";
 import { ActivePrefabId$ } from "mods/bindings";
 import { TableRow, type TableRowLabels } from "./TableRow";
-import styles from "./buildingCatalog.module.scss";
+import styles from "./assetMenuResults.module.scss";
 import { useNewUnlocks } from "mods/unlockMarks";
 
 const metricColumns: Array<{

@@ -1,4 +1,4 @@
-import styles from "./buildingMenuHeader.module.scss";
+import styles from "./assetMenuHeader.module.scss";
 
 /**
  * Which element is the header's search box, for the catalog's Enter listener to

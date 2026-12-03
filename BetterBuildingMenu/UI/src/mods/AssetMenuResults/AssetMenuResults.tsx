@@ -27,14 +27,14 @@ import { sortedMetricFor } from "domain/sortedMetric";
 import { getAssetMenuEmptyStateMessage } from "domain/assetMenuFilterSummary";
 import { searchEverythingCommand, setCurrentPrefabCommand } from "domain/commands";
 import { enterDecision, getSearchScopeNotice, isEnterForSearch, isPlainEnter } from "domain/buildingSearchRank";
-import { isSearchField } from "mods/BuildingMenu/searchField";
+import { isSearchField } from "mods/AssetMenu/searchField";
 import { canPlace } from "domain/buildingLockState";
 import { getAssetMenuAnchor, getAssetMenuAnchorKey, getAssetMenuView, setAssetMenuAnchor, setAssetMenuView } from "domain/assetMenuViewStore";
 import { useAssetMenuView } from "mods/useAssetMenuView";
 import { useAssetMenuLayout } from "mods/useAssetMenuLayout";
 import { useCaptureKeydown } from "mods/useCaptureKeydown";
 import { useLabel } from "mods/useLabel";
-import { useAssetMenuShown } from "mods/BuildingMenu/assetMenuShown";
+import { useAssetMenuShown } from "mods/AssetMenu/assetMenuShown";
 import { GroupedResults } from "mods/GroupedResults/GroupedResults";
 import { useViewShape } from "mods/viewShape";
 import { useViewportHeightRem } from "mods/useViewportWidthRem";
@@ -52,7 +52,7 @@ import {
   send,
   sendSort,
 } from "mods/bindings";
-import styles from "./buildingCatalog.module.scss";
+import styles from "./assetMenuResults.module.scss";
 
 const densityClassNames: Record<AssetMenuDensityTier, string> = {
   compact: styles.densityCompact,
@@ -65,7 +65,7 @@ const densityClassNames: Record<AssetMenuDensityTier, string> = {
  * every height-drag echo or keystroke that re-renders the asset menu around it.
  * A width drag does re-render it, since the table's columns follow the width.
  */
-export const BuildingCatalogComponent = memo(function BuildingCatalogComponent() {
+export const AssetMenuResults = memo(function AssetMenuResults() {
   const label = useLabel();
   // The build menu as drawn, plus the pane: the row the table arithmetic was tuned
   // against, which subtracts the pane itself.

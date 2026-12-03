@@ -8,7 +8,7 @@ import { mountEach } from "../harness/mount";
 import { seed } from "../harness/seed";
 import { resetAssetMenuView } from "../../src/domain/assetMenuViewStore";
 import { ASSET_MENU_CATALOG_FULL, ASSET_MENU_WIDTH_HANDLE_REACH, draggedCatalogWidth } from "../../src/domain/assetMenuLayout";
-import { AssetMenu } from "../../src/mods/BuildingMenu/AssetMenu";
+import { AssetMenu } from "../../src/mods/AssetMenu/AssetMenu";
 import { AssetMenuCatalogWidth$, AssetMenuWidth$, ControlPaneShown$ } from "../../src/mods/bindings";
 
 // The widths AssetMenu writes inline, read off the markup by class.

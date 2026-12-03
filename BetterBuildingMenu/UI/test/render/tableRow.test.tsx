@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { renderHtml, entry } from "../harness/render";
-import { TableRow, type TableRowProps } from "../../src/mods/BuildingCatalog/TableRow";
+import { TableRow, type TableRowProps } from "../../src/mods/AssetMenuResults/TableRow";
 import { useHoverCardContext } from "../../src/mods/BuildingHoverCard/BuildingHoverCard";
 
 const labels = { place: "Place", inspect: "Details" };

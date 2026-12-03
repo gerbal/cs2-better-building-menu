@@ -7,7 +7,7 @@ const base = readFileSync(new URL("../src/base.scss", import.meta.url), "utf8");
 
 const GRID = "mods/BuildingGrid/buildingGrid.module.scss";
 const LIST = "mods/BuildingList/buildingList.module.scss";
-const TABLE = "mods/BuildingCatalog/buildingCatalog.module.scss";
+const TABLE = "mods/AssetMenuResults/assetMenuResults.module.scss";
 
 /**
  * Each mode's badge, the picture it is measured against and the box it sits
