@@ -77,6 +77,9 @@ namespace BetterBuildingMenu.Systems
 			// from InScope, which drops the metric selections, so narrowing a range
 			// cannot shrink the bounds it was typed against.
 			_BuildingCatalogMetricBounds.Value = view.MetricBounds;
+			// Over the same set as the bounds, for the same reason: what the table's header
+			// shows must not move as the player pages or ticks a facet. See CatalogView.TableColumns.
+			_BuildingCatalogTableColumns.Value = view.TableColumns;
 			var boundsMs = Lap();
 			_AssetMenuFacets.Value = view.FacetState;
 			var facetsMs = Lap();

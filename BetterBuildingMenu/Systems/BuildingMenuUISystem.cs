@@ -98,6 +98,7 @@ namespace BetterBuildingMenu.Systems
 		/// says what the player asked for, the other what is there to ask about.
 		/// </remarks>
 		private ValueBindingHelper<BuildingCatalogMetricRangeState> _BuildingCatalogMetricBounds = null!;
+		private ValueBindingHelper<string[]> _BuildingCatalogTableColumns = null!;
 		private ValueBindingHelper<BuildingCatalogFacetState> _AssetMenuFacets = null!;
 		private ValueBindingHelper<string> _BuildingCatalogSortColumn = null!;
 
@@ -225,6 +226,7 @@ namespace BetterBuildingMenu.Systems
 				AssetMenuState.Indexing));
 			_BuildingCatalogMetricRanges = CreateBinding("BuildingCatalogMetricRanges", BuildingCatalogMetricRangeState.Empty);
 			_BuildingCatalogMetricBounds = CreateBinding("BuildingCatalogMetricBounds", BuildingCatalogMetricRangeState.Empty);
+			_BuildingCatalogTableColumns = CreateBinding("BuildingCatalogTableColumns", BuildingCatalogTableColumns.Ids.ToArray());
 			_AssetMenuFacets = CreateBinding("AssetMenuFacets", new BuildingCatalogFacetState(Array.Empty<BuildingCatalogFacetGroup>(), false));
 			// Sort is a read/write binding rather than a write-only trigger: the order lives in
 			// the persistent query, so a UI that could only write it would show a stale indicator

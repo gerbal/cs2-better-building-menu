@@ -169,6 +169,16 @@ every row, even at the columns' minima. A first version kept the table at least
 and the View control just clicked, out from under the cursor. At the default width
 all seven still fit; at 125 % text, four do.
 
+**An empty column is dropped.** Before width is counted, the table keeps only the
+columns some row in view has a figure for (`BuildingCatalogTableColumns`, published
+as `BuildingCatalogTableColumns`): Roads fills Cost and Upkeep, and drew five more
+columns of dashes and dots. Counted in C# over the whole view, as the metric bounds
+are, not over the page the UI holds, so Load more never brings a column in, and with
+the facets cleared, so ticking one does not redraw the header. A listing that mixes
+networks and buildings keeps every column any of its rows fills. An empty column goes
+even when sorted by: a sort carried over from another menu ties every row there, and
+the pane's sort picker still names it.
+
 **Cursors, the double press and the hint.** The game draws its own cursors, so
 the strip uses `cursor://horizontal-can-resize` and `cursor://horizontal-resize`,
 from the game's own stylesheet, as the height strip uses the vertical pair. The

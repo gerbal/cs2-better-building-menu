@@ -557,3 +557,36 @@ describe("the table's columns at a narrow build menu", () => {
     assert.deepEqual(columnWidthsAt(at(1091), 1, ALL as never), COMFORTABLE_COLUMNS);
   });
 });
+
+describe("the table's columns over what the listing carries (cm-fc7x)", () => {
+  const at = (menu: number) => menu + CONTROL_PANE_TOTAL;
+  // What Roads publishes: a road has a cost and an upkeep and nothing else the table shows.
+  const ROADS = ["cost", "upkeep"] as const;
+
+  it("drops a column no row in the listing fills", () => {
+    assert.deepEqual(visibleTableMetrics(at(1091), 1, null, ROADS), ["cost", "upkeep"]);
+  });
+
+  it("keeps the table's order whatever order the columns arrive in", () => {
+    assert.deepEqual(visibleTableMetrics(at(1091), 1, null, ["parking", "cost", "lot"]), ["cost", "lot", "parking"]);
+  });
+
+  it("still drops for width among the columns that carry data", () => {
+    assert.deepEqual(
+      visibleTableMetrics(at(900), 1, null, ["cost", "upkeep", "workers", "capacity", "lot", "level", "parking"]),
+      ["cost", "upkeep", "workers", "capacity"]
+    );
+    // Parking carries data here, so the room the dropped Workers left lets it stay.
+    assert.deepEqual(visibleTableMetrics(at(735), 1, null, ["cost", "upkeep", "parking"]), ["cost", "upkeep", "parking"]);
+  });
+
+  it("does not bring back an empty column for being sorted by", () => {
+    // A sort carried over from another menu, by a field nothing here has: every
+    // row ties on it, and a column of marks says nothing the sort picker does not.
+    assert.deepEqual(visibleTableMetrics(at(1091), 1, "workers", ROADS), ["cost", "upkeep"]);
+  });
+
+  it("draws no metric column over a listing that fills none", () => {
+    assert.deepEqual(visibleTableMetrics(at(1091), 1, null, []), []);
+  });
+});
