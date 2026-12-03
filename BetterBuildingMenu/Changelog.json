@@ -7,7 +7,9 @@
       {
         "Name": "Fixed",
         "Changes": [
-          "A locked asset's hover card no longer lists a milestone your city has already reached under Requires. After Tiny Village, the Hospital asked for Tiny Village as well as the tech node it was really waiting on."
+          "A locked asset's hover card no longer lists a milestone your city has already reached under Requires. After Tiny Village, the Hospital asked for Tiny Village as well as the tech node it was really waiting on.",
+          "Speed limits in a network's hover card were twice what the game's signs say: a Small Road read 80 km/h and a highway 240. They now match the signs, 40 and 120, and tracks, paths, waterways and taxiways are halved the same way.",
+          "Milestones are named the way the game names them in its own unlock requirements, number first: \"Milestone 1: Tiny Village\", in a hover card's Requires line and in Group by Progression's headings."
         ]
       }
     ]
