@@ -141,6 +141,14 @@ export const shortenTileLabel = (label: string, budget: number): string => {
 };
 
 /**
+ * The start of a word too long for its line, marked at its end. Its start, not
+ * its middle: one word's tail ("Fire…ting") distinguishes nothing and reads as
+ * noise, and the mark is charged what shortenTileLabel charges for it.
+ */
+const clipWordEnd = (text: string, perLine: number): string =>
+  `${text.slice(0, Math.max(1, perLine - ELLIPSIS_CHARS)).trimEnd()}…`;
+
+/**
  * Fit the last line, dropping whole words before it cuts one: a word fragment
  * reads as noise where a dropped word reads as a gap. The last word is always
  * kept, being where the game puts what distinguishes one building from another.
@@ -160,7 +168,15 @@ const fitLastLine = (rest: string, perLine: number): string => {
     if (candidate.length + markCost <= perLine) return candidate;
   }
 
-  return shortenTileLabel(rest, perLine);
+  // No whole word fits before the tail, so the first is cut, at its end. Not
+  // shortenTileLabel, whose character tail can split the word before the last
+  // ("Perpen…r Road").
+  const headChars = perLine - ELLIPSIS_CHARS - tail.length;
+  if (words.length > 1 && headChars >= 0) return `${words[0].slice(0, headChars)}…${tail}`;
+
+  // Not even the mark fits before the last word, so the head is spent whole, as
+  // a redundant prefix is: "Harbor…" would draw Warehouse and Terminal alike.
+  return tail.length <= perLine ? tail : clipWordEnd(tail, perLine);
 };
 
 /**
@@ -186,7 +202,7 @@ export const wrapTileLabel = (
     // A single word longer than the line has to be cut somewhere; cutting it
     // here keeps the remaining words a line of their own.
     if (words[index].length > perLine) {
-      drawn.push(shortenTileLabel(words[index], perLine));
+      drawn.push(clipWordEnd(words[index], perLine));
       index += 1;
       continue;
     }
