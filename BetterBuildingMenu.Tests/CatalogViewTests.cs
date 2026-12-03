@@ -132,14 +132,14 @@ namespace BetterBuildingMenu.Tests
 					with { FallbackThumbnail = "Media/Game/Icons/Parking.svg", DevTreeBranch = "Parking", DevTreeBranchIcon = null },
 			};
 
-			Assert.Equal("Media/Game/Icons/Parking.svg", BuildingCatalogAdapter.TabIcon(lone, authored: true));
+			Assert.Equal("Media/Game/Icons/Parking.svg", CatalogStripTabs.TabIcon(lone, authored: true));
 			// The asset-type row keeps the representative picture: a water pipe is
 			// a serviceable picture of "Networks".
-			Assert.Equal("ParkingHall02?width=128", BuildingCatalogAdapter.TabIcon(lone, authored: false));
+			Assert.Equal("ParkingHall02?width=128", CatalogStripTabs.TabIcon(lone, authored: false));
 			// And an authored branch icon still wins over both — unless it holds the
 			// asset's own render, which is a photograph rather than an icon.
-			Assert.Equal("branch.svg", BuildingCatalogAdapter.TabIcon(new[] { lone[0] with { DevTreeBranchIcon = "branch.svg" } }, authored: true));
-			Assert.Equal("Media/Game/Icons/Parking.svg", BuildingCatalogAdapter.TabIcon(new[] { lone[0] with { DevTreeBranchIcon = "thumbnail://ThumbnailCamera/BuildingPrefab/ParkingHall02?width=128" } }, authored: true));
+			Assert.Equal("branch.svg", CatalogStripTabs.TabIcon(new[] { lone[0] with { DevTreeBranchIcon = "branch.svg" } }, authored: true));
+			Assert.Equal("Media/Game/Icons/Parking.svg", CatalogStripTabs.TabIcon(new[] { lone[0] with { DevTreeBranchIcon = "thumbnail://ThumbnailCamera/BuildingPrefab/ParkingHall02?width=128" } }, authored: true));
 		}
 
 		[Fact]
@@ -151,8 +151,8 @@ namespace BetterBuildingMenu.Tests
 				with { UiCategoryPriority = 70, UiCategoryTab = 5, FallbackThumbnail = "alpha.svg" };
 			var beta = alpha with { Id = 2, PrefabName = "Beta", Name = "Beta", Thumbnail = "beta.png", UiCategoryTab = 2, FallbackThumbnail = "beta.svg" };
 
-			Assert.Equal("beta.png", BuildingCatalogAdapter.TabIcon(new[] { alpha, beta }, authored: false));
-			Assert.Equal("beta.svg", BuildingCatalogAdapter.TabIcon(new[] { alpha, beta }, authored: true));
+			Assert.Equal("beta.png", CatalogStripTabs.TabIcon(new[] { alpha, beta }, authored: false));
+			Assert.Equal("beta.svg", CatalogStripTabs.TabIcon(new[] { alpha, beta }, authored: true));
 		}
 
 		/// <summary>Counts enumerations; the count is the fact under test.</summary>
@@ -197,10 +197,10 @@ namespace BetterBuildingMenu.Tests
 				view.Page.Items.Select(e => e.Id));
 			Assert.Equal(new[] { 4, 5 }, view.Page.Items.Select(e => e.Id));
 			Assert.Equal(
-				BuildingCatalogAdapter.MetricBoundsOf(BuildingCatalogQueryEngine.InScope(Fixture, query)),
+				CatalogFacets.MetricBoundsOf(BuildingCatalogQueryEngine.InScope(Fixture, query)),
 				view.MetricBounds);
 			Assert.Equal(
-				BuildingCatalogAdapter.BuildFacetState(BuildingCatalogQueryEngine.InScope(Fixture, query), query).Groups.Select(g => g.Id),
+				CatalogFacets.BuildFacetState(BuildingCatalogQueryEngine.InScope(Fixture, query), query).Groups.Select(g => g.Id),
 				view.FacetState.Groups.Select(g => g.Id));
 		}
 

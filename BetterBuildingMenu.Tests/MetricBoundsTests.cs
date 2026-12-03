@@ -31,7 +31,7 @@ namespace BetterBuildingMenu.Tests
 			// A filter chosen in one menu survives into a menu where nothing carries
 			// it. The group stays published, or the query narrows on something with
 			// no chip on screen and no way to clear it.
-			BuildingCatalogFacetState state = BuildingCatalogAdapter.BuildFacetState(
+			BuildingCatalogFacetState state = CatalogFacets.BuildFacetState(
 				new[] { Entry(1, cost: 100, workers: null, lotWidth: 2) },
 				new BuildingCatalogQuery(ParkingVehicles: new[] { "Vehicles" }));
 
@@ -46,7 +46,7 @@ namespace BetterBuildingMenu.Tests
 		[Fact]
 		public void ReportsTheLowestAndHighestPresent()
 		{
-			BuildingCatalogMetricRangeState bounds = BuildingCatalogAdapter.MetricBoundsOf(Source);
+			BuildingCatalogMetricRangeState bounds = CatalogFacets.MetricBoundsOf(Source);
 
 			Assert.Equal(30_000, bounds.MinCost);
 			Assert.Equal(650_000, bounds.MaxCost);
@@ -59,7 +59,7 @@ namespace BetterBuildingMenu.Tests
 		{
 			// Most assets have no worker count. The bound describes the ones that
 			// do, rather than being dragged to zero by the ones that do not.
-			BuildingCatalogMetricRangeState bounds = BuildingCatalogAdapter.MetricBoundsOf(Source);
+			BuildingCatalogMetricRangeState bounds = CatalogFacets.MetricBoundsOf(Source);
 
 			Assert.Equal(10, bounds.MinWorkers);
 			Assert.Equal(40, bounds.MaxWorkers);
@@ -70,7 +70,7 @@ namespace BetterBuildingMenu.Tests
 		{
 			// Null rather than zero: a floor of 0 on a menu where nothing employs
 			// anyone would state a range that does not exist.
-			BuildingCatalogMetricRangeState bounds = BuildingCatalogAdapter.MetricBoundsOf(
+			BuildingCatalogMetricRangeState bounds = CatalogFacets.MetricBoundsOf(
 				new[] { Entry(9, cost: 500, workers: null, lotWidth: 2) });
 
 			Assert.Null(bounds.MinWorkers);
@@ -80,7 +80,7 @@ namespace BetterBuildingMenu.Tests
 		[Fact]
 		public void AnEmptyViewHasNoBoundsAtAll()
 		{
-			BuildingCatalogMetricRangeState bounds = BuildingCatalogAdapter.MetricBoundsOf(
+			BuildingCatalogMetricRangeState bounds = CatalogFacets.MetricBoundsOf(
 				Array.Empty<BuildingCatalogEntry>());
 
 			Assert.Null(bounds.MinCost);
@@ -92,7 +92,7 @@ namespace BetterBuildingMenu.Tests
 		{
 			// Min equals max, which is honest: there is one value and the field
 			// should say so rather than pretending to a range.
-			BuildingCatalogMetricRangeState bounds = BuildingCatalogAdapter.MetricBoundsOf(
+			BuildingCatalogMetricRangeState bounds = CatalogFacets.MetricBoundsOf(
 				new[] { Entry(9, cost: 500, workers: 3, lotWidth: 2) });
 
 			Assert.Equal(500, bounds.MinCost);

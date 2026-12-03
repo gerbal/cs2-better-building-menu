@@ -14,7 +14,7 @@ namespace BetterBuildingMenu.Tests
 		public void TheAdapterPublishesEveryFacetInTheOrderFacetIdsNames()
 		{
 			// A set that splits every facet, so no group is dropped for offering one value.
-			var state = BuildingCatalogAdapter.BuildFacetState(FacetTableTests.Set, new BuildingCatalogQuery());
+			var state = CatalogFacets.BuildFacetState(FacetTableTests.Set, new BuildingCatalogQuery());
 
 			Assert.Equal(FacetIds.All, state.Groups.Select(group => group.Id).ToArray());
 		}
