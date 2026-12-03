@@ -88,8 +88,12 @@ namespace BetterBuildingMenu.Systems
 							// Keyed by index alone because that is what PrefabIndex.Id
 							// holds and what the diff compares against; the whole entity
 							// rides along so a gap can still be named.
-							placements[assetKey] = new VanillaMenuPlacement(
-								asset, menuName, tab.Name, tab.Priority);
+							var placed = new VanillaMenuPlacement(asset, menuName, tab.Name, tab.Priority);
+
+							// The game lists some assets in two menus; each keeps listing it.
+							placements[assetKey] = placements.TryGetValue(assetKey, out var earlier)
+								? VanillaMenuPlacement.Merge(earlier, placed)
+								: placed;
 						}
 					}
 				}

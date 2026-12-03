@@ -413,6 +413,67 @@ namespace BetterBuildingMenu.Tests
 			Assert.True(before.IsPlaced(21));
 		}
 
+		/// <summary>An asset two menus list: Park Adventures' fences sit under Landscaping &gt; Fences
+		/// and Parks &gt; Park Infrastructure alike, and the walk used to keep only the last.</summary>
+		private static VanillaMenuIndex TwoMenus()
+		{
+			var parks = new VanillaMenuPlacement(default, "ParksMenu", "ParkInfrastructure", 30);
+			var landscaping = new VanillaMenuPlacement(default, "Landscaping", "Fences", 50);
+
+			return new VanillaMenuIndex(
+				new Dictionary<int, VanillaMenuPlacement> { [61] = VanillaMenuPlacement.Merge(parks, landscaping) },
+				new Dictionary<int, string>(),
+				new Dictionary<string, Entity>(),
+				new[] { Tab("ParksMenu"), Tab("Landscaping") },
+				new Dictionary<string, List<VanillaMenuCategory>> { ["ParksMenu"] = new() { Tab("ParkInfrastructure", 30) }, ["Landscaping"] = new() { Tab("Fences", 50) } });
+		}
+
+		[Fact]
+		public void AnAssetTwoMenusListIsPlacedInBoth()
+		{
+			var menus = TwoMenus();
+
+			Assert.True(menus.IsPlacedIn(61, "ParksMenu"));
+			Assert.True(menus.IsPlacedIn(61, "landscaping"));
+			Assert.True(menus.TryGetPlacementIn(61, "ParksMenu", out var parks));
+			Assert.Equal("ParkInfrastructure", parks.Category);
+			Assert.True(menus.TryGetPlacementIn(61, "Landscaping", out var landscaping));
+			Assert.Equal("Fences", landscaping.Category);
+			Assert.False(menus.TryGetPlacementIn(61, "Roads", out _));
+		}
+
+		[Fact]
+		public void MergingKeepsTheLaterPlacementFirstAndEachMenuTabOnce()
+		{
+			var a = new VanillaMenuPlacement(default, "ParksMenu", "ParkInfrastructure", 30);
+			var b = new VanillaMenuPlacement(default, "Landscaping", "Fences", 50);
+			var merged = VanillaMenuPlacement.Merge(VanillaMenuPlacement.Merge(a, b), a);
+
+			Assert.Equal("ParksMenu", merged.Menu);
+			Assert.Equal(
+				new[] { ("ParksMenu", "ParkInfrastructure"), ("Landscaping", "Fences") },
+				merged.Everywhere().Select(placement => (placement.Menu, placement.Category)));
+		}
+
+		[Fact]
+		public void EachMenusViewShowsTheAssetUnderItsOwnTab()
+		{
+			var fence = TestPrefabs.Entry(61, PrefabCategory.Props, PrefabSubCategory.Props_Misc);
+			fence.UiMenuName = "Landscaping";
+			fence.UiCategoryName = "Fences";
+			fence.UiCategoryPriority = 50;
+			var index = ReadyIndex(TwoMenus(), fence);
+
+			var parks = Assert.Single(Grouped(index, "ParksMenu"));
+			Assert.Equal("ParksMenu", parks.UiMenu);
+			Assert.Equal("ParkInfrastructure", parks.UiCategory);
+			Assert.Equal(30, parks.UiCategoryPriority);
+			Assert.Equal(0, parks.UiCategoryTab);
+
+			var landscaping = Assert.Single(Grouped(index, "Landscaping"));
+			Assert.Equal("Fences", landscaping.UiCategory);
+		}
+
 		[Fact]
 		public void AMenuHoldsWhatItsIndexPlacesThere()
 		{

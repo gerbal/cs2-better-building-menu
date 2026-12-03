@@ -113,7 +113,7 @@ namespace BetterBuildingMenu.Domain
 			}
 
 			return Compare(
-				index.Menus.Placements.Values.Select(placement => new VanillaMenuPlacementFact(
+				index.Menus.Placements.Values.SelectMany(placement => placement.Everywhere()).Select(placement => new VanillaMenuPlacementFact(
 					placement.Entity.Index,
 					prefabNameOf(placement),
 					placement.Menu ?? "(none)",

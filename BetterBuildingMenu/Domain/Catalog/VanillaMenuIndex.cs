@@ -68,10 +68,33 @@ namespace BetterBuildingMenu.Domain.Catalog
 
 		/// <summary>Whether the game places this asset in that named menu.</summary>
 		/// <remarks>The downward read. Its opposite number, <c>PrefabIndex.UiMenuName</c>, reads upward
-		/// from an asset we hold, so it can only ever describe assets some processor indexed.</remarks>
-		public bool IsPlacedIn(int entityIndex, string menu) =>
-			_placements.TryGetValue(entityIndex, out var placement)
-			&& string.Equals(placement.Menu?.Trim(), menu, StringComparison.OrdinalIgnoreCase);
+		/// from an asset we hold, so it can only ever describe assets some processor indexed.
+		/// <para>Every menu that lists it, not only the one the index files it under: the game
+		/// lists some assets in two.</para></remarks>
+		public bool IsPlacedIn(int entityIndex, string menu) => TryGetPlacementIn(entityIndex, menu, out _);
+
+		/// <summary>Where this menu lists the asset, when it does.</summary>
+		/// <remarks>The filed placement when it is in this menu, otherwise the first of the others that is.</remarks>
+		public bool TryGetPlacementIn(int entityIndex, string? menu, out VanillaMenuPlacement placement)
+		{
+			placement = default;
+
+			if (!_placements.TryGetValue(entityIndex, out var filed))
+			{
+				return false;
+			}
+
+			foreach (var candidate in filed.Everywhere())
+			{
+				if (string.Equals(candidate.Menu?.Trim(), menu?.Trim(), StringComparison.OrdinalIgnoreCase))
+				{
+					placement = candidate;
+					return true;
+				}
+			}
+
+			return false;
+		}
 
 		/// <summary>The vanilla menu category an asset is placed in, when the game places it at all.</summary>
 		public bool TryGetCategory(int entityIndex, out string category)
