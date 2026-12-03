@@ -14,8 +14,8 @@ namespace BetterBuildingMenu.Tests
 		private static VanillaMenuPlacementFact Places(int id, string name, string menu, string category = "Cat") =>
 			new(id, name, menu, category);
 
-		private static IndexedMenuFact Ours(int id, string name, string menu, bool isServiceUpgrade = false) =>
-			new(id, name, menu, isServiceUpgrade);
+		private static IndexedMenuFact Ours(int id, string name, string menu, bool isServiceUpgrade = false, bool isLeftOutOfZones = false) =>
+			new(id, name, menu, isServiceUpgrade, isLeftOutOfZones);
 
 		private static VanillaMenuAuditReport Compare(
 			VanillaMenuPlacementFact[] vanilla,
@@ -96,6 +96,27 @@ namespace BetterBuildingMenu.Tests
 			var health = Assert.Single(report.Menus);
 			Assert.Equal(new[] { "Crematorium01 Hearse Garage" }, health.ExpectedExtras);
 			Assert.Empty(health.UnexplainedExtras);
+		}
+
+		[Fact]
+		public void AGrowableTheWalkLeftOutOfZonesIsAnExpectedExtra()
+		{
+			// Pack 160092 files 86 growables under ZonesResidential; the walk leaves them
+			// out of the Zones menu, but the index still files them under Zones by their
+			// own group, so without the rule the census calls the trim a fault.
+			var report = Compare(
+				new[] { Places(1, "EU Residential Mixed", "Zones") },
+				new[]
+				{
+					Ours(1, "EU Residential Mixed", "Zones"),
+					Ours(2, "EU_ItMixedCornerResidentialHigh01L_L3_2x2", "Zones", isLeftOutOfZones: true),
+				});
+
+			Assert.True(report.IsClean);
+
+			var zones = Assert.Single(report.Menus);
+			Assert.Equal(new[] { "EU_ItMixedCornerResidentialHigh01L_L3_2x2" }, zones.ExpectedExtras);
+			Assert.Empty(zones.UnexplainedExtras);
 		}
 
 		[Fact]

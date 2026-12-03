@@ -22,6 +22,7 @@ namespace BetterBuildingMenu.Domain.Catalog
 		private readonly IReadOnlyDictionary<string, Entity> _menuEntities;
 		private readonly IReadOnlyList<VanillaMenuCategory> _menus;
 		private readonly IReadOnlyDictionary<string, List<VanillaMenuCategory>> _categories;
+		private readonly IReadOnlyCollection<int> _leftOutOfZones;
 
 		/// <summary>No menus at all, as before the first pass.</summary>
 		public static VanillaMenuIndex Empty { get; } = new(
@@ -37,13 +38,17 @@ namespace BetterBuildingMenu.Domain.Catalog
 		/// whatever comparer the caller's dictionary has.</param>
 		/// <param name="menus">Every menu, in the game's order.</param>
 		/// <param name="categories">Each menu's category tabs, by menu name, in the game's order.</param>
+		/// <param name="leftOutOfZones">The growables a pack filed under Zones that the walk left out
+		/// (ZoneMenuTrim.KeepsPlacement), by prefab entity index; for the menu audit.</param>
 		public VanillaMenuIndex(
 			IReadOnlyDictionary<int, VanillaMenuPlacement> placements,
 			IReadOnlyDictionary<int, string> menuNames,
 			IReadOnlyDictionary<string, Entity> menuEntities,
 			IReadOnlyList<VanillaMenuCategory> menus,
-			IReadOnlyDictionary<string, List<VanillaMenuCategory>> categories)
+			IReadOnlyDictionary<string, List<VanillaMenuCategory>> categories,
+			IReadOnlyCollection<int>? leftOutOfZones = null)
 		{
+			_leftOutOfZones = leftOutOfZones ?? Array.Empty<int>();
 			_placements = placements;
 			_menuNames = menuNames;
 			_menuEntities = IgnoringCase(menuEntities);
@@ -58,7 +63,12 @@ namespace BetterBuildingMenu.Domain.Catalog
 		/// <remarks>A partial pass's: the game moves a recreated prefab to a new entity, and the
 		/// placements are keyed by entity. The menus and their tabs wait for the next full pass.</remarks>
 		public VanillaMenuIndex WithPlacements(IReadOnlyDictionary<int, VanillaMenuPlacement> placements) =>
-			new(placements, _menuNames, _menuEntities, _menus, _categories);
+			new(placements, _menuNames, _menuEntities, _menus, _categories, _leftOutOfZones);
+
+		/// <summary>Whether the walk left this growable out of the Zones menu on purpose.</summary>
+		/// <remarks>The audit's way to tell the trim from a gap; nothing that draws a menu asks.
+		/// A partial pass keeps the full pass's answer, as it keeps the menus and their tabs.</remarks>
+		public bool IsLeftOutOfZones(int entityIndex) => _leftOutOfZones.Contains(entityIndex);
 
 		/// <summary>Whether the game offers this prefab in any of its build menus.</summary>
 		/// <remarks>The index's tie-breaker: whatever the game puts in front of the player, the asset menu
