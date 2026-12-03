@@ -446,14 +446,58 @@ namespace BetterBuildingMenu.Services
 		}
 
 		public IReadOnlyList<MenuBranchCount> SchoolTierCounts => _tiers ??= TierSet
-			.Where(entry => entry.EducationLevel is >= 1 and <= 4)
+			.Where(entry => SchoolTierId(entry) is not null)
 			.GroupBy(entry => entry.EducationLevel.GetValueOrDefault())
 			.Select(group => new MenuBranchCount(
-				group.Key.ToString(System.Globalization.CultureInfo.InvariantCulture),
+				SchoolTierId(group.First())!,
 				group.Count(),
 				CatalogStripTabs.SchoolTierIcon,
 				BuildingCatalogGrouping.SchoolTierLabel(group.Key, _schoolTierNames) ?? string.Empty))
 			.OrderBy(count => count.Id, StringComparer.Ordinal)
 			.ToArray();
+
+		/// <summary>The school-level tab an entry sits under, or null for none.</summary>
+		private static string? SchoolTierId(BuildingCatalogEntry entry) =>
+			entry.EducationLevel is >= 1 and <= 4 and var level
+				? level.ToString(System.Globalization.CultureInfo.InvariantCulture)
+				: null;
+
+		/// <summary>
+		/// The ids of the strip's school-level, branch and density tabs that hold one of
+		/// <paramref name="ids"/>, the assets marked newly unlocked.
+		/// </summary>
+		/// <remarks>
+		/// The category tabs are pipped by the category the game files an asset under, and no
+		/// tier or branch id is ever one of those, so these tabs need their own answer. Each tab
+		/// is matched as the query matches it once chosen (StripMatches, the school level), over
+		/// the menu the strip counts, so a tab cannot pip over a list that lacks the asset. Only
+		/// the tabs this view draws are named.
+		/// </remarks>
+		public string[] TabsHolding(IReadOnlyCollection<int> ids)
+		{
+			if (ids.Count == 0)
+			{
+				return Array.Empty<string>();
+			}
+
+			var wanted = new HashSet<int>(ids);
+			var marked = MenuSet.Where(entry => wanted.Contains(entry.Id)).ToArray();
+
+			if (marked.Length == 0)
+			{
+				return Array.Empty<string>();
+			}
+
+			var tiers = new HashSet<string>(marked.Select(SchoolTierId).OfType<string>(), StringComparer.Ordinal);
+
+			return SchoolTierCounts
+				.Where(tier => tiers.Contains(tier.Id))
+				.Concat(StripTabs.Concat(ExpandedCategories.SelectMany(category => category.Tabs))
+					.Where(tab => marked.Any(entry => BuildingCatalogQueryEngine.StripMatches(entry, tab.Id))))
+				.Select(tab => tab.Id)
+				.Distinct(StringComparer.Ordinal)
+				.OrderBy(id => id, StringComparer.Ordinal)
+				.ToArray();
+		}
 	}
 }

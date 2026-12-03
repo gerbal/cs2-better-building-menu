@@ -99,6 +99,8 @@ namespace BetterBuildingMenu.Systems
 			_AssetMenuExpandedCategories.Value = view.ExpandedCategories.ToArray();
 			var expandedMs = Lap();
 			_AssetMenuSchoolTierCounts.Value = view.SchoolTierCounts.ToArray();
+			_unlockTabsView = view;
+			PublishUnlockTabs();
 			var tiersMs = Lap();
 			refreshTimer.Stop();
 			// Every refresh, and named by its caller: one line per user action is the only way

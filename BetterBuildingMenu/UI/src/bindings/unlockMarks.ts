@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { AssetMenuNewUnlockCategories$, AssetMenuNewUnlocks$ } from "bindings/bindings";
+import { AssetMenuNewUnlockCategories$, AssetMenuNewUnlockTabs$, AssetMenuNewUnlocks$ } from "bindings/bindings";
 import { useValue } from "bindings/panelValue";
 
 const NONE: ReadonlySet<never> = new Set();
@@ -20,4 +20,15 @@ export function useNewUnlockCategories(): ReadonlySet<string> {
   const categories = useValue(AssetMenuNewUnlockCategories$);
 
   return useMemo(() => (categories.length > 0 ? new Set(categories) : NONE), [categories]);
+}
+
+/**
+ * The shown menu's school-level and branch tabs that hold a "new" asset. A tier
+ * tab's id is its level. Apart from the categories because C# answers it from
+ * the refreshed view: which tab holds an asset is decided per refresh.
+ */
+export function useNewUnlockTabs(): ReadonlySet<string> {
+  const tabs = useValue(AssetMenuNewUnlockTabs$);
+
+  return useMemo(() => (tabs.length > 0 ? new Set(tabs) : NONE), [tabs]);
 }

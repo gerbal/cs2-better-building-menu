@@ -114,9 +114,11 @@ namespace BetterBuildingMenu.Systems
 		// varies per menu and a tab row whose meaning changes silently is not learnable.
 		private ValueBindingHelper<MenuBranchCount[]> _AssetMenuStripTabs = null!;
 		private ValueBindingHelper<string[]> _AssetMenuStripTabBinding = null!;
-		/// <summary>The prefab ids marked "new", and the shown menu's categories holding one. See UnlockMarks.</summary>
+		/// <summary>The prefab ids marked "new", the shown menu's categories holding one, and its school-level
+		/// and branch tabs holding one. See UnlockMarks and CatalogView.TabsHolding.</summary>
 		private ValueBindingHelper<int[]> _AssetMenuNewUnlocks = null!;
 		private ValueBindingHelper<string[]> _AssetMenuNewUnlockCategories = null!;
+		private ValueBindingHelper<string[]> _AssetMenuNewUnlockTabs = null!;
 		// Which category the strip draws as its development branches, and those
 		// branches. Empty on the menus that expand nothing.
 		private ValueBindingHelper<MenuCategoryTabs[]> _AssetMenuExpandedCategories = null!;
@@ -261,6 +263,7 @@ namespace BetterBuildingMenu.Systems
 			_AssetMenuStripTabBinding = CreateBinding("AssetMenuStripTab", Array.Empty<string>());
 			_AssetMenuNewUnlocks = CreateBinding("AssetMenuNewUnlocks", Array.Empty<int>());
 			_AssetMenuNewUnlockCategories = CreateBinding("AssetMenuNewUnlockCategories", Array.Empty<string>());
+			_AssetMenuNewUnlockTabs = CreateBinding("AssetMenuNewUnlockTabs", Array.Empty<string>());
 			_AssetMenuSchoolTierCounts = CreateBinding("AssetMenuSchoolTierCounts", Array.Empty<MenuBranchCount>());
 			_AssetMenuSchoolTierBinding = CreateBinding(
 				"AssetMenuSchoolTier",

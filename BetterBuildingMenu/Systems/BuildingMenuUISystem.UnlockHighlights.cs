@@ -111,6 +111,23 @@ namespace BetterBuildingMenu.Systems
 			_publishedUnlockMarks = _unlockMarks.Version;
 			_AssetMenuNewUnlocks.Value = _unlockMarks.Ids();
 			_AssetMenuNewUnlockCategories.Value = _unlockMarks.ShownCategories();
+			PublishUnlockTabs();
+		}
+
+		/// <summary>
+		/// Publishes the shown menu's school-level and branch tabs that hold a marked asset.
+		/// </summary>
+		/// <remarks>
+		/// Which tab holds an asset is the view's to say: the strip's tabs, and the branch an
+		/// entry strips under, are decided per refresh, so the marks alone cannot name them. The
+		/// last refresh's view answers when the marks change between refreshes, as they do for an
+		/// unlock collected while the menu is open; every refresh answers again with its own.
+		/// </remarks>
+		private void PublishUnlockTabs()
+		{
+			_AssetMenuNewUnlockTabs.Value = _unlockMarks.ShownMenu is not null && _unlockTabsView is { } view
+				? view.TabsHolding(_unlockMarks.Ids())
+				: Array.Empty<string>();
 		}
 
 		/// <summary>
@@ -177,6 +194,7 @@ namespace BetterBuildingMenu.Systems
 		private readonly LogOnce _toolbarFieldWarnings = new();
 		private readonly UnlockMarks _unlockMarks = new();
 		private readonly UnlockHighlightWatch _unlockHighlightWatch = new();
+		private Services.CatalogView? _unlockTabsView;
 		private int _publishedUnlockMarks;
 	}
 }
