@@ -23,7 +23,7 @@ import {
 } from "domain/metricRangeDebouncer";
 import { useLabel } from "mods/useLabel";
 import { textInputValue } from "domain/textInput";
-import styles from "./buildingCatalog.module.scss";
+import styles from "./assetMenuResults.module.scss";
 
 import type { AssetMenuMetricRangeState as BuildingCatalogMetricRangeState } from "domain/assetMenuFilterSummary";
 import { BuildingCatalogMetricBounds$, BuildingCatalogMetricRanges$, send } from "mods/bindings";
@@ -80,7 +80,7 @@ function draftsFromState(
   }, {} as MetricRangeDrafts);
 }
 
-export const BuildingCatalogMetricFilters = () => {
+export const MetricFilters = () => {
   const label = useLabel();
   const state = useValue(BuildingCatalogMetricRanges$) ?? null;
   // The spread each metric has here. A field with no selection shows its bound,

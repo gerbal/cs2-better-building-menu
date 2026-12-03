@@ -60,7 +60,7 @@ describe("src exports", () => {
   it("finds the exports", () => {
     const all = files.flatMap(({ code }) => exportsOf(code));
     assert.ok(all.length > 300, `exports found: ${all.length}`);
-    assert.ok(all.includes("BuildingCatalogComponent"));
+    assert.ok(all.includes("AssetMenuResults"));
   });
 
   it("are each used by src, or are a declared test seam", () => {

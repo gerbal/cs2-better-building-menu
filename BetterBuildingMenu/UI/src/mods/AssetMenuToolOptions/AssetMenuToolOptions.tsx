@@ -8,7 +8,7 @@ import styles from "./AssetMenuToolOptions.module.scss";
 import lockIcon from "images/lock.svg";
 import unlockIcon from "images/unlock.svg";
 import { isBankDimension } from "domain/filterRail";
-import { shouldMountInAssetMenu } from "domain/buildingMenuMount";
+import { shouldMountInAssetMenu } from "domain/assetMenuMount";
 import type { AssetMenuFacetState } from "domain/buildingCatalogFacets";
 import { toggleAssetMenuFacetCommand } from "domain/commands";
 import type { AvailabilityOption } from "domain/sharedContracts.generated";

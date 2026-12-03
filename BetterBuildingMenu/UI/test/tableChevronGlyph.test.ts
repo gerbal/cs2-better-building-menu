@@ -9,7 +9,7 @@ import { describe, it } from "node:test";
  * game's UI face, Noto Sans, does not carry them. The game ships arrow glyphs
  * as SVG under Media/Glyphs, and those are what its own dropdowns draw.
  */
-const row = readFileSync(new URL("../src/mods/BuildingCatalog/TableRow.tsx", import.meta.url), "utf8");
+const row = readFileSync(new URL("../src/mods/AssetMenuResults/TableRow.tsx", import.meta.url), "utf8");
 
 describe("the table row's expand control draws a glyph the game's font can show", () => {
   it("does not use the arrowhead characters Noto Sans lacks", () => {

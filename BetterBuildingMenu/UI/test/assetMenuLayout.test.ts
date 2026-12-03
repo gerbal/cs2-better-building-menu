@@ -258,9 +258,9 @@ describe("sizes the stylesheets draw", () => {
   // Read from each sheet's `:export`, so the numbers cannot drift from the
   // sheet; what is checked here is that the export sums the rules it names.
   it("the row's furniture is what the header and the row spend beside the name", () => {
-    const header = declarationsOf("mods/BuildingCatalog/buildingCatalog.module.scss", ".columnHeader[data-rows-scrollable=true]");
-    const row = declarationsOf("mods/BuildingCatalog/buildingCatalog.module.scss", ".rowSelect");
-    const thumbnail = declarationsOf("mods/BuildingCatalog/buildingCatalog.module.scss", ".thumbnail");
+    const header = declarationsOf("mods/AssetMenuResults/assetMenuResults.module.scss", ".columnHeader[data-rows-scrollable=true]");
+    const row = declarationsOf("mods/AssetMenuResults/assetMenuResults.module.scss", ".rowSelect");
+    const thumbnail = declarationsOf("mods/AssetMenuResults/assetMenuResults.module.scss", ".thumbnail");
 
     // The trailing reserve and the rows' scrollbar, the row's left padding, the
     // thumbnail and its gap.

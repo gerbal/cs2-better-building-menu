@@ -10,7 +10,7 @@ import { seed } from "../harness/seed";
 import type { AssetMenuMetricRangeState } from "../../src/domain/assetMenuFilterSummary";
 import { METRIC_RANGE_DEBOUNCE_MS } from "../../src/domain/metricRangeDebouncer";
 import { resetAssetMenuView } from "../../src/domain/assetMenuViewStore";
-import { BuildingCatalogMetricFilters } from "../../src/mods/BuildingCatalog/BuildingCatalogMetricFilters";
+import { MetricFilters } from "../../src/mods/AssetMenuResults/MetricFilters";
 import { BuildingCatalogMetricBounds$, BuildingCatalogMetricRanges$ } from "../../src/mods/bindings";
 import { VANILLA_MODULES } from "../../src/game/vanillaModules";
 
@@ -33,7 +33,7 @@ const ranges = (over: Partial<AssetMenuMetricRangeState>) => seed(BuildingCatalo
 describe("the metric-range drawer", () => {
   const tree = mountEach();
 
-  const render = () => tree.mount(<BuildingCatalogMetricFilters />);
+  const render = () => tree.mount(<MetricFilters />);
   const text = (node: ReactTestInstance): string =>
     node.children.map((child) => (typeof child === "string" ? child : text(child))).join("");
   const buttons = (): string[] => tree.root.findAllByType(Button).map(text);

@@ -5,7 +5,7 @@ import { renderHtml } from "../harness/render";
 import { resetBindings, triggers } from "../harness/stubs/cs2-api";
 import { seed } from "../harness/seed";
 import { ControlPaneToggle } from "../../src/mods/ControlPaneToggle/ControlPaneToggle";
-import { BuildingMenuHeader } from "../../src/mods/BuildingMenu/BuildingMenuHeader";
+import { AssetMenuHeader } from "../../src/mods/AssetMenu/AssetMenuHeader";
 import { buildFilterChips, removableChipCount } from "../../src/domain/filterChips";
 import { AssetMenuFacets$, BuildingCatalogMetricRanges$, ControlPaneShown$ } from "../../src/mods/bindings";
 
@@ -56,7 +56,7 @@ describe("the options toggle in the menu header", () => {
   beforeEach(() => resetBindings());
 
   it("draws the pane button and the close on the game's round highlight button", () => {
-    const root = create(<BuildingMenuHeader onClose={() => {}} />).root;
+    const root = create(<AssetMenuHeader onClose={() => {}} />).root;
     const variantOf = (label: string) =>
       root.find((node) => node.props["aria-label"] === label && typeof node.props.onSelect === "function").props.variant;
 
@@ -65,11 +65,11 @@ describe("the options toggle in the menu header", () => {
   });
 
   it("is drawn whether or not the game hands the header a close", () => {
-    assert.match(renderHtml(<BuildingMenuHeader />), /aria-label="Hide options"/);
+    assert.match(renderHtml(<AssetMenuHeader />), /aria-label="Hide options"/);
   });
 
   it("asks C# to hide the pane while it is shown", () => {
-    const root = create(<BuildingMenuHeader />).root;
+    const root = create(<AssetMenuHeader />).root;
     root.find((node) => node.props["aria-label"] === "Hide options" && typeof node.props.onSelect === "function").props.onSelect();
 
     assert.deepEqual(triggers.filter((call) => call.name === "SetControlPaneShown").map((call) => call.args), [[false]]);
@@ -102,12 +102,12 @@ describe("the options toggle in the menu header", () => {
     const expected = removableChipCount(buildFilterChips({ facets, metricRanges } as Parameters<typeof buildFilterChips>[0]));
 
     assert.equal(expected, 3);
-    assert.match(renderHtml(<BuildingMenuHeader />), new RegExp(`<span class="badge" aria-hidden="true">${expected}</span>`));
+    assert.match(renderHtml(<AssetMenuHeader />), new RegExp(`<span class="badge" aria-hidden="true">${expected}</span>`));
   });
 
   it("asks C# for the other state", () => {
     seed(ControlPaneShown$, false);
-    const root = create(<BuildingMenuHeader />).root;
+    const root = create(<AssetMenuHeader />).root;
     root.find((node) => node.props["aria-label"] === "Show options" && typeof node.props.onSelect === "function").props.onSelect();
 
     assert.deepEqual(triggers.filter((call) => call.name === "SetControlPaneShown").map((call) => call.args), [[true]]);

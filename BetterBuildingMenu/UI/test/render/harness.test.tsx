@@ -4,7 +4,7 @@ import { renderHtml, entry } from "../harness/render";
 import { setBinding, resetBindings, triggers } from "../harness/stubs/cs2-api";
 import { bindValue, useValue, trigger } from "cs2/api";
 import { Button } from "cs2/ui";
-import styles from "../../src/mods/BuildingCatalog/buildingCatalog.module.scss";
+import styles from "../../src/mods/AssetMenuResults/assetMenuResults.module.scss";
 import sizes from "../../src/domain/assetMenuLayout.module.scss";
 
 describe("the render harness", () => {

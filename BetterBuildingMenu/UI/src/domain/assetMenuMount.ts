@@ -3,7 +3,7 @@
  * inline in an extension point.
  */
 
-export interface BuildingMenuMountState {
+export interface AssetMenuMountState {
   /** The toolbar's open menu is one we stand in for. */
   ownsCurrentMenu: boolean;
   /** Photo mode hides every panel. */
@@ -21,7 +21,7 @@ export interface BuildingMenuMountState {
  * have a menu open that we stand in for, and is nothing else claiming the
  * screen. The asset menu REPLACES the build menu, so there is no enabled state.
  */
-export function shouldMountInAssetMenu(state: BuildingMenuMountState): boolean {
+export function shouldMountInAssetMenu(state: AssetMenuMountState): boolean {
   if (state.isPhotoMode || state.findItPanelShown) {
     return false;
   }

@@ -8,7 +8,7 @@ import { mountEach } from "../harness/mount";
 import { seed } from "../harness/seed";
 import { loadLocale, resetLocale } from "../harness/stubs/cs2-l10n";
 import { resetAssetMenuView, setAssetMenuView } from "../../src/domain/assetMenuViewStore";
-import { BuildingCatalogComponent } from "../../src/mods/BuildingCatalog/BuildingCatalog";
+import { AssetMenuResults } from "../../src/mods/AssetMenuResults/AssetMenuResults";
 import { FALLBACK_SEPARATORS, groupDigits } from "../../src/domain/assetMenuMetricFormat";
 import { CATALOG_WINDOW_STEP } from "../../src/domain/catalogWindow";
 import {
@@ -32,7 +32,7 @@ import {
 
 const page = (over: Record<string, unknown> = {}) =>
   seed(BuildingCatalog$, catalogPage([entry(1), entry(2)], over));
-const render = () => renderHtml(<BuildingCatalogComponent />);
+const render = () => renderHtml(<AssetMenuResults />);
 
 describe("the catalog container", () => {
   beforeEach(() => {
@@ -301,7 +301,7 @@ describe("the table while the build menu's width is dragged", () => {
 
   it("hands the rows the same columns while a new width changes none of them", () => {
     // Every row is memoised: new column props each frame would redraw them all.
-    tree.mount(<BuildingCatalogComponent />);
+    tree.mount(<AssetMenuResults />);
     const row = () => tree.root.find((node) => node.props.columnStyle !== undefined && node.props.entry !== undefined).props;
     const before = row();
 

@@ -4,7 +4,7 @@ import { declarationsOf, everyDeclaration, rem, sides } from "./harness/compiled
 
 const HEIGHT = "mods/AssetMenuResizeHandle/assetMenuResizeHandle.module.scss";
 const WIDTH = "mods/AssetMenuWidthHandle/assetMenuWidthHandle.module.scss";
-const CATALOG = "mods/BuildingCatalog/buildingCatalog.module.scss";
+const CATALOG = "mods/AssetMenuResults/assetMenuResults.module.scss";
 const fill = (sheet: string, selector: string) => declarationsOf(sheet, selector)["background-color"];
 const topFill = (selector: string) => declarationsOf(HEIGHT, selector)["background-image"] ?? "";
 
@@ -16,7 +16,7 @@ describe("the grab strips", () => {
   const strip = declarationsOf(WIDTH, ".widthHandle");
   const grip = declarationsOf(WIDTH, ".widthGrip");
   const reach = declarationsOf(WIDTH, ".widthReach");
-  const content = declarationsOf("mods/BuildingMenu/assetMenu.module.scss", ".content");
+  const content = declarationsOf("mods/AssetMenu/assetMenu.module.scss", ".content");
   const pane = declarationsOf("mods/ControlPane/controlPane.module.scss", ".pane");
   const rightPadding = (selector: string) => {
     const rule = declarationsOf(CATALOG, selector);

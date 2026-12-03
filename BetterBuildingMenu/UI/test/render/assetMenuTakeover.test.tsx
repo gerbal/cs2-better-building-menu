@@ -7,9 +7,9 @@ import { catalogPage, entry } from "../harness/render";
 import { drawnEntryIds, FakeElement, installFakeDom } from "../harness/fakeDom";
 import { resetBindings } from "../harness/stubs/cs2-api";
 import { seed } from "../harness/seed";
-import { AssetMenu } from "../../src/mods/BuildingMenu/AssetMenu";
-import { AssetMenuSlot, KeptAssetMenu } from "../../src/mods/BuildingMenu/KeptAssetMenu";
-import { RemoveVanillaAssetMenuComponent } from "../../src/mods/RemoveVanillaAssetMenu/RemoveVanillaAssetMenu";
+import { AssetMenu } from "../../src/mods/AssetMenu/AssetMenu";
+import { AssetMenuSlot, KeptAssetMenu } from "../../src/mods/AssetMenu/KeptAssetMenu";
+import { AssetMenuTakeover } from "../../src/mods/AssetMenuTakeover/AssetMenuTakeover";
 import {
   AssetMenuWidth$,
   BuildingCatalog$,
@@ -28,7 +28,7 @@ interface VanillaProps {
   children?: ReactNode;
 }
 const Vanilla = ({ label, children }: VanillaProps) => <div data-vanilla="true">{label}{children}</div>;
-const AssetMenuExtension = RemoveVanillaAssetMenuComponent(Vanilla as never) as unknown as (props: VanillaProps) => JSX.Element;
+const AssetMenuExtension = AssetMenuTakeover(Vanilla as never) as unknown as (props: VanillaProps) => JSX.Element;
 
 const ROADS = 11;
 const LISTED = [{ index: ROADS, name: "Roads" }];

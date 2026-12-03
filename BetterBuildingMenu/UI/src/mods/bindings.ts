@@ -104,7 +104,7 @@ export const SelectedAssetPacks$ = bindValue<ToolbarEntity[]>("toolbar", "select
 export const VanillaSelected$ = bindValue<boolean>("toolbar", "vanillaSelected", false);
 export const ModsSelected$ = bindValue<boolean>("toolbar", "modsSelected", false);
 // Upstream Find It's panel, when that mod is installed; the fallback covers its
-// absence. See buildingMenuMount for why we yield to it.
+// absence. See assetMenuMount for why we yield to it.
 export const FindItPanelShown$ = bindValue<boolean>(UPSTREAM_FINDIT_GROUP, UPSTREAM_SHOW_PANEL, false);
 
 /** Sends a command to the mod's C# side. */

@@ -1,13 +1,13 @@
 import { ModRegistrar, ModuleRegistryExtend } from "cs2/modding";
 import { VANILLA_MODULES, type VanillaModuleKey } from "game/vanillaModules";
 
-import { RemoveVanillaAssetMenuComponent } from "mods/RemoveVanillaAssetMenu/RemoveVanillaAssetMenu";
+import { AssetMenuTakeover } from "mods/AssetMenuTakeover/AssetMenuTakeover";
 import { ExtensionMenuComponent } from "mods/ExtensionMenu/ExtensionMenu";
 import { ToolOptionsVisibility } from "mods/ToolOptionsVisibility/ToolOptionsVisibility";
 import { ToolOptionsPanelRefresh } from "mods/ToolOptionsVisibility/ToolOptionsPanelRefresh";
 import { AssetMenuToolOptions } from "mods/AssetMenuToolOptions/AssetMenuToolOptions";
 
-import { KeptAssetMenu } from "mods/BuildingMenu/KeptAssetMenu";
+import { KeptAssetMenu } from "mods/AssetMenu/KeptAssetMenu";
 import { VanillaMenuWatcher } from "mods/VanillaMenuWatcher/VanillaMenuWatcher";
 import { VanillaToolbarWatcher } from "mods/VanillaMenuWatcher/VanillaToolbarWatcher";
 import { safeAppend, safeExtension } from "mods/ExtensionBoundary";
@@ -23,7 +23,7 @@ const register: ModRegistrar = (moduleRegistry) => {
   // MouseToolOptions, whose boundary is inside it (see below).
 
   // Replaces the asset grid.
-  extend("AssetMenu", safeExtension("AssetMenu", RemoveVanillaAssetMenuComponent));
+  extend("AssetMenu", safeExtension("AssetMenu", AssetMenuTakeover));
 
   // The panel a building with upgrades opens, which the game renders into the
   // same column as the asset menu above. Same shape of replacement, same

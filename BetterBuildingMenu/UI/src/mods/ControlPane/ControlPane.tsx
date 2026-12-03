@@ -12,7 +12,7 @@ import {
 } from "domain/buildingGroups";
 import { ChipRow } from "mods/ChipRow/ChipRow";
 import { FilterRail } from "mods/FilterRail/FilterRail";
-import { BuildingCatalogMetricFilters } from "mods/BuildingCatalog/BuildingCatalogMetricFilters";
+import { MetricFilters } from "mods/AssetMenuResults/MetricFilters";
 import { buildFilterChips, removableChipCount } from "domain/filterChips";
 import {
   SET_MODS_SELECTED_TRIGGER,
@@ -203,7 +203,7 @@ export const ControlPane = memo(function ControlPane() {
             facets={facets}
             metricsActive={countActiveMetricRanges(metricRangesFromState(metricRanges))}
             onToggleOption={toggleFacetOption}
-            renderMetrics={() => <BuildingCatalogMetricFilters />}
+            renderMetrics={() => <MetricFilters />}
           />
         </div>
       </div>

@@ -7,8 +7,8 @@ import { declarationsOf, everyDeclaration } from "./harness/compiledCss.ts";
 describe("the header buttons", () => {
   const toggle = declarationsOf("mods/ControlPaneToggle/controlPaneToggle.module.scss", ".toggle");
   const glyph = declarationsOf("mods/ControlPaneToggle/controlPaneToggle.module.scss", ".glyph");
-  const close = declarationsOf("mods/BuildingMenu/buildingMenuHeader.module.scss", ".menuClose");
-  const closeGlyph = declarationsOf("mods/BuildingMenu/buildingMenuHeader.module.scss", ".menuCloseGlyph");
+  const close = declarationsOf("mods/AssetMenu/assetMenuHeader.module.scss", ".menuClose");
+  const closeGlyph = declarationsOf("mods/AssetMenu/assetMenuHeader.module.scss", ".menuCloseGlyph");
 
   it("are the same size as the game's close button", () => {
     for (const button of [toggle, close]) {
@@ -20,7 +20,7 @@ describe("the header buttons", () => {
   it("leave their background to the round highlight theme, in every state", () => {
     const sheets: Array<[string, RegExp]> = [
       ["mods/ControlPaneToggle/controlPaneToggle.module.scss", /^\.toggle(\b|:)/],
-      ["mods/BuildingMenu/buildingMenuHeader.module.scss", /^\.menuClose(\b|:)/],
+      ["mods/AssetMenu/assetMenuHeader.module.scss", /^\.menuClose(\b|:)/],
     ];
     for (const [sheet, button] of sheets) {
       for (const { selectors, prop } of everyDeclaration(sheet)) {

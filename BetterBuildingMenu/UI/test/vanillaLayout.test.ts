@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { firstClassToken, setInlineStyle } from "../src/mods/BuildingMenu/vanillaLayoutPure.ts";
+import { firstClassToken, setInlineStyle } from "../src/mods/AssetMenu/vanillaLayoutPure.ts";
 
 const fake = (initial: Record<string, string> = {}) => {
   const removed: string[] = [];

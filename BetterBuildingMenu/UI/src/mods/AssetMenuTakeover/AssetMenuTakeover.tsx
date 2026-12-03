@@ -1,14 +1,14 @@
 import { useValue } from "cs2/api";
 import { game } from "cs2/bindings";
 import { ModuleRegistryExtend } from "cs2/modding";
-import { AssetMenuSlot, useKeptAssetMenuFailed } from "mods/BuildingMenu/KeptAssetMenu";
-import { shouldMountInAssetMenu } from "domain/buildingMenuMount";
+import { AssetMenuSlot, useKeptAssetMenuFailed } from "mods/AssetMenu/KeptAssetMenu";
+import { shouldMountInAssetMenu } from "domain/assetMenuMount";
 import { ownedMenuName, ownsSelectedMenu } from "domain/menuOwnership";
 import { toolbarEntityIndex } from "domain/toolbarEntity";
 import { currentMenuClaim } from "mods/menuClaim";
 import { FindItPanelShown$, OwnedAssetMenus$, OwnsCurrentMenu$, ReplaceVanillaBuildMenu$, SelectedAssetMenu$ } from "mods/bindings";
 
-export const RemoveVanillaAssetMenuComponent: ModuleRegistryExtend = (Component) => {
+export const AssetMenuTakeover: ModuleRegistryExtend = (Component) => {
   // I believe you should not put anything here.
   return function AssetMenuOrOurs(props) {
     const { children, ...otherProps } = props || {};
@@ -30,7 +30,7 @@ export const RemoveVanillaAssetMenuComponent: ModuleRegistryExtend = (Component)
 
     // When the toolbar's open menu is one we stand in for, we ARE the asset
     // menu rather than something drawn over the hole, so vanilla has no gap to
-    // redraw into. The condition lives in buildingMenuMount, where it is tested.
+    // redraw into. The condition lives in assetMenuMount, where it is tested.
     if (!keptMenuFailed && shouldMountInAssetMenu({ ownsCurrentMenu: ownsMenu, isPhotoMode, findItPanelShown })) {
       // onClose is the game's own menu close: it clears the toolbar selection,
       // so the asset menu goes with no vanilla grid behind it and the button unlit.

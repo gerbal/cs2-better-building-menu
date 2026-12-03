@@ -7,7 +7,7 @@ import { resetBindings, triggers } from "../harness/stubs/cs2-api";
 import { mountEach } from "../harness/mount";
 import { seed } from "../harness/seed";
 import { getAssetMenuAnchorKey, resetAssetMenuView, setAssetMenuAnchor, setAssetMenuView } from "../../src/domain/assetMenuViewStore";
-import { BuildingCatalogComponent } from "../../src/mods/BuildingCatalog/BuildingCatalog";
+import { AssetMenuResults } from "../../src/mods/AssetMenuResults/AssetMenuResults";
 import { CATALOG_WINDOW_STEP } from "../../src/domain/catalogWindow";
 import { groupDigits } from "../../src/domain/assetMenuMetricFormat";
 import { AssetMenuHeight$, AssetMenuWidth$, BuildingCatalog$ } from "../../src/mods/bindings";
@@ -29,7 +29,7 @@ describe("Load more", () => {
     // is a no-op there (AssetMenuState.LoadMoreTo).
     setAssetMenuView({ viewMode: "table" });
     seed(BuildingCatalog$, catalogPage([entry(1), entry(2)], { hasMore: true, totalCount: 403, limit: 300 }));
-    tree.mount(<BuildingCatalogComponent />);
+    tree.mount(<AssetMenuResults />);
 
     const button = tree.root.find((node) => node.props.className === "loadMore" && typeof node.props.onSelect === "function");
     act(() => button.props.onSelect());
@@ -48,7 +48,7 @@ describe("Load more", () => {
     setAssetMenuView({ viewMode: "table" });
     seed(AssetMenuHeight$, 420);
     seed(BuildingCatalog$, page40());
-    tree.mount(<BuildingCatalogComponent />);
+    tree.mount(<AssetMenuResults />);
 
     assert.equal(drawnRows(), 7);
   });
@@ -57,7 +57,7 @@ describe("Load more", () => {
     setAssetMenuView({ viewMode: "table" });
     seed(AssetMenuHeight$, 420);
     seed(BuildingCatalog$, page40());
-    tree.mount(<BuildingCatalogComponent />);
+    tree.mount(<AssetMenuResults />);
 
     act(() => loadMoreButton().props.onSelect());
 
@@ -77,7 +77,7 @@ describe("Load more", () => {
     seed(AssetMenuHeight$, 420);
     seed(BuildingCatalog$, page40());
     setAssetMenuAnchor(getAssetMenuAnchorKey({ list: "catalog", viewMode: "table", groupBy: "menuCategory" }), 31);
-    tree.mount(<BuildingCatalogComponent />);
+    tree.mount(<AssetMenuResults />);
 
     assert.equal(drawnRows(), 33);
   });
@@ -86,7 +86,7 @@ describe("Load more", () => {
     setAssetMenuView({ viewMode: "grid" });
     seed(AssetMenuHeight$, 420);
     seed(BuildingCatalog$, page40());
-    tree.mount(<BuildingCatalogComponent />);
+    tree.mount(<AssetMenuResults />);
 
     assert.equal(drawnRows(), 40);
   });
@@ -111,7 +111,7 @@ describe("a list cut short by the window's ceiling", () => {
 
   it("names the true total and how to see the rest, with nothing to load", () => {
     seed(BuildingCatalog$, catalogPage(five(), { hasMore: false, totalCount: 14876, limit: 2000 }));
-    tree.mount(<BuildingCatalogComponent />);
+    tree.mount(<AssetMenuResults />);
 
     assert.deepEqual(windowState().map(text), [`Showing 5 of ${groupDigits(14876)}`]);
     assert.equal(tree.root.findAll((node) => node.props.className === "loadMore" && typeof node.props.onSelect === "function").length, 0);
@@ -121,7 +121,7 @@ describe("a list cut short by the window's ceiling", () => {
 
   it("says nothing at the end of a list that holds every match", () => {
     seed(BuildingCatalog$, catalogPage(five(), { hasMore: false, totalCount: 5, limit: 2000 }));
-    tree.mount(<BuildingCatalogComponent />);
+    tree.mount(<AssetMenuResults />);
 
     assert.deepEqual(windowState(), []);
   });

@@ -5,14 +5,14 @@ import { act, create, type ReactTestRenderer } from "react-test-renderer";
 import { catalogPage } from "../harness/render";
 import { FakeElement, installFakeDom } from "../harness/fakeDom";
 import { seed } from "../harness/seed";
-import { AssetMenuSlot, KeptAssetMenu } from "../../src/mods/BuildingMenu/KeptAssetMenu";
-import { RemoveVanillaAssetMenuComponent } from "../../src/mods/RemoveVanillaAssetMenu/RemoveVanillaAssetMenu";
+import { AssetMenuSlot, KeptAssetMenu } from "../../src/mods/AssetMenu/KeptAssetMenu";
+import { AssetMenuTakeover } from "../../src/mods/AssetMenuTakeover/AssetMenuTakeover";
 import { AssetMenuWidth$, BuildingCatalog$, OwnsCurrentMenu$, ReplaceVanillaBuildMenu$ } from "../../src/mods/bindings";
 
 // A file of its own: a failed kept menu stays failed for the session, so nothing
 // after this in the same process would see it work.
 const Vanilla = ({ children }: { children?: ReactNode }) => <div data-vanilla="true">{children}</div>;
-const AssetMenuExtension = RemoveVanillaAssetMenuComponent(Vanilla as never) as unknown as () => JSX.Element;
+const AssetMenuExtension = AssetMenuTakeover(Vanilla as never) as unknown as () => JSX.Element;
 
 const originalError = console.error;
 const restoreDom = installFakeDom();

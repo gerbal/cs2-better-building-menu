@@ -10,7 +10,7 @@ import {
   resolveAssetDescription,
 } from "domain/assetMenuRowDetails";
 
-import styles from "./buildingCatalog.module.scss";
+import styles from "./assetMenuResults.module.scss";
 
 interface BuildingResultDetailsProps {
   entry: BuildingCatalogEntry;

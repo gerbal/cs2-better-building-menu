@@ -10,7 +10,7 @@ import { VANILLA_MODULES } from "../../src/game/vanillaModules";
 import { ASSET_MENU_TABLE_METRICS } from "../../src/domain/assetMenuLayout";
 import { BuildingGrid } from "../../src/mods/BuildingGrid/BuildingGrid";
 import { BuildingList } from "../../src/mods/BuildingList/BuildingList";
-import { TableView } from "../../src/mods/BuildingCatalog/TableView";
+import { TableView } from "../../src/mods/AssetMenuResults/TableView";
 import { MenuCategoryStrip } from "../../src/mods/MenuCategoryStrip/MenuCategoryStrip";
 import {
   AssetMenu$,
@@ -128,7 +128,7 @@ describe("the newly-unlocked mark's size", () => {
     ["mods/BuildingList/buildingList.module.scss", ".artwork .newMark", "8rem"],
     ["mods/BuildingList/buildingList.module.scss", ".artworkLarge .newMarkLarge", "10rem"],
     ["mods/BuildingList/buildingList.module.scss", ".iconPlaceholder .newMark", "8rem"],
-    ["mods/BuildingCatalog/buildingCatalog.module.scss", ".thumbnail .newMark", "15rem"],
+    ["mods/AssetMenuResults/assetMenuResults.module.scss", ".thumbnail .newMark", "15rem"],
     ["mods/MenuCategoryStrip/menuCategoryStrip.module.scss", ".tab .tabNewMark", "8rem"],
   ];
 

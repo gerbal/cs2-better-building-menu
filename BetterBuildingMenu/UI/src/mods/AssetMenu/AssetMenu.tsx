@@ -1,17 +1,17 @@
 import classNames from "classnames";
 
-import { BuildingCatalogComponent } from "mods/BuildingCatalog/BuildingCatalog";
+import { AssetMenuResults } from "mods/AssetMenuResults/AssetMenuResults";
 import { ControlPane } from "mods/ControlPane/ControlPane";
-import { BuildingMenuHeader } from "mods/BuildingMenu/BuildingMenuHeader";
+import { AssetMenuHeader } from "mods/AssetMenu/AssetMenuHeader";
 import { AssetMenuResizeHandle, useAssetMenuHeight } from "mods/AssetMenuResizeHandle/AssetMenuResizeHandle";
 import { AssetMenuWidthHandle, AssetMenuWidthReach, useAssetMenuWidthDrag } from "mods/AssetMenuWidthHandle/AssetMenuWidthHandle";
 import { VanillaTabBarHost } from "mods/VanillaTabBarHost/VanillaTabBarHost";
-import { useVanillaLayoutForAssetMenu } from "mods/BuildingMenu/vanillaLayout";
+import { useVanillaLayoutForAssetMenu } from "mods/AssetMenu/vanillaLayout";
 import { useAssetMenuLayout } from "mods/useAssetMenuLayout";
-import { useAssetMenuShown } from "mods/BuildingMenu/assetMenuShown";
+import { useAssetMenuShown } from "mods/AssetMenu/assetMenuShown";
 import { ASSET_MENU_WIDTH_HANDLE_REACH, catalogLayoutWidth } from "domain/assetMenuLayout";
 
-import styles from "mods/BuildingMenu/assetMenu.module.scss";
+import styles from "mods/AssetMenu/assetMenu.module.scss";
 import { vanillaClasses } from "game/vanillaModules";
 
 const AssetMenuTheme = vanillaClasses("assetMenuClasses");
@@ -25,7 +25,7 @@ export interface AssetMenuProps {
   /**
    * The game's own menu close, from the AssetMenu extension point. Optional, so
    * the asset menu still renders if the game mounts it without one; the X then
-   * does not draw. See BuildingMenuHeader.
+   * does not draw. See AssetMenuHeader.
    */
   onClose?: () => void;
 }
@@ -58,7 +58,7 @@ export const AssetMenu = ({ onClose }: AssetMenuProps) => {
         <div className={styles.toolContainer} style={{ width: menuWidth + "rem" }}>
           <AssetMenuResizeHandle active={isResizing} onBeginResize={beginResize} />
           <div className={styles.topBar}>
-            <BuildingMenuHeader small={headerWidth <= 685} large={headerWidth >= 850} onClose={onClose} />
+            <AssetMenuHeader small={headerWidth <= 685} large={headerWidth >= 850} onClose={onClose} />
             {/* Other mods' buttons: mounted only while shown, so their code
                 does not run behind a closed menu. */}
             {shown && <VanillaTabBarHost onClose={onClose} />}
@@ -67,7 +67,7 @@ export const AssetMenu = ({ onClose }: AssetMenuProps) => {
             className={classNames(styles.content, AssetMenuTheme.assetPanel)}
             style={{ height: `${catalogHeight}rem` }}
           >
-            <BuildingCatalogComponent />
+            <AssetMenuResults />
             <AssetMenuWidthHandle
               active={widthDrag.isResizing}
               hovered={widthDrag.isHovered}

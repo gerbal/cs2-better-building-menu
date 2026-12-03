@@ -3,7 +3,7 @@ import { beforeEach, describe, it } from "node:test";
 import { renderHtml, count } from "../harness/render";
 import { resetBindings } from "../harness/stubs/cs2-api";
 import { seed } from "../harness/seed";
-import { BuildingMenuHeader } from "../../src/mods/BuildingMenu/BuildingMenuHeader";
+import { AssetMenuHeader } from "../../src/mods/AssetMenu/AssetMenuHeader";
 import { AssetMenu$, CurrentSearch$ } from "../../src/mods/bindings";
 
 describe("the menu header", () => {
@@ -14,14 +14,14 @@ describe("the menu header", () => {
   });
 
   it("provides explicit labels for its icon actions", () => {
-    const html = renderHtml(<BuildingMenuHeader small={false} large={false} onClose={() => {}} />);
+    const html = renderHtml(<AssetMenuHeader small={false} large={false} onClose={() => {}} />);
 
     assert.match(html, /aria-label="Clear search"/);
     assert.match(html, /aria-label="Close"/);
   });
 
   it("hides every decorative image from assistive readers", () => {
-    const html = renderHtml(<BuildingMenuHeader small={false} large={false} onClose={() => {}} />);
+    const html = renderHtml(<AssetMenuHeader small={false} large={false} onClose={() => {}} />);
     const images = count(html, /<img /);
 
     assert.ok(images > 0, "expected the header to draw its icons");
@@ -30,7 +30,7 @@ describe("the menu header", () => {
 
   it("draws no close control when the game hands it no close", () => {
     // The asset menu must still render if the game ever mounts it without one.
-    const html = renderHtml(<BuildingMenuHeader small={false} large={false} />);
+    const html = renderHtml(<AssetMenuHeader small={false} large={false} />);
 
     assert.doesNotMatch(html, /aria-label="Close"/);
   });

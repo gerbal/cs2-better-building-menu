@@ -1,8 +1,8 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
-import { AssetMenu } from "mods/BuildingMenu/AssetMenu";
-import { AssetMenuShownContext } from "mods/BuildingMenu/assetMenuShown";
+import { AssetMenu } from "mods/AssetMenu/AssetMenu";
+import { AssetMenuShownContext } from "mods/AssetMenu/assetMenuShown";
 import { BuildingCatalog$ } from "mods/bindings";
 import { ExtensionBoundary } from "mods/ExtensionBoundary";
 import { createAssetMenuSlotStore, type AssetMenuSlot as Slot } from "domain/assetMenuSlot";
@@ -10,7 +10,7 @@ import { answersOpen, shownMenu } from "domain/keptMenus";
 import { createPanelFreeze, PanelFreezeContext, setPanelFrozen, type PanelFreeze } from "mods/panelValue";
 import { currentViewShape } from "mods/viewShape";
 
-import styles from "mods/BuildingMenu/assetMenu.module.scss";
+import styles from "mods/AssetMenu/assetMenu.module.scss";
 
 const slots = createAssetMenuSlotStore<HTMLElement>();
 

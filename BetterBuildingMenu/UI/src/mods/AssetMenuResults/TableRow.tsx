@@ -17,7 +17,7 @@ import { entryLabel, entryStateAttributes, entryStateWordOf } from "domain/build
 import { BuildingHoverCard, type HoverCardContext } from "mods/BuildingHoverCard/BuildingHoverCard";
 import { entryThumbnail, uniqueBadge, unlockMark, type UniqueBadgeClasses } from "mods/entryArtwork";
 import { BuildingResultDetails } from "./BuildingResultDetails";
-import styles from "./buildingCatalog.module.scss";
+import styles from "./assetMenuResults.module.scss";
 
 const UNIQUE_BADGE: UniqueBadgeClasses = { badge: styles.uniqueAsset, unique: styles.uniqueMark, alreadyBuilt: styles.alreadyBuilt };
 
