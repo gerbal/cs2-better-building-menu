@@ -76,7 +76,7 @@ describe("Load more", () => {
     setAssetMenuView({ viewMode: "table" });
     seed(AssetMenuHeight$, 420);
     seed(BuildingCatalog$, page40());
-    setAssetMenuAnchor(getAssetMenuAnchorKey({ list: "catalog", viewMode: "table", groupBy: "category" }), 31);
+    setAssetMenuAnchor(getAssetMenuAnchorKey({ list: "catalog", viewMode: "table", groupBy: "menuCategory" }), 31);
     tree.mount(<BuildingCatalogComponent />);
 
     assert.equal(drawnRows(), 33);

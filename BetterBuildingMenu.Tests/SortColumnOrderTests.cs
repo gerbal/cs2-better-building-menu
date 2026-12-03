@@ -42,7 +42,7 @@ namespace BetterBuildingMenu.Tests
 			string.Join(" / ", new[]
 			{
 				Order(new BuildingCatalogQuery(SortColumn: column!, Descending: descending, Limit: 100)),
-				Order(new BuildingCatalogQuery(SortColumn: column!, Descending: descending, Limit: 100, GroupBy: BuildingCatalogGrouping.Category)),
+				Order(new BuildingCatalogQuery(SortColumn: column!, Descending: descending, Limit: 100, GroupBy: BuildingCatalogGrouping.SubCategory)),
 				Order(new BuildingCatalogQuery(SortColumn: column!, Descending: descending, Limit: 100, SearchText: "a")),
 			});
 
@@ -72,7 +72,7 @@ namespace BetterBuildingMenu.Tests
 			return fixture switch
 			{
 				"set" => (Set, ""),
-				"set by category" => (Set, BuildingCatalogGrouping.Category),
+				"set by type" => (Set, BuildingCatalogGrouping.SubCategory),
 				// Default orders by the game's priority but judges a tie by name.
 				"priority only" => (new[] { plain with { UIOrder = 1 }, plain with { Id = 2, UIOrder = 9 } }, ""),
 				"name case only" => (new[] { plain, plain with { Id = 2, Name = "clinic" } }, ""),
@@ -85,50 +85,50 @@ namespace BetterBuildingMenu.Tests
 		}
 
 		[Theory]
-		[InlineData(null, false, "Zoo,Alley3,Beta,Market,TwinA,TwinB,Clinic,clinic,Depot,Alley10 / TwinA,TwinB,Zoo,Alley3,Beta,Alley10,Depot,Clinic,clinic,Market / Alley3,Alley10,Beta,Market,TwinA")]
-		[InlineData(null, true, "Alley10,Depot,Clinic,clinic,TwinA,TwinB,Market,Beta,Alley3,Zoo / TwinA,TwinB,Zoo,Alley10,Beta,Alley3,Depot,Clinic,clinic,Market / Alley10,Alley3,Beta,Market,TwinA")]
-		[InlineData("Default", false, "Zoo,Alley3,Beta,Market,TwinA,TwinB,Clinic,clinic,Depot,Alley10 / TwinA,TwinB,Zoo,Alley3,Beta,Alley10,Depot,Clinic,clinic,Market / Alley3,Alley10,Beta,Market,TwinA")]
-		[InlineData("Default", true, "Alley10,Depot,Clinic,clinic,TwinA,TwinB,Market,Beta,Alley3,Zoo / TwinA,TwinB,Zoo,Alley10,Beta,Alley3,Depot,Clinic,clinic,Market / Alley10,Alley3,Beta,Market,TwinA")]
-		[InlineData("default", false, "Zoo,Alley3,Beta,Market,TwinA,TwinB,Clinic,clinic,Depot,Alley10 / TwinA,TwinB,Zoo,Alley3,Beta,Alley10,Depot,Clinic,clinic,Market / Alley3,Alley10,Beta,Market,TwinA")]
-		[InlineData("default", true, "Alley10,Depot,Clinic,clinic,TwinA,TwinB,Market,Beta,Alley3,Zoo / TwinA,TwinB,Zoo,Alley10,Beta,Alley3,Depot,Clinic,clinic,Market / Alley10,Alley3,Beta,Market,TwinA")]
-		[InlineData("", false, "Zoo,Alley3,Beta,Market,TwinA,TwinB,Clinic,clinic,Depot,Alley10 / TwinA,TwinB,Zoo,Alley3,Beta,Alley10,Depot,Clinic,clinic,Market / Alley3,Alley10,Beta,Market,TwinA")]
-		[InlineData("", true, "Alley10,Depot,Clinic,clinic,TwinA,TwinB,Market,Beta,Alley3,Zoo / TwinA,TwinB,Zoo,Alley10,Beta,Alley3,Depot,Clinic,clinic,Market / Alley10,Alley3,Beta,Market,TwinA")]
-		[InlineData("  ", false, "Zoo,Alley3,Beta,Market,TwinA,TwinB,Clinic,clinic,Depot,Alley10 / TwinA,TwinB,Zoo,Alley3,Beta,Alley10,Depot,Clinic,clinic,Market / Alley3,Alley10,Beta,Market,TwinA")]
-		[InlineData("  ", true, "Alley10,Depot,Clinic,clinic,TwinA,TwinB,Market,Beta,Alley3,Zoo / TwinA,TwinB,Zoo,Alley10,Beta,Alley3,Depot,Clinic,clinic,Market / Alley10,Alley3,Beta,Market,TwinA")]
-		[InlineData("Name", false, "Alley3,Alley10,Beta,Clinic,clinic,Depot,Market,TwinA,TwinB,Zoo / TwinA,TwinB,Zoo,Alley3,Alley10,Beta,Depot,Clinic,clinic,Market / Alley3,Alley10,Beta,Market,TwinA")]
-		[InlineData("Name", true, "Zoo,TwinA,TwinB,Market,Depot,Clinic,clinic,Beta,Alley3,Alley10 / TwinA,TwinB,Zoo,Beta,Alley3,Alley10,Depot,Clinic,clinic,Market / Alley3,Alley10,Beta,Market,TwinA")]
-		[InlineData(" Name ", false, "Alley3,Alley10,Beta,Clinic,clinic,Depot,Market,TwinA,TwinB,Zoo / TwinA,TwinB,Zoo,Alley3,Alley10,Beta,Depot,Clinic,clinic,Market / Alley3,Alley10,Beta,Market,TwinA")]
-		[InlineData(" Name ", true, "Zoo,TwinA,TwinB,Market,Depot,Clinic,clinic,Beta,Alley3,Alley10 / TwinA,TwinB,Zoo,Beta,Alley3,Alley10,Depot,Clinic,clinic,Market / Alley3,Alley10,Beta,Market,TwinA")]
-		[InlineData("ConstructionCost", false, "Depot,TwinA,TwinB,Market,Clinic,clinic,Beta,Zoo,Alley3,Alley10 / TwinA,TwinB,Zoo,Beta,Alley3,Alley10,Depot,Clinic,clinic,Market / Alley3,Alley10,Beta,Market,TwinA")]
-		[InlineData("ConstructionCost", true, "Zoo,Clinic,clinic,Beta,TwinA,TwinB,Market,Depot,Alley3,Alley10 / TwinA,TwinB,Zoo,Beta,Alley3,Alley10,Depot,Clinic,clinic,Market / Alley3,Alley10,Beta,Market,TwinA")]
-		[InlineData("constructioncost", false, "Depot,TwinA,TwinB,Market,Clinic,clinic,Beta,Zoo,Alley3,Alley10 / TwinA,TwinB,Zoo,Beta,Alley3,Alley10,Depot,Clinic,clinic,Market / Alley3,Alley10,Beta,Market,TwinA")]
-		[InlineData("constructioncost", true, "Zoo,Clinic,clinic,Beta,TwinA,TwinB,Market,Depot,Alley3,Alley10 / TwinA,TwinB,Zoo,Beta,Alley3,Alley10,Depot,Clinic,clinic,Market / Alley3,Alley10,Beta,Market,TwinA")]
-		[InlineData("Cost", false, "Depot,TwinA,TwinB,Market,Clinic,clinic,Beta,Zoo,Alley3,Alley10 / TwinA,TwinB,Zoo,Beta,Alley3,Alley10,Depot,Clinic,clinic,Market / Alley3,Alley10,Beta,Market,TwinA")]
-		[InlineData("Cost", true, "Zoo,Clinic,clinic,Beta,TwinA,TwinB,Market,Depot,Alley3,Alley10 / TwinA,TwinB,Zoo,Beta,Alley3,Alley10,Depot,Clinic,clinic,Market / Alley3,Alley10,Beta,Market,TwinA")]
-		[InlineData("Upkeep", false, "Depot,Alley10,TwinA,TwinB,Market,Clinic,Beta,Zoo,clinic,Alley3 / TwinA,TwinB,Zoo,Alley10,Beta,Alley3,Depot,Clinic,clinic,Market / Alley10,Alley3,Beta,Market,TwinA")]
-		[InlineData("Upkeep", true, "Zoo,Clinic,Beta,TwinA,TwinB,Market,Alley10,Depot,clinic,Alley3 / TwinA,TwinB,Zoo,Beta,Alley10,Alley3,Depot,Clinic,clinic,Market / Alley10,Alley3,Beta,Market,TwinA")]
-		[InlineData("Workers", false, "Zoo,TwinA,TwinB,Depot,Clinic,clinic,Beta,Alley3,Market,Alley10 / TwinA,TwinB,Zoo,Beta,Alley3,Alley10,Depot,Clinic,clinic,Market / Alley3,Alley10,Beta,Market,TwinA")]
-		[InlineData("Workers", true, "Clinic,clinic,Beta,TwinA,TwinB,Depot,Zoo,Alley3,Market,Alley10 / TwinA,TwinB,Zoo,Beta,Alley3,Alley10,Depot,Clinic,clinic,Market / Alley3,Alley10,Beta,Market,TwinA")]
-		[InlineData("Capacity", false, "Zoo,Alley10,TwinA,TwinB,Market,Clinic,Beta,clinic,Alley3,Depot / TwinA,TwinB,Zoo,Alley10,Beta,Alley3,Depot,Clinic,clinic,Market / Alley10,Alley3,Beta,Market,TwinA")]
-		[InlineData("Capacity", true, "Clinic,Beta,TwinA,TwinB,Market,Zoo,Alley10,clinic,Alley3,Depot / TwinA,TwinB,Zoo,Beta,Alley10,Alley3,Depot,Clinic,clinic,Market / Alley10,Alley3,Beta,Market,TwinA")]
-		[InlineData("LotWidth", false, "Alley3,Depot,Alley10,Clinic,clinic,TwinA,TwinB,Beta,Market,Zoo / TwinA,TwinB,Zoo,Alley3,Alley10,Beta,Depot,Clinic,clinic,Market / Alley3,Alley10,Beta,Market,TwinA")]
-		[InlineData("LotWidth", true, "Zoo,Market,Clinic,clinic,TwinA,TwinB,Beta,Alley3,Depot,Alley10 / TwinA,TwinB,Zoo,Beta,Alley3,Alley10,Depot,Clinic,clinic,Market / Alley3,Alley10,Beta,Market,TwinA")]
-		[InlineData("LotDepth", false, "Alley3,Market,Alley10,TwinA,TwinB,Beta,Clinic,clinic,Zoo,Depot / TwinA,TwinB,Zoo,Alley3,Alley10,Beta,Depot,Clinic,clinic,Market / Alley3,Alley10,Beta,Market,TwinA")]
-		[InlineData("LotDepth", true, "Zoo,Depot,Clinic,clinic,TwinA,TwinB,Beta,Alley3,Market,Alley10 / TwinA,TwinB,Zoo,Beta,Alley3,Alley10,Depot,Clinic,clinic,Market / Alley3,Alley10,Beta,Market,TwinA")]
-		[InlineData("BuildingLevel", false, "Alley3,Depot,Alley10,Clinic,clinic,Beta,TwinA,TwinB,Market,Zoo / TwinA,TwinB,Zoo,Alley3,Alley10,Beta,Depot,Clinic,clinic,Market / Alley3,Alley10,Beta,Market,TwinA")]
-		[InlineData("BuildingLevel", true, "Zoo,TwinA,TwinB,Market,Clinic,clinic,Beta,Alley3,Depot,Alley10 / TwinA,TwinB,Zoo,Beta,Alley3,Alley10,Depot,Clinic,clinic,Market / Alley3,Alley10,Beta,Market,TwinA")]
-		[InlineData("HasParking", false, "Clinic,Alley3,Depot,Beta,Alley10,TwinA,TwinB,Market,clinic,Zoo / TwinA,TwinB,Zoo,Alley3,Beta,Alley10,Depot,Clinic,clinic,Market / Alley3,Alley10,Beta,Market,TwinA")]
-		[InlineData("HasParking", true, "Zoo,clinic,TwinA,TwinB,Market,Clinic,Alley3,Depot,Beta,Alley10 / TwinA,TwinB,Zoo,Alley3,Beta,Alley10,Depot,clinic,Clinic,Market / Alley3,Alley10,Beta,Market,TwinA")]
-		[InlineData("HASPARKING", false, "Clinic,Alley3,Depot,Beta,Alley10,TwinA,TwinB,Market,clinic,Zoo / TwinA,TwinB,Zoo,Alley3,Beta,Alley10,Depot,Clinic,clinic,Market / Alley3,Alley10,Beta,Market,TwinA")]
-		[InlineData("HASPARKING", true, "Zoo,clinic,TwinA,TwinB,Market,Clinic,Alley3,Depot,Beta,Alley10 / TwinA,TwinB,Zoo,Alley3,Beta,Alley10,Depot,clinic,Clinic,Market / Alley3,Alley10,Beta,Market,TwinA")]
-		[InlineData("Unknown", false, "Alley3,Alley10,Beta,Clinic,clinic,Depot,Market,TwinA,TwinB,Zoo / TwinA,TwinB,Zoo,Alley3,Alley10,Beta,Depot,Clinic,clinic,Market / Alley3,Alley10,Beta,Market,TwinA")]
-		[InlineData("Unknown", true, "Zoo,TwinA,TwinB,Market,Depot,Clinic,clinic,Beta,Alley3,Alley10 / TwinA,TwinB,Zoo,Beta,Alley3,Alley10,Depot,Clinic,clinic,Market / Alley3,Alley10,Beta,Market,TwinA")]
+		[InlineData(null, false, "Zoo,Alley3,Beta,Market,TwinA,TwinB,Clinic,clinic,Depot,Alley10 / Market,TwinA,TwinB,Clinic,clinic,Alley3,Beta,Alley10,Depot,Zoo / Alley3,Alley10,Beta,Market,TwinA")]
+		[InlineData(null, true, "Alley10,Depot,Clinic,clinic,TwinA,TwinB,Market,Beta,Alley3,Zoo / TwinA,TwinB,Market,Clinic,clinic,Alley10,Beta,Alley3,Depot,Zoo / Alley10,Alley3,Beta,Market,TwinA")]
+		[InlineData("Default", false, "Zoo,Alley3,Beta,Market,TwinA,TwinB,Clinic,clinic,Depot,Alley10 / Market,TwinA,TwinB,Clinic,clinic,Alley3,Beta,Alley10,Depot,Zoo / Alley3,Alley10,Beta,Market,TwinA")]
+		[InlineData("Default", true, "Alley10,Depot,Clinic,clinic,TwinA,TwinB,Market,Beta,Alley3,Zoo / TwinA,TwinB,Market,Clinic,clinic,Alley10,Beta,Alley3,Depot,Zoo / Alley10,Alley3,Beta,Market,TwinA")]
+		[InlineData("default", false, "Zoo,Alley3,Beta,Market,TwinA,TwinB,Clinic,clinic,Depot,Alley10 / Market,TwinA,TwinB,Clinic,clinic,Alley3,Beta,Alley10,Depot,Zoo / Alley3,Alley10,Beta,Market,TwinA")]
+		[InlineData("default", true, "Alley10,Depot,Clinic,clinic,TwinA,TwinB,Market,Beta,Alley3,Zoo / TwinA,TwinB,Market,Clinic,clinic,Alley10,Beta,Alley3,Depot,Zoo / Alley10,Alley3,Beta,Market,TwinA")]
+		[InlineData("", false, "Zoo,Alley3,Beta,Market,TwinA,TwinB,Clinic,clinic,Depot,Alley10 / Market,TwinA,TwinB,Clinic,clinic,Alley3,Beta,Alley10,Depot,Zoo / Alley3,Alley10,Beta,Market,TwinA")]
+		[InlineData("", true, "Alley10,Depot,Clinic,clinic,TwinA,TwinB,Market,Beta,Alley3,Zoo / TwinA,TwinB,Market,Clinic,clinic,Alley10,Beta,Alley3,Depot,Zoo / Alley10,Alley3,Beta,Market,TwinA")]
+		[InlineData("  ", false, "Zoo,Alley3,Beta,Market,TwinA,TwinB,Clinic,clinic,Depot,Alley10 / Market,TwinA,TwinB,Clinic,clinic,Alley3,Beta,Alley10,Depot,Zoo / Alley3,Alley10,Beta,Market,TwinA")]
+		[InlineData("  ", true, "Alley10,Depot,Clinic,clinic,TwinA,TwinB,Market,Beta,Alley3,Zoo / TwinA,TwinB,Market,Clinic,clinic,Alley10,Beta,Alley3,Depot,Zoo / Alley10,Alley3,Beta,Market,TwinA")]
+		[InlineData("Name", false, "Alley3,Alley10,Beta,Clinic,clinic,Depot,Market,TwinA,TwinB,Zoo / Market,TwinA,TwinB,Clinic,clinic,Alley3,Alley10,Beta,Depot,Zoo / Alley3,Alley10,Beta,Market,TwinA")]
+		[InlineData("Name", true, "Zoo,TwinA,TwinB,Market,Depot,Clinic,clinic,Beta,Alley3,Alley10 / TwinA,TwinB,Market,Clinic,clinic,Beta,Alley3,Alley10,Depot,Zoo / Alley3,Alley10,Beta,Market,TwinA")]
+		[InlineData(" Name ", false, "Alley3,Alley10,Beta,Clinic,clinic,Depot,Market,TwinA,TwinB,Zoo / Market,TwinA,TwinB,Clinic,clinic,Alley3,Alley10,Beta,Depot,Zoo / Alley3,Alley10,Beta,Market,TwinA")]
+		[InlineData(" Name ", true, "Zoo,TwinA,TwinB,Market,Depot,Clinic,clinic,Beta,Alley3,Alley10 / TwinA,TwinB,Market,Clinic,clinic,Beta,Alley3,Alley10,Depot,Zoo / Alley3,Alley10,Beta,Market,TwinA")]
+		[InlineData("ConstructionCost", false, "Depot,TwinA,TwinB,Market,Clinic,clinic,Beta,Zoo,Alley3,Alley10 / TwinA,TwinB,Market,Clinic,clinic,Beta,Alley3,Alley10,Depot,Zoo / Alley3,Alley10,Beta,Market,TwinA")]
+		[InlineData("ConstructionCost", true, "Zoo,Clinic,clinic,Beta,TwinA,TwinB,Market,Depot,Alley3,Alley10 / TwinA,TwinB,Market,Clinic,clinic,Beta,Alley3,Alley10,Depot,Zoo / Alley3,Alley10,Beta,Market,TwinA")]
+		[InlineData("constructioncost", false, "Depot,TwinA,TwinB,Market,Clinic,clinic,Beta,Zoo,Alley3,Alley10 / TwinA,TwinB,Market,Clinic,clinic,Beta,Alley3,Alley10,Depot,Zoo / Alley3,Alley10,Beta,Market,TwinA")]
+		[InlineData("constructioncost", true, "Zoo,Clinic,clinic,Beta,TwinA,TwinB,Market,Depot,Alley3,Alley10 / TwinA,TwinB,Market,Clinic,clinic,Beta,Alley3,Alley10,Depot,Zoo / Alley3,Alley10,Beta,Market,TwinA")]
+		[InlineData("Cost", false, "Depot,TwinA,TwinB,Market,Clinic,clinic,Beta,Zoo,Alley3,Alley10 / TwinA,TwinB,Market,Clinic,clinic,Beta,Alley3,Alley10,Depot,Zoo / Alley3,Alley10,Beta,Market,TwinA")]
+		[InlineData("Cost", true, "Zoo,Clinic,clinic,Beta,TwinA,TwinB,Market,Depot,Alley3,Alley10 / TwinA,TwinB,Market,Clinic,clinic,Beta,Alley3,Alley10,Depot,Zoo / Alley3,Alley10,Beta,Market,TwinA")]
+		[InlineData("Upkeep", false, "Depot,Alley10,TwinA,TwinB,Market,Clinic,Beta,Zoo,clinic,Alley3 / TwinA,TwinB,Market,Clinic,clinic,Alley10,Beta,Alley3,Depot,Zoo / Alley10,Alley3,Beta,Market,TwinA")]
+		[InlineData("Upkeep", true, "Zoo,Clinic,Beta,TwinA,TwinB,Market,Alley10,Depot,clinic,Alley3 / TwinA,TwinB,Market,Clinic,clinic,Beta,Alley10,Alley3,Depot,Zoo / Alley10,Alley3,Beta,Market,TwinA")]
+		[InlineData("Workers", false, "Zoo,TwinA,TwinB,Depot,Clinic,clinic,Beta,Alley3,Market,Alley10 / TwinA,TwinB,Market,Clinic,clinic,Beta,Alley3,Alley10,Depot,Zoo / Alley3,Alley10,Beta,Market,TwinA")]
+		[InlineData("Workers", true, "Clinic,clinic,Beta,TwinA,TwinB,Depot,Zoo,Alley3,Market,Alley10 / TwinA,TwinB,Market,Clinic,clinic,Beta,Alley3,Alley10,Depot,Zoo / Alley3,Alley10,Beta,Market,TwinA")]
+		[InlineData("Capacity", false, "Zoo,Alley10,TwinA,TwinB,Market,Clinic,Beta,clinic,Alley3,Depot / TwinA,TwinB,Market,Clinic,clinic,Alley10,Beta,Alley3,Depot,Zoo / Alley10,Alley3,Beta,Market,TwinA")]
+		[InlineData("Capacity", true, "Clinic,Beta,TwinA,TwinB,Market,Zoo,Alley10,clinic,Alley3,Depot / TwinA,TwinB,Market,Clinic,clinic,Beta,Alley10,Alley3,Depot,Zoo / Alley10,Alley3,Beta,Market,TwinA")]
+		[InlineData("LotWidth", false, "Alley3,Depot,Alley10,Clinic,clinic,TwinA,TwinB,Beta,Market,Zoo / TwinA,TwinB,Market,Clinic,clinic,Alley3,Alley10,Beta,Depot,Zoo / Alley3,Alley10,Beta,Market,TwinA")]
+		[InlineData("LotWidth", true, "Zoo,Market,Clinic,clinic,TwinA,TwinB,Beta,Alley3,Depot,Alley10 / Market,TwinA,TwinB,Clinic,clinic,Beta,Alley3,Alley10,Depot,Zoo / Alley3,Alley10,Beta,Market,TwinA")]
+		[InlineData("LotDepth", false, "Alley3,Market,Alley10,TwinA,TwinB,Beta,Clinic,clinic,Zoo,Depot / Market,TwinA,TwinB,Clinic,clinic,Alley3,Alley10,Beta,Depot,Zoo / Alley3,Alley10,Beta,Market,TwinA")]
+		[InlineData("LotDepth", true, "Zoo,Depot,Clinic,clinic,TwinA,TwinB,Beta,Alley3,Market,Alley10 / TwinA,TwinB,Market,Clinic,clinic,Beta,Alley3,Alley10,Depot,Zoo / Alley3,Alley10,Beta,Market,TwinA")]
+		[InlineData("BuildingLevel", false, "Alley3,Depot,Alley10,Clinic,clinic,Beta,TwinA,TwinB,Market,Zoo / TwinA,TwinB,Market,Clinic,clinic,Alley3,Alley10,Beta,Depot,Zoo / Alley3,Alley10,Beta,Market,TwinA")]
+		[InlineData("BuildingLevel", true, "Zoo,TwinA,TwinB,Market,Clinic,clinic,Beta,Alley3,Depot,Alley10 / TwinA,TwinB,Market,Clinic,clinic,Beta,Alley3,Alley10,Depot,Zoo / Alley3,Alley10,Beta,Market,TwinA")]
+		[InlineData("HasParking", false, "Clinic,Alley3,Depot,Beta,Alley10,TwinA,TwinB,Market,clinic,Zoo / TwinA,TwinB,Market,Clinic,clinic,Alley3,Beta,Alley10,Depot,Zoo / Alley3,Alley10,Beta,Market,TwinA")]
+		[InlineData("HasParking", true, "Zoo,clinic,TwinA,TwinB,Market,Clinic,Alley3,Depot,Beta,Alley10 / TwinA,TwinB,Market,clinic,Clinic,Alley3,Beta,Alley10,Depot,Zoo / Alley3,Alley10,Beta,Market,TwinA")]
+		[InlineData("HASPARKING", false, "Clinic,Alley3,Depot,Beta,Alley10,TwinA,TwinB,Market,clinic,Zoo / TwinA,TwinB,Market,Clinic,clinic,Alley3,Beta,Alley10,Depot,Zoo / Alley3,Alley10,Beta,Market,TwinA")]
+		[InlineData("HASPARKING", true, "Zoo,clinic,TwinA,TwinB,Market,Clinic,Alley3,Depot,Beta,Alley10 / TwinA,TwinB,Market,clinic,Clinic,Alley3,Beta,Alley10,Depot,Zoo / Alley3,Alley10,Beta,Market,TwinA")]
+		[InlineData("Unknown", false, "Alley3,Alley10,Beta,Clinic,clinic,Depot,Market,TwinA,TwinB,Zoo / Market,TwinA,TwinB,Clinic,clinic,Alley3,Alley10,Beta,Depot,Zoo / Alley3,Alley10,Beta,Market,TwinA")]
+		[InlineData("Unknown", true, "Zoo,TwinA,TwinB,Market,Depot,Clinic,clinic,Beta,Alley3,Alley10 / TwinA,TwinB,Market,Clinic,clinic,Beta,Alley3,Alley10,Depot,Zoo / Alley3,Alley10,Beta,Market,TwinA")]
 		public void EachColumnOrdersTheSetBothWays(string? column, bool descending, string expected) =>
 			Assert.Equal(expected, OrderOf(column, descending));
 
 		[Theory]
 		[InlineData("set", "Default,default,Name,ConstructionCost,Cost,Upkeep,Workers,Capacity,LotWidth,LotDepth,BuildingLevel,HasParking,Unknown,''")]
-		[InlineData("set by category", "Default,default,Name,ConstructionCost,Cost,Upkeep,Workers,Capacity,LotWidth,LotDepth,BuildingLevel,Unknown,''")]
+		[InlineData("set by type", "Default,default,Name,ConstructionCost,Cost,Upkeep,Workers,Capacity,LotWidth,LotDepth,BuildingLevel,HasParking,Unknown,''")]
 		[InlineData("priority only", "")]
 		[InlineData("name case only", "Default,default,Name,Unknown,''")]
 		[InlineData("category case only", "")]

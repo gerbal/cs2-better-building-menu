@@ -24,7 +24,6 @@ export type SortColumn = (typeof SORT_COLUMNS)[number];
 /** BuildingCatalogGrouping.Dimensions, in the picker's order. */
 export const GROUP_DIMENSION_IDS = [
   "menuCategory",
-  "category",
   "subCategory",
   "role",
   "vehicle",

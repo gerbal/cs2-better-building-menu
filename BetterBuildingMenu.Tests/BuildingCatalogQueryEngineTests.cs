@@ -834,13 +834,13 @@ public sealed class BuildingCatalogQueryEngineTests
         // Grouping is the primary key; relevance only reorders within it.
         var entries = new[]
         {
-            SampleEntries[0] with { Id = 1, Name = "Clinic", Category = "ServiceBuildings" },
-            SampleEntries[0] with { Id = 2, Name = "Old Clinic", Category = "Buildings" },
+            SampleEntries[0] with { Id = 1, Name = "Clinic", SubCategory = "ServiceBuildings_Health" },
+            SampleEntries[0] with { Id = 2, Name = "Old Clinic", SubCategory = "Buildings_Residential" },
         };
 
         BuildingCatalogPage page = BuildingCatalogQueryEngine.Query(
             entries,
-            new BuildingCatalogQuery(SearchText: "clinic", GroupBy: "category"));
+            new BuildingCatalogQuery(SearchText: "clinic", GroupBy: "subCategory"));
 
         Assert.Equal(new[] { 2, 1 }, page.Items.Select(e => e.Id).ToArray());
     }
@@ -851,13 +851,13 @@ public sealed class BuildingCatalogQueryEngineTests
         // Grouping puts Old Clinic's group first; Enter should still arm Clinic.
         var entries = new[]
         {
-            SampleEntries[0] with { Id = 1, Name = "Clinic", Category = "ServiceBuildings" },
-            SampleEntries[0] with { Id = 2, Name = "Old Clinic", Category = "Buildings" },
+            SampleEntries[0] with { Id = 1, Name = "Clinic", SubCategory = "ServiceBuildings_Health" },
+            SampleEntries[0] with { Id = 2, Name = "Old Clinic", SubCategory = "Buildings_Residential" },
         };
 
         BuildingCatalogPage page = BuildingCatalogQueryEngine.Query(
             entries,
-            new BuildingCatalogQuery(SearchText: "clinic", GroupBy: "category"));
+            new BuildingCatalogQuery(SearchText: "clinic", GroupBy: "subCategory"));
 
         Assert.Equal(2, page.Items[0].Id);
         Assert.Equal(1, page.BestMatchId);
@@ -869,12 +869,12 @@ public sealed class BuildingCatalogQueryEngineTests
         // 120 weaker matches fill the first group past the window; the exact match
         // sits in a later group that the first page never reaches.
         var weaker = Enumerable.Range(100, 120)
-            .Select(id => SampleEntries[0] with { Id = id, Name = $"Parking Lot {id}", Category = "Buildings" });
-        var exact = SampleEntries[0] with { Id = 1, Name = "Parking", Category = "ServiceBuildings" };
+            .Select(id => SampleEntries[0] with { Id = id, Name = $"Parking Lot {id}", SubCategory = "Buildings_Residential" });
+        var exact = SampleEntries[0] with { Id = 1, Name = "Parking", SubCategory = "ServiceBuildings_Health" };
 
         BuildingCatalogPage page = BuildingCatalogQueryEngine.Query(
             weaker.Append(exact),
-            new BuildingCatalogQuery(SearchText: "parking", GroupBy: "category", Limit: 100));
+            new BuildingCatalogQuery(SearchText: "parking", GroupBy: "subCategory", Limit: 100));
 
         Assert.DoesNotContain(page.Items, e => e.Id == 1);
         Assert.Equal(1, page.BestMatchId);
@@ -888,13 +888,13 @@ public sealed class BuildingCatalogQueryEngineTests
         // what was meant — the tie-break the ordering within a group uses.
         var entries = new[]
         {
-            SampleEntries[0] with { Id = 1, Name = "Medical Clinic", Category = "Buildings" },
-            SampleEntries[0] with { Id = 2, Name = "Old Clinic", Category = "ServiceBuildings" },
+            SampleEntries[0] with { Id = 1, Name = "Medical Clinic", SubCategory = "Buildings_Residential" },
+            SampleEntries[0] with { Id = 2, Name = "Old Clinic", SubCategory = "ServiceBuildings_Health" },
         };
 
         BuildingCatalogPage page = BuildingCatalogQueryEngine.Query(
             entries,
-            new BuildingCatalogQuery(SearchText: "clinic", GroupBy: "category"));
+            new BuildingCatalogQuery(SearchText: "clinic", GroupBy: "subCategory"));
 
         Assert.Equal(2, page.BestMatchId);
     }

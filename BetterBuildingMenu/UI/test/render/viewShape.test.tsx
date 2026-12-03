@@ -55,6 +55,6 @@ describe("what the catalog is drawn as", () => {
   it("groups by category until C# says", () => {
     seed(BuildingCatalogGroupBy$, "");
 
-    for (const shape of read()) assert.equal(shape.groupBy, "category");
+    for (const shape of read()) assert.equal(shape.groupBy, "menuCategory");
   });
 });
