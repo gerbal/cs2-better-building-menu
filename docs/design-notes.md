@@ -457,6 +457,9 @@ marks under it. That way the toolbar button stops pipping a menu the player has 
 
 Removing them used to lose them: nothing in the asset menu said what had just unlocked. The
 cleared assets are now handed to `UnlockMarks`, which keeps them for the rest of the visit.
+An unlock that lands while the menu is open is collected the same way, on the frame after the
+index moves: the game adds its highlights through the end-frame barrier, so they are not there
+in the unlock's own frame (`UnlockHighlightWatch`).
 They retire when the player leaves the menu, by closing it or opening another. That is when
 vanilla would have dropped them, since the asset menu always opens a menu on its All view.
 

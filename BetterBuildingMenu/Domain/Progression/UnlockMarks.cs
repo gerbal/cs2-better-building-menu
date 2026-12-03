@@ -12,7 +12,8 @@ namespace BetterBuildingMenu.Domain
 	/// The game marks an unlock with UIHighlight on the asset, its category and its menu, and
 	/// drops the asset's marks once the player's selection leaves that category. The asset menu
 	/// shows a menu whole, so opening it clears the game's marks (ClearVanillaMenuHighlights)
-	/// and hands them here instead: they stay drawn while the player is in that menu and go
+	/// and hands them here instead, as it does for an unlock that lands while the menu is open
+	/// (<see cref="UnlockHighlightWatch"/>): they stay drawn while the player is in that menu and go
 	/// when the player leaves it, which is when vanilla would have dropped them. Held in memory
 	/// only, as the asset menu reads them; a load starts with none.
 	/// </remarks>

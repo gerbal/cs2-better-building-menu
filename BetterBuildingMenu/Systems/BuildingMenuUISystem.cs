@@ -405,6 +405,7 @@ namespace BetterBuildingMenu.Systems
 				Mod.Log.Error(ex, $"Asset menu {stage} failed; it is skipped each frame it fails"));
 
 			frame.Add("content toggle", SettleContentToggle);
+			frame.Add("unlock marks", CollectUnlocksWhileShown);
 			frame.Add("catalog refresh", RefreshCatalogWhenDue);
 			frame.Add("extension menu", RefreshExtensionMenu);
 			frame.Add("selection hand-off", HandSelectionToTheGame);

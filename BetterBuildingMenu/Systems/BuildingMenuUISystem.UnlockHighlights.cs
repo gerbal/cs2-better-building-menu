@@ -113,6 +113,19 @@ namespace BetterBuildingMenu.Systems
 			_AssetMenuNewUnlockCategories.Value = _unlockMarks.ShownCategories();
 		}
 
+		/// <summary>
+		/// Collects what was unlocked under the shown menu since it opened, once the game has
+		/// highlighted it. See <see cref="UnlockHighlightWatch"/>.
+		/// </summary>
+		private void CollectUnlocksWhileShown()
+		{
+			if (_unlockHighlightWatch.ShouldCollect(_unlockMarks.ShownMenu is not null, _indexer.Generation)
+				&& _unlockMarks.ShownMenu is { } menu)
+			{
+				ShowUnlockMarks(menu, ClearVanillaMenuHighlights(menu));
+			}
+		}
+
 		/// <summary>Removes one highlight, reporting whether there was one.</summary>
 		private int Unmark(Entity entity)
 		{
@@ -163,6 +176,7 @@ namespace BetterBuildingMenu.Systems
 		private Colossal.UI.Binding.RawMapBinding<Entity>? _assetCategoriesBinding;
 		private readonly LogOnce _toolbarFieldWarnings = new();
 		private readonly UnlockMarks _unlockMarks = new();
+		private readonly UnlockHighlightWatch _unlockHighlightWatch = new();
 		private int _publishedUnlockMarks;
 	}
 }
