@@ -470,8 +470,11 @@ namespace BetterBuildingMenu.Services
 		/// The category tabs are pipped by the category the game files an asset under, and no
 		/// tier or branch id is ever one of those, so these tabs need their own answer. Each tab
 		/// is matched as the query matches it once chosen (StripMatches, the school level), over
-		/// the menu the strip counts, so a tab cannot pip over a list that lacks the asset. Only
-		/// the tabs this view draws are named.
+		/// the menu the strip counts, so a tab cannot pip over a list that lacks the asset. The
+		/// answer can name a tab the strip does not draw: StripTabs is filled whenever there is a
+		/// strip axis, including on a menu that draws its categories and expands one. The strip
+		/// only looks up the ids it draws, so such a name is never shown; it does not mean a drawn
+		/// tab holds the asset.
 		/// </remarks>
 		public string[] TabsHolding(IReadOnlyCollection<int> ids)
 		{

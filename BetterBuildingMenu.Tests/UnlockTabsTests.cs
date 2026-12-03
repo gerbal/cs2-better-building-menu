@@ -119,12 +119,18 @@ namespace BetterBuildingMenu.Tests
 		public void NothingNewNamesNoTab()
 		{
 			var view = new CatalogView(
-				new[] { School(1, "EducationEducation", 1), School(2, "EducationEducation", 2) },
+				new[]
+				{
+					School(1, "EducationEducation", 1),
+					School(2, "EducationEducation", 2),
+					E(9, "Parks", "ParksParks") with { EducationLevel = 2 },
+				},
 				new BuildingCatalogQuery(UiMenu: "Education"));
 
 			Assert.Empty(view.TabsHolding(Array.Empty<int>()));
-			// Marked in another menu: not this strip's to pip.
-			Assert.Empty(view.TabsHolding(new[] { 99 }));
+			// Marked in another menu, though it would match this strip's level 2: not this
+			// strip's to pip.
+			Assert.Empty(view.TabsHolding(new[] { 9 }));
 		}
 	}
 }
