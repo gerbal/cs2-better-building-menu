@@ -44,6 +44,8 @@ export const BuildingCatalogMetricBounds$ = bindValue<AssetMenuMetricRangeState 
 /** The prefab the game has armed, drawn so the screen says what is about to be placed. */
 export const ActivePrefabId$ = bindValue<number>(mod.id, "ActivePrefabId", 0);
 export const AssetMenuMilestones$ = bindValue<string[]>(mod.id, "AssetMenuMilestones", []);
+/** The game's own binding (MilestoneUISystem): the milestone the city has reached. */
+export const AchievedMilestone$ = bindValue<number>("milestone", "achievedMilestone", 0);
 
 // --- The menu and its strip -------------------------------------------------
 

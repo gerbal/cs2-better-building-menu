@@ -13,7 +13,7 @@ import { useNumberSeparators } from "bindings/gameSettings";
 import { overflowsBox } from "domain/layout/measuredFit";
 import { useSettledMeasure } from "ui/useSettledMeasure";
 import styles from "./buildingHoverCard.module.scss";
-import { AssetMenuMilestones$ } from "bindings/bindings";
+import { AchievedMilestone$, AssetMenuMilestones$ } from "bindings/bindings";
 
 export interface HoverCardContext extends HoverCardLineContext {
   /**
@@ -37,11 +37,13 @@ export const useHoverCardContext = (): HoverCardContext => {
   // this context exists rather than each card reading its own.
   const separators = useNumberSeparators();
   const milestoneNames = useValue(AssetMenuMilestones$) ?? NO_MILESTONE_NAMES;
+  const achievedMilestone = useValue(AchievedMilestone$) ?? 0;
 
   // One object until one of these changes, so the rows it is handed to can skip
   // a render; translate holds still until the language changes.
   return useMemo(() => ({
     milestoneNames,
+    achievedMilestone,
     // Clamped here, not in the resolver: the expanded table row shows the same
     // description where there is room for all of it, and shortening it there
     // would be the card dictating to the table.
@@ -52,7 +54,7 @@ export const useHoverCardContext = (): HoverCardContext => {
     translateFact: translate,
     separators,
     labels: hoverCardLabels(translate),
-  }), [translate, separators, milestoneNames]);
+  }), [translate, separators, milestoneNames, achievedMilestone]);
 };
 
 /** Gives a card line the whole row once it is drawn too long for its half; one for every line. */

@@ -60,12 +60,17 @@ export interface UnlockableEntry extends LockableEntry {
 /**
  * Everything the player is waiting on, one condition per entry so they are
  * countable at a glance; milestone leads because it is the coarsest gate.
- * Falls back to the bare locked word rather than invent a reason we lack.
+ * Falls back to the bare locked word rather than invent a reason we lack. *
+ * A milestone the city has already reached is not waited on, so it is left
+ * out: an asset still locked behind a development-tree node keeps its
+ * milestone (the index treats it as permanent, for grouping), and naming it
+ * here read as "you still need Tiny Village" after the player had it.
  */
 export function listLockConditions(
   entry: UnlockableEntry | null | undefined,
   milestoneNames: readonly string[] | null | undefined,
-  lockedWord: string
+  lockedWord: string,
+  achievedMilestone = 0
 ): string[] {
   if (!isEntryLocked(entry)) {
     return [];
@@ -73,7 +78,7 @@ export function listLockConditions(
 
   const conditions: string[] = [];
   const milestone = entry?.unlockMilestone ?? 0;
-  const milestoneName = milestone > 0 ? milestoneNames?.[milestone] : undefined;
+  const milestoneName = milestone > 0 && milestone > achievedMilestone ? milestoneNames?.[milestone] : undefined;
 
   if (milestoneName) {
     conditions.push(milestoneName);

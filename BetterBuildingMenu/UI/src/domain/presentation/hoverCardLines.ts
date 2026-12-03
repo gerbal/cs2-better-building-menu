@@ -52,6 +52,8 @@ export interface HoverCardLabels {
 /** What the lines need from the city and the language, resolved once per list. */
 export interface HoverCardLineContext {
   milestoneNames: string[];
+  /** The city's current milestone, so a reached one is not listed as a requirement. */
+  achievedMilestone?: number;
   separators: NumberSeparators;
   /** The game's word for a LeisureType, resolved where translate lives. */
   leisureName: (leisureType: string | null | undefined) => string;
@@ -121,7 +123,7 @@ export function hoverCardLabels(translate: Translate): HoverCardLabels {
 
 /** Every line the building earns, in card order, uncapped. */
 function hoverCardLines(entry: BuildingCatalogEntry, context: HoverCardLineContext): TileTooltipLine[] {
-  const { milestoneNames, separators, labels, leisureName, translateFact } = context;
+  const { milestoneNames, achievedMilestone, separators, labels, leisureName, translateFact } = context;
 
   const cost = formatBuildingMetric(entry.constructionCost, "cost", separators, entry.costIsPerDistance);
   const upkeep = formatBuildingMetric(entry.upkeep, "upkeep", separators, entry.costIsPerDistance);
@@ -177,7 +179,7 @@ function hoverCardLines(entry: BuildingCatalogEntry, context: HoverCardLineConte
       // Every condition, one per line. A signature building can sit behind a
       // milestone, a tech node and a zone target at once.
       value: labels.lockedValue,
-      values: listLockConditions(entry, milestoneNames, labels.lockedValue),
+      values: listLockConditions(entry, milestoneNames, labels.lockedValue, achievedMilestone),
       tone: "warn",
     },
     // Beside locked and for the same reason: it changes what the rest of the

@@ -1,5 +1,18 @@
 [
   {
+    "Stable": false,
+    "Version": "0.2.11",
+    "Date": "2026-12-03",
+    "ChangeGroups": [
+      {
+        "Name": "Fixed",
+        "Changes": [
+          "A locked asset's hover card no longer lists a milestone your city has already reached under Requires. After Tiny Village, the Hospital asked for Tiny Village as well as the tech node it was really waiting on."
+        ]
+      }
+    ]
+  },
+  {
     "Stable": true,
     "Version": "0.2.10",
     "Date": "2026-12-03",

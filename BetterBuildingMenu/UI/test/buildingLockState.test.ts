@@ -93,6 +93,25 @@ describe("lock conditions", () => {
     assert.deepEqual(listLockConditions({ isLocked: true }, names, "Locked"), ["Locked"]);
   });
 
+  it("leaves out a milestone the city has already reached", () => {
+    // The Hospital after Tiny Village: still locked, but only by its tech node.
+    // Naming the reached milestone read as "you still need Tiny Village".
+    const entry = { isLocked: true, unlockMilestone: 1, unlockRequirements: ["Healthcare & Deathcare tech, 2 pts"] };
+
+    assert.deepEqual(listLockConditions(entry, names, "Locked", 1), ["Healthcare & Deathcare tech, 2 pts"]);
+    assert.deepEqual(listLockConditions(entry, names, "Locked", 3), ["Healthcare & Deathcare tech, 2 pts"]);
+  });
+
+  it("still names a milestone the city has not reached", () => {
+    const entry = { isLocked: true, unlockMilestone: 3, unlockRequirements: ["Advanced Waste Management"] };
+
+    assert.deepEqual(listLockConditions(entry, names, "Locked", 2), ["Large Village", "Advanced Waste Management"]);
+  });
+
+  it("falls back to the locked word when the reached milestone was the only reason it knew", () => {
+    assert.deepEqual(listLockConditions({ isLocked: true, unlockMilestone: 2 }, names, "Locked", 2), ["Locked"]);
+  });
+
   it("does not index past the milestone table it was given", () => {
     assert.deepEqual(listLockConditions({ isLocked: true, unlockMilestone: 99 }, names, "Locked"), ["Locked"]);
     assert.deepEqual(listLockConditions({ isLocked: true, unlockMilestone: 2 }, null, "Locked"), ["Locked"]);
