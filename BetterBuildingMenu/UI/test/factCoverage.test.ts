@@ -8,13 +8,13 @@ import { SERVICE_FACT_KEYS, SERVICE_TEXT_FACT_KEYS, RESOURCE_UPKEEP_PREFIX } fro
 // rather than drawn raw. That policy makes a missing presentation silent —
 // the fact simply never appears — so this reads the C# mapper and
 // checks every key it can emit has a presentation.
-// Fact, SignedFact, PollutionModifierFact and TextFact are private to Domain/PrefabFacts.cs.
+// Fact, SignedFact, PollutionModifierFact and TextFact are private to Domain/Facts/PrefabFacts.cs.
 // The indexer's partials are read as well, for any fact added there directly.
 const systems = new URL("../../Systems/", import.meta.url);
 const source = readdirSync(systems)
   .filter((file) => /^PrefabIndexingSystem(\.\w+)?\.cs$/.test(file))
   .map((file) => readFileSync(new URL(file, systems), "utf8"))
-  .concat(readFileSync(new URL("../../Domain/PrefabFacts.cs", import.meta.url), "utf8"))
+  .concat(readFileSync(new URL("../../Domain/Facts/PrefabFacts.cs", import.meta.url), "utf8"))
   .join("\n");
 
 const literalKeysOf = (call: string): string[] => {

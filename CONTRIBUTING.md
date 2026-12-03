@@ -110,6 +110,26 @@ A Debug build logs the index audits (see [docs/indexing.md](docs/indexing.md),
 - Reflection into the game is a last resort, and must fail safe: a missing
   member costs a feature, never an exception.
 
+## Where code lives
+
+`BetterBuildingMenu/Domain` holds the pure code the tests run without the game. Its folders are
+by concept, and a file keeps its namespace when it moves between them:
+
+| Folder | Holds |
+|---|---|
+| `Index` | admitting, building and watching index entries (`PrefabAdmission`, `EntryBuilder`, `PrefabIndex`) |
+| `Catalog` | the published index and what a refresh reads from it (`CatalogIndex`, `CatalogSource`) |
+| `Facts` | an asset's figures and roles (`PrefabFacts`) |
+| `Menus` | the game's menu tree and where it places assets |
+| `Query` | the catalog query: rows, page, grouping, facets, metrics, search |
+| `AssetMenu` | the asset menu's own state: size, view mode, routing, the strip's counts |
+| `Zoning` | the zone catalog |
+| `Progression` | locks, the development tree, newly unlocked marks |
+| `Diagnostics` | audits, coverage, log helpers |
+| `Text` | wording and locale fallbacks |
+| `Settings` | settings versions and the release marker |
+| `Enums`, `Interfaces` | shared enums; the processor interface |
+
 ## Comments and docs
 
 For `.cs`, `.ts`, `.tsx` and `.scss` alike, a comment says why the code is

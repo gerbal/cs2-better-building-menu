@@ -87,7 +87,7 @@ export type ContentOptionKind = "vanilla" | "mods" | "pack" | "dlc";
 /**
  * Which piece of state owns this option. Content is one axis over four of
  * them, and the prefix is how a click finds its owner without the rail knowing
- * anything about packs or DLC. C# mints the ids — see Domain/ContentOption.cs.
+ * anything about packs or DLC. C# mints the ids — see Domain/Query/ContentOption.cs.
  */
 export function contentOptionKind(optionId: string): ContentOptionKind {
   if (optionId === CONTENT_VANILLA) {
