@@ -73,17 +73,6 @@ export const LOCALIZABLE_STRINGS: readonly LocalizableString[] = [
   // The end of the feed.
   { key: key("LoadMore"), english: "Load more", source: "BuildingCatalog", plumbed: true },
 
-  // --- Zone facts. Plumbed: the component formats and translates these. ----
-  // Data the game measures and never shows: how tall a zone grows, whether it
-  // takes narrow or corner lots, and what it trades in.
-  { key: key("ZoneLots"), english: "fits {0}", source: "ZoningHierarchy", plumbed: true },
-  { key: key("ZoneMaxHeight"), english: "up to {0}m", source: "ZoningHierarchy", plumbed: true },
-  { key: key("ZoneNarrowLots"), english: "narrow lots", source: "ZoningHierarchy", plumbed: true },
-  { key: key("ZoneCorners"), english: "corners", source: "ZoningHierarchy", plumbed: true },
-  { key: key("ZoneSells"), english: "sells {0}", source: "ZoningHierarchy", plumbed: true },
-  { key: key("ZoneMakes"), english: "makes {0}", source: "ZoningHierarchy", plumbed: true },
-  { key: key("ZoneStores"), english: "stores {0}", source: "ZoningHierarchy", plumbed: true },
-
   // --- Group headings. Returned as text from a pure module. ----------------
   // The headings themselves are C#'s strings, localised on that side. This is
   // the one the strip's milestone labeller still returns.

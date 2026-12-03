@@ -3,7 +3,6 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
-import { LOCALIZABLE_STRINGS } from "../src/domain/presentation/localizableStrings.ts";
 import { GROUP_DIMENSIONS } from "../src/domain/catalog/buildingGroups.ts";
 import { SERVICE_FACT_LOCALIZATION_KEYS } from "../src/domain/presentation/serviceFacts.ts";
 
@@ -67,6 +66,18 @@ const optionsScreenKeys = [
   ]),
 ];
 
+// Orphans found when the register stopped counting as a caller, left for their
+// own removal rather than folded into cm-lxps: the pickers' spoken forms and the
+// chip row's "All types", which nothing has asked for since October.
+const KNOWN_ORPHANS = [
+  "Tooltip.LABEL[BetterBuildingMenu.AllTypes]",
+  "Tooltip.LABEL[BetterBuildingMenu.GroupedBy]",
+  "Tooltip.LABEL[BetterBuildingMenu.SortedBy]",
+  "Tooltip.LABEL[BetterBuildingMenu.SortByOption]",
+  "Tooltip.LABEL[BetterBuildingMenu.SortDirectionAscending]",
+  "Tooltip.LABEL[BetterBuildingMenu.SortDirectionDescending]",
+];
+
 function builtByCode(key: string): boolean {
   const label = /^Tooltip\.LABEL\[BetterBuildingMenu\.(\w+)\]$/.exec(key)?.[1];
   if (label !== undefined) {
@@ -76,7 +87,9 @@ function builtByCode(key: string): boolean {
     // One per density tier, held by GameLocaleKeyTests; BuildingCatalogLabels.DensityTier
     // asks for each by the tier's enum name.
     if (label.startsWith("Zone") && enumMembers("ZoneTypeFilter.cs").includes(label.slice(4))) return true;
-    if (LOCALIZABLE_STRINGS.some((entry) => entry.key === key)) return true;
+    // Not the LOCALIZABLE_STRINGS register: it lists strings, it does not ask for
+    // them, and counting it as a caller kept seven zone strings shipping for
+    // months after the ZoningHierarchy surface that drew them was deleted (cm-lxps).
   }
   // The game names a setting's label, description, section and tab itself.
   const option = /^Options\.(?:OPTION|OPTION_DESCRIPTION)\[BetterBuildingMenu\.BetterBuildingMenu\.Mod\.BetterBuildingMenuSettings\.(\w+)\]$/.exec(key)?.[1];
@@ -103,7 +116,16 @@ describe("Locale.json against the code", () => {
     // Spelled anywhere counts: the unlock requirements are keyed "Requirement.X".
     const orphans = Object.keys(locale).filter((key) => !code.includes(key) && !builtByCode(key));
 
-    assert.deepEqual(orphans, []);
+    assert.deepEqual(
+      orphans.filter((key) => !KNOWN_ORPHANS.includes(key)),
+      []
+    );
+    // The allowance only shrinks: a key deleted from Locale.json, or asked for
+    // again, comes off the list.
+    assert.deepEqual(
+      KNOWN_ORPHANS.filter((key) => !orphans.includes(key)),
+      []
+    );
   });
 
   it("gives every translation only keys the English has", () => {
