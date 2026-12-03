@@ -90,29 +90,6 @@ namespace BetterBuildingMenu.Systems
 			return cleared + Unmark(group);
 		}
 
-		/// <summary>
-		/// Tells the marks which menu the asset menu now shows, adds what was just unlocked under
-		/// it, and republishes them when they changed.
-		/// </summary>
-		private void ShowUnlockMarks(string? menu, IEnumerable<(int Id, string Category)>? unlocked = null)
-		{
-			_unlockMarks.Show(menu);
-
-			if (menu is not null && unlocked is not null)
-			{
-				_unlockMarks.Add(menu, unlocked);
-			}
-
-			if (_unlockMarks.Version == _publishedUnlockMarks)
-			{
-				return;
-			}
-
-			_publishedUnlockMarks = _unlockMarks.Version;
-			_AssetMenuNewUnlocks.Value = _unlockMarks.Ids();
-			_AssetMenuNewUnlockCategories.Value = _unlockMarks.ShownCategories();
-		}
-
 		/// <summary>Removes one highlight, reporting whether there was one.</summary>
 		private int Unmark(Entity entity)
 		{
@@ -162,7 +139,6 @@ namespace BetterBuildingMenu.Systems
 		private Colossal.UI.Binding.RawValueBinding? _toolbarGroupsBinding;
 		private Colossal.UI.Binding.RawMapBinding<Entity>? _assetCategoriesBinding;
 		private readonly LogOnce _toolbarFieldWarnings = new();
-		private readonly UnlockMarks _unlockMarks = new();
-		private int _publishedUnlockMarks;
+		private UnlockMarkPublisher _unlockMarkPublisher = null!;
 	}
 }

@@ -51,7 +51,7 @@ namespace BetterBuildingMenu.Systems
 		private void ReleaseMenuScope(bool publish = true)
 		{
 			_assetMenu = _assetMenu.ClearMenuScope();
-			ShowUnlockMarks(null);
+			_unlockMarkPublisher.Show(null);
 
 			if (publish)
 			{
@@ -70,7 +70,7 @@ namespace BetterBuildingMenu.Systems
 		private void YieldMenuToVanilla()
 		{
 			_OwnsCurrentMenu.Value = false;
-			ShowUnlockMarks(null);
+			_unlockMarkPublisher.Show(null);
 
 			if (_assetMenuOpen)
 			{
@@ -122,7 +122,7 @@ namespace BetterBuildingMenu.Systems
 			// The game's unlock marks under this menu become ours for the visit: the player
 			// is now looking at everything it holds, which is what vanilla treats as seeing it,
 			// so vanilla's own are cleared and drawn by the asset menu instead. See UnlockMarks.
-			ShowUnlockMarks(menuName, ClearVanillaMenuHighlights(menuName));
+			_unlockMarkPublisher.Show(menuName, ClearVanillaMenuHighlights(menuName));
 			PublishScope();
 
 			_appliedMenuIndex = menuEntityIndex;

@@ -31,7 +31,7 @@ import {
   send,
 } from "bindings/bindings";
 import { unlockMark } from "menu/results/entryArtwork";
-import { useNewUnlockCategories } from "bindings/unlockMarks";
+import { useNewUnlockCategories, useNewUnlockTabs } from "bindings/unlockMarks";
 
 /**
  * Vanilla's second tier, rebuilt: the categories, tiers or branches that cut one
@@ -57,6 +57,9 @@ export const MenuCategoryStrip = () => {
   const expandedCategories = useValue(AssetMenuExpandedCategories$) ?? [];
   // The tabs holding something a milestone just unlocked, pipped as vanilla pips its own.
   const newCategories = useNewUnlockCategories();
+  // The school levels and branches drawn in a category's place, which no
+  // category id names.
+  const newTabs = useNewUnlockTabs();
 
   // Vanilla hides its own row below two categories, and a strip offering one
   // choice is not a choice. The branch fallback below carries the strip on the
@@ -176,6 +179,7 @@ export const MenuCategoryStrip = () => {
                   <span className={styles.tierNumeral}>{romanNumeral(tier.level)}</span>
                   <span className={styles.tabCount}>{tier.count}</span>
                 </span>
+                {unlockMark(newTabs.has(String(tier.level)), styles.tabNewMark)}
               </ToolButton>
             ))
           : expandedTabsFor(expandedCategories, category.id).length > 1
@@ -198,6 +202,7 @@ export const MenuCategoryStrip = () => {
                     ships its own icon, so the tabs are already told apart and
                     a rank would be an ordering nobody asked for. */}
                 <span className={styles.tabCount}>{branch.count}</span>
+                {unlockMark(newTabs.has(branch.id), styles.tabNewMark)}
               </ToolButton>
             ))
           : [
@@ -277,6 +282,7 @@ export const MenuCategoryStrip = () => {
                   do. The asset-type axis has none, and a tab showing only a
                   number has nothing on it, so that axis falls back to a word. */}
               <span className={styles.tabCount}>{branch.count}</span>
+              {unlockMark(newTabs.has(branch.id), styles.tabNewMark)}
             </ToolButton>
           ))}
         </>

@@ -457,14 +457,20 @@ marks under it. That way the toolbar button stops pipping a menu the player has 
 
 Removing them used to lose them: nothing in the asset menu said what had just unlocked. The
 cleared assets are now handed to `UnlockMarks`, which keeps them for the rest of the visit.
+An unlock that lands while the menu is open is collected the same way, on the frame after the
+index moves: the game adds its highlights through the end-frame barrier, so they are not there
+in the unlock's own frame (`UnlockHighlightWatch`).
 They retire when the player leaves the menu, by closing it or opening another. That is when
 vanilla would have dropped them, since the asset menu always opens a menu on its All view.
 
 `AssetMenuNewUnlocks` carries the marked prefab ids. `AssetMenuNewUnlockCategories` carries the
-shown menu's categories that hold one.
+shown menu's categories that hold one. `AssetMenuNewUnlockTabs` carries its school-level, branch
+and density tabs that hold one: no category id names those, and which tab holds an asset is
+decided per refresh, so `CatalogView.TabsHolding` answers it from the view, matching each tab as
+the query does once it is chosen.
 
 Every view draws the game's own `UnlockHighlightBadge` on a marked asset's picture: grid, list,
-cards and table, and the strip's category tabs. Two reasons for using the component rather
+cards and table, and the strip's category, school-level and branch tabs. Two reasons for using the component rather
 than a copy:
 
 - The game's "Unlock highlights" interface option hides ours as it hides its own.

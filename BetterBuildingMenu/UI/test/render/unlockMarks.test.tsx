@@ -17,8 +17,12 @@ import {
   AssetMenuCategories$,
   AssetMenuCategory$,
   AssetMenuCategoryCounts$,
+  AssetMenuExpandedCategories$,
   AssetMenuNewUnlockCategories$,
+  AssetMenuNewUnlockTabs$,
   AssetMenuNewUnlocks$,
+  AssetMenuSchoolTierCounts$,
+  AssetMenuStripTabs$,
 } from "../../src/bindings/bindings";
 
 const BADGE = VANILLA_MODULES.UnlockHighlightBadge;
@@ -116,6 +120,76 @@ describe("the newly-unlocked mark on the strip", () => {
   });
 
   it("pips none with nothing new", () => {
+    assert.deepEqual(pipped(renderHtml(<MenuCategoryStrip />)), []);
+  });
+});
+
+describe("the newly-unlocked mark on the strip's tier and branch tabs", () => {
+  const category = (id: string) => ({ id, name: id, icon: `Media/Game/Icons/${id}.svg`, priority: 0 });
+  const tab = (id: string, count: number, label = "") => ({ id, count, icon: "", label });
+
+  /** The tabs, by tooltip, that carry the pip. */
+  const pipped = (html: string): string[] =>
+    [...html.matchAll(/<button[^>]*title="([^"]*)"[^>]*>(?:(?!<\/button>).)*?data-unlock-mark(?:(?!<\/button>).)*?<\/button>/gs)].map(([, title]) => title);
+
+  beforeEach(() => {
+    resetBindings();
+    resetModules();
+    seed(AssetMenuCategory$, "");
+  });
+
+  it("pips the school level holding a new school, and only it", () => {
+    // The levels stand in for the one category isEducation names.
+    seed(AssetMenu$, "Education & Research");
+    seed(AssetMenuCategories$, [category("Education"), category("Research")]);
+    seed(AssetMenuCategoryCounts$, [
+      { id: "", count: 5 },
+      { id: "Education", count: 4 },
+      { id: "Research", count: 1 },
+    ]);
+    seed(AssetMenuSchoolTierCounts$, [tab("1", 1), tab("2", 1), tab("3", 1), tab("4", 1)]);
+    seed(AssetMenuNewUnlockTabs$, ["3"]);
+
+    assert.deepEqual(pipped(renderHtml(<MenuCategoryStrip />)), ["College (1)"]);
+  });
+
+  it("pips the expanded category's branch holding a new asset, and only it", () => {
+    seed(AssetMenu$, "Healthcare");
+    seed(AssetMenuCategories$, [category("HealthcareHealth"), category("HealthcareDeath")]);
+    seed(AssetMenuCategoryCounts$, [
+      { id: "", count: 3 },
+      { id: "HealthcareHealth", count: 2 },
+      { id: "HealthcareDeath", count: 1 },
+    ]);
+    seed(AssetMenuExpandedCategories$, [
+      { categoryId: "HealthcareHealth", tabs: [tab("Clinics", 1), tab("Hospitals", 1)] },
+    ]);
+    seed(AssetMenuNewUnlockTabs$, ["Hospitals"]);
+
+    const tabs = pipped(renderHtml(<MenuCategoryStrip />));
+
+    assert.equal(tabs.length, 1);
+    assert.match(tabs[0], /^Hospitals/);
+  });
+
+  it("pips the fallback strip's branch holding a new asset, and only it", () => {
+    seed(AssetMenu$, "Garbage");
+    seed(AssetMenuCategories$, [category("GarbageGarbage")]);
+    seed(AssetMenuCategoryCounts$, [
+      { id: "", count: 3 },
+      { id: "GarbageGarbage", count: 3 },
+    ]);
+    seed(AssetMenuStripTabs$, [tab("Landfills", 1), tab("Recycling", 2)]);
+    seed(AssetMenuNewUnlockTabs$, ["Recycling"]);
+
+    assert.deepEqual(pipped(renderHtml(<MenuCategoryStrip />)), ["Recycling (2)"]);
+  });
+
+  it("pips none of them with nothing new", () => {
+    seed(AssetMenu$, "Garbage");
+    seed(AssetMenuCategories$, [category("GarbageGarbage")]);
+    seed(AssetMenuStripTabs$, [tab("Landfills", 1), tab("Recycling", 2)]);
+
     assert.deepEqual(pipped(renderHtml(<MenuCategoryStrip />)), []);
   });
 });
