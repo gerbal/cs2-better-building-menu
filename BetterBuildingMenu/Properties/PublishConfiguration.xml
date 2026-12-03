@@ -35,7 +35,7 @@ Works with Find It and does not replace it. Find It is a window over every asset
 
 No Harmony patches, nothing saved to your city. Remove it any time.
 
-**Options** (Options > Better Building Menu): switch back to the stock icon row; tile size; widen searches to every menu automatically.
+**Options** (Options > Better Building Menu): switch back to the stock icon row; tile size.
 
 Bugs and requests: the comments on this page.
 
@@ -51,7 +51,7 @@ This mod was developed with AI assistance (Anthropic's Claude), under human dire
   <Screenshot Value="Properties/Screenshot_04.jpg" />
 
   <Tag Value="Code Mod" />
-  <ModVersion Value="0.2.8" />
+  <ModVersion Value="0.2.9" />
   <GameVersion Value="1.7.*" />
   <AccessLevel Value="Public" />
   <ForumLink Value="https://forum.paradoxplaza.com/forum/threads/mod-better-building-menu.1941089/" />
@@ -59,22 +59,15 @@ This mod was developed with AI assistance (Anthropic's Claude), under human dire
   <Dependency Id="74417" />
 
   <ChangeLog>
-0.2.8
-
-Changes
-* The Source and Theme filters are gone from the filter pane. They repeated the game's own Vanilla, Mods and theme filters in the row beside it. Content now has a Mods option that follows the game's Mods toggle, as Base game follows Vanilla. Group by Source and Group by Theme stay.
-* The Placement filter is gone. Its options were the game engine's internal flags, such as "Has low voltage node", and the table's Details listed the same flags; those are gone too.
-* Sort by Category is gone. Group by Category already orders the list by category.
-* The setting that widened every search to all menus is gone. A search with no matches in a menu still offers Search everything.
-* The menu chip above the results names the menu you are in; pick another from the toolbar. The category chip still opens its list.
-* The mod no longer records what you place in ModsData/BetterBuildingMenu/history.json. Nothing used it, and you can delete the file.
+0.2.9
 
 Fixed
-* A fault in one part of the menu no longer stops the rest of it or shows the game's error every frame.
-* The table's Details name a building's DLC and asset pack instead of their numeric ids.
-* Borders that never drew now do: a metric range you mistyped is outlined, and the active metric toggle, the search notice, a hovered list item and the current breadcrumb show their accent.
-* The hover card's secondary lines are smaller and dimmer than its main figures, as intended.
-* The filter pane no longer redraws for every page of results.
-* Another UI mod's stylesheet can no longer restyle the menu by sharing its class names.
+* The menu now reaches the right edge of the screen when the game's interface scaling is off, or the screen is wider than 16:9.
+* The menu's height fits the screen when interface scaling is off: at 720p it no longer runs off the top.
+* The Zones menu no longer lists single growable buildings that an asset pack filed under a zone tab, such as the 86 buildings of Italian wall-to-wall. Zones, extractors and signature buildings stay.
+* An asset the game lists in two menus is now in both. Park Adventures' Park District and its park fences are back under Parks > Park Infrastructure.
+* The Load more button draws its background and hover.
+* Ticking Base game, Mods or an asset pack under Content no longer arms the first building and closes the menu.
+* Metric filters show their fields as soon as the dropdown opens. A mistyped bound's notice sits under its row instead of pushing the label and the panel off the screen.
   </ChangeLog>
 </Publish>

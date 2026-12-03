@@ -1,6 +1,25 @@
 [
   {
     "Stable": true,
+    "Version": "0.2.9",
+    "Date": "2026-12-02",
+    "ChangeGroups": [
+      {
+        "Name": "Fixed",
+        "Changes": [
+          "The menu now reaches the right edge of the screen when the game's interface scaling is off, or the screen is wider than 16:9.",
+          "The menu's height fits the screen when interface scaling is off: at 720p it no longer runs off the top.",
+          "The Zones menu no longer lists single growable buildings that an asset pack filed under a zone tab, such as the 86 buildings of Italian wall-to-wall. Zones, extractors and signature buildings stay.",
+          "An asset the game lists in two menus is now in both. Park Adventures' Park District and its park fences are back under Parks > Park Infrastructure.",
+          "The Load more button draws its background and hover.",
+          "Ticking Base game, Mods or an asset pack under Content no longer arms the first building and closes the menu.",
+          "Metric filters show their fields as soon as the dropdown opens. A mistyped bound's notice sits under its row instead of pushing the label and the panel off the screen."
+        ]
+      }
+    ]
+  },
+  {
+    "Stable": true,
     "Version": "0.2.8",
     "Date": "2026-12-02",
     "ChangeGroups": [
