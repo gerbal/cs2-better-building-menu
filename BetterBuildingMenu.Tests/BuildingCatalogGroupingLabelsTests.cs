@@ -161,7 +161,7 @@ namespace BetterBuildingMenu.Tests
 			Assert.Equal("Low Rent Housing", BuildingCatalogGrouping.CategoryTierLabel(Entry() with { ZoneType = ZoneTypeFilter.LowRent }));
 			Assert.Equal("Crematorium", BuildingCatalogGrouping.CategoryTierLabel(Entry() with { DevTreeBranch = "Crematorium" }));
 			// Signature is excluded from the density branch, so it falls through to the milestone.
-			Assert.Equal("Metropolis", BuildingCatalogGrouping.CategoryTierLabel(Entry() with { ZoneType = ZoneTypeFilter.Signature, UnlockMilestone = 9 }, names));
+			Assert.Equal("9 · Metropolis", BuildingCatalogGrouping.CategoryTierLabel(Entry() with { ZoneType = ZoneTypeFilter.Signature, UnlockMilestone = 9 }, names));
 			Assert.Equal("Low Density", BuildingCatalogGrouping.CategoryTierLabel(Entry() with { ZoneType = ZoneTypeFilter.Low, DevTreeBranch = "Hospital" }));
 		}
 
@@ -187,7 +187,7 @@ namespace BetterBuildingMenu.Tests
 		{
 			var names = new[] { "", "Tiny Village", "Small Village" };
 
-			Assert.Equal("Tiny Village", BuildingCatalogGrouping.MilestoneLabel(1, names));
+			Assert.Equal("1 · Tiny Village", BuildingCatalogGrouping.MilestoneLabel(1, names));
 			Assert.Equal("From the start", BuildingCatalogGrouping.MilestoneLabel(0, names));
 			Assert.Equal("Milestone 7", BuildingCatalogGrouping.MilestoneLabel(7, names));
 			Assert.Equal("Other", BuildingCatalogGrouping.MilestoneLabel(null, names));

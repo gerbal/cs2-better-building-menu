@@ -48,20 +48,13 @@ namespace BetterBuildingMenu.Systems
 				ComponentType.ReadOnly<PrefabData>());
 			using var milestones = query.ToEntityArray(Allocator.Temp);
 			var names = new Dictionary<int, string>();
-			// Labelled as vanilla's unlock requirement labels them, "Milestone 1: Tiny
-			// Village", so the hover card and the Progression headings carry the number
-			// the HUD counts by. See MilestoneTitle.
-			var template = LocaleHelper.TryTranslate(MilestoneTitle.TemplateKey);
 
 			for (var i = 0; i < milestones.Length; i++)
 			{
 				if (EntityManager.TryGetComponent<MilestoneData>(milestones[i], out var data)
 					&& _prefabSystem.TryGetPrefab<PrefabBase>(milestones[i], out var prefab))
 				{
-					names[data.m_Index] = MilestoneTitle.Of(
-						data.m_Index,
-						GetMilestoneTitle(data.m_Index) ?? GetAssetName(prefab),
-						template);
+					names[data.m_Index] = GetMilestoneTitle(data.m_Index) ?? GetAssetName(prefab);
 				}
 			}
 
