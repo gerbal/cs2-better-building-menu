@@ -10,8 +10,8 @@ import {
   catalogWindowRemaining,
   confirmFill,
   shouldFillViewport,
-} from "../src/domain/catalogWindow.ts";
-import { ASSET_MENU_MIN_HEIGHT } from "../src/domain/assetMenuLayout.ts";
+} from "../src/domain/catalog/catalogWindow.ts";
+import { ASSET_MENU_MIN_HEIGHT } from "../src/domain/layout/assetMenuLayout.ts";
 
 describe("when the growing window asks for more", () => {
   it("asks once the viewport bottom is inside the threshold band", () => {
@@ -159,7 +159,7 @@ describe("growing the window", () => {
 
 describe("returning to a remembered row", () => {
   it("puts the anchor a third of the way down rather than flush to the top", async () => {
-    const { anchorScrollTop } = await import("../src/domain/catalogWindow.ts");
+    const { anchorScrollTop } = await import("../src/domain/catalog/catalogWindow.ts");
 
     // Container top 100, height 300, anchor currently at 700 on screen.
     // delta = 700 - 100 - 100 = 500.
@@ -168,14 +168,14 @@ describe("returning to a remembered row", () => {
   });
 
   it("never asks to scroll above the start of the list", async () => {
-    const { anchorScrollTop } = await import("../src/domain/catalogWindow.ts");
+    const { anchorScrollTop } = await import("../src/domain/catalog/catalogWindow.ts");
 
     // A row near the top of a short list produces a negative delta.
     assert.equal(anchorScrollTop(0, 110, 100, 300), 0);
   });
 
   it("leaves the scroll alone when the geometry is not measurable yet", async () => {
-    const { anchorScrollTop } = await import("../src/domain/catalogWindow.ts");
+    const { anchorScrollTop } = await import("../src/domain/catalog/catalogWindow.ts");
 
     assert.equal(anchorScrollTop(42, Number.NaN, 100, 300), 42);
     assert.equal(anchorScrollTop(42, 700, 100, Number.POSITIVE_INFINITY), 42);
@@ -184,7 +184,7 @@ describe("returning to a remembered row", () => {
 
 describe("telling a real measurement from Cohtml's pre-layout zeroes", () => {
   it("rejects the all-zero rects the engine reports on the remount frame", async () => {
-    const { isAnchorMeasurable } = await import("../src/domain/catalogWindow.ts");
+    const { isAnchorMeasurable } = await import("../src/domain/catalog/catalogWindow.ts");
 
     // On the frame the catalog remounts, the container and every row inside it
     // report top 0 and height 0. Believing that frame scrolls the list to the
@@ -196,7 +196,7 @@ describe("telling a real measurement from Cohtml's pre-layout zeroes", () => {
   });
 
   it("accepts a container legitimately laid out at the top of the viewport", async () => {
-    const { isAnchorMeasurable } = await import("../src/domain/catalogWindow.ts");
+    const { isAnchorMeasurable } = await import("../src/domain/catalog/catalogWindow.ts");
 
     // top === 0 is not the tell; a zero height is.
     assert.equal(
@@ -206,7 +206,7 @@ describe("telling a real measurement from Cohtml's pre-layout zeroes", () => {
   });
 
   it("rejects a row that has not been laid out inside a container that has", async () => {
-    const { isAnchorMeasurable } = await import("../src/domain/catalogWindow.ts");
+    const { isAnchorMeasurable } = await import("../src/domain/catalog/catalogWindow.ts");
 
     assert.equal(
       isAnchorMeasurable({ containerTop: 163, containerHeight: 468, rowTop: 0, rowHeight: 0 }),
@@ -217,7 +217,7 @@ describe("telling a real measurement from Cohtml's pre-layout zeroes", () => {
 
 describe("checking the anchor actually landed", () => {
   it("counts any overlap with the viewport as landed", async () => {
-    const { isAnchorOnScreen } = await import("../src/domain/catalogWindow.ts");
+    const { isAnchorOnScreen } = await import("../src/domain/catalog/catalogWindow.ts");
 
     // Fully inside.
     assert.equal(
@@ -238,7 +238,7 @@ describe("checking the anchor actually landed", () => {
   });
 
   it("does not count a row above or below the viewport", async () => {
-    const { isAnchorOnScreen } = await import("../src/domain/catalogWindow.ts");
+    const { isAnchorOnScreen } = await import("../src/domain/catalog/catalogWindow.ts");
 
     assert.equal(
       isAnchorOnScreen({ containerTop: 163, containerHeight: 468, rowTop: 40, rowHeight: 75 }),
@@ -253,7 +253,7 @@ describe("checking the anchor actually landed", () => {
   });
 
   it("never reports landed on geometry it cannot trust", async () => {
-    const { isAnchorOnScreen } = await import("../src/domain/catalogWindow.ts");
+    const { isAnchorOnScreen } = await import("../src/domain/catalog/catalogWindow.ts");
 
     // Zero height overlaps nothing, but the arithmetic alone would say the row
     // at 0 is inside a viewport at 0 — which is exactly the pre-layout frame.
@@ -264,7 +264,7 @@ describe("checking the anchor actually landed", () => {
   });
 
   it("gives the restore a bounded budget of frames", async () => {
-    const { CATALOG_ANCHOR_MAX_FRAMES } = await import("../src/domain/catalogWindow.ts");
+    const { CATALOG_ANCHOR_MAX_FRAMES } = await import("../src/domain/catalog/catalogWindow.ts");
 
     // Half a second at 60Hz: long enough for the window to arrive from C# and
     // lay out, short enough that an unreachable anchor gives up before the
@@ -275,7 +275,7 @@ describe("checking the anchor actually landed", () => {
 
 describe("finding the element that actually scrolls", () => {
   it("ignores a container that sub-pixel rounding pushed one pixel over", async () => {
-    const { isScrollContainer } = await import("../src/domain/catalogWindow.ts");
+    const { isScrollContainer } = await import("../src/domain/catalog/catalogWindow.ts");
 
     // The grid's inner tiles container can report a scrollHeight barely over
     // its clientHeight. A walk that believes it reads scrollTop 0 forever, and
@@ -284,20 +284,20 @@ describe("finding the element that actually scrolls", () => {
   });
 
   it("accepts a container with a real list inside it", async () => {
-    const { isScrollContainer } = await import("../src/domain/catalogWindow.ts");
+    const { isScrollContainer } = await import("../src/domain/catalog/catalogWindow.ts");
 
     assert.equal(isScrollContainer(796, 468), true);
   });
 
   it("takes the threshold as the boundary, not as a suggestion", async () => {
-    const { isScrollContainer, CATALOG_SCROLL_MIN_OVERFLOW } = await import("../src/domain/catalogWindow.ts");
+    const { isScrollContainer, CATALOG_SCROLL_MIN_OVERFLOW } = await import("../src/domain/catalog/catalogWindow.ts");
 
     assert.equal(isScrollContainer(468 + CATALOG_SCROLL_MIN_OVERFLOW, 468), true);
     assert.equal(isScrollContainer(468 + CATALOG_SCROLL_MIN_OVERFLOW - 1, 468), false);
   });
 
   it("says no rather than guessing on a measurement that is not a number", async () => {
-    const { isScrollContainer } = await import("../src/domain/catalogWindow.ts");
+    const { isScrollContainer } = await import("../src/domain/catalog/catalogWindow.ts");
 
     assert.equal(isScrollContainer(Number.NaN, 468), false);
     assert.equal(isScrollContainer(796, Number.NaN), false);
@@ -327,7 +327,7 @@ describe("What the window is holding back", () => {
 
 describe("revealing a row that grew past the fold", () => {
   it("does nothing when the whole thing already fits", async () => {
-    const { revealScrollTop } = await import("../src/domain/catalogWindow.ts");
+    const { revealScrollTop } = await import("../src/domain/catalog/catalogWindow.ts");
 
     assert.equal(
       revealScrollTop({
@@ -345,7 +345,7 @@ describe("revealing a row that grew past the fold", () => {
     // Expanding a row can leave its detail's bottom just past the viewport's
     // content edge with nothing moving. Corrected by the overflow only: this
     // fires on every expand, and anchoring would throw the list around.
-    const { revealScrollTop } = await import("../src/domain/catalogWindow.ts");
+    const { revealScrollTop } = await import("../src/domain/catalog/catalogWindow.ts");
 
     assert.equal(
       revealScrollTop({
@@ -360,7 +360,7 @@ describe("revealing a row that grew past the fold", () => {
   });
 
   it("keeps a margin below so the last line is not flush with the edge", async () => {
-    const { revealScrollTop } = await import("../src/domain/catalogWindow.ts");
+    const { revealScrollTop } = await import("../src/domain/catalog/catalogWindow.ts");
 
     assert.equal(
       revealScrollTop({
@@ -379,7 +379,7 @@ describe("revealing a row that grew past the fold", () => {
     // A detail taller than the viewport cannot be shown whole. Showing its
     // BOTTOM would push the row's name off the top, leaving the player looking
     // at numbers with nothing to say what they belong to.
-    const { revealScrollTop } = await import("../src/domain/catalogWindow.ts");
+    const { revealScrollTop } = await import("../src/domain/catalog/catalogWindow.ts");
 
     assert.equal(
       revealScrollTop({
@@ -394,7 +394,7 @@ describe("revealing a row that grew past the fold", () => {
   });
 
   it("never scrolls upward", async () => {
-    const { revealScrollTop } = await import("../src/domain/catalogWindow.ts");
+    const { revealScrollTop } = await import("../src/domain/catalog/catalogWindow.ts");
 
     assert.equal(
       revealScrollTop({
@@ -411,7 +411,7 @@ describe("revealing a row that grew past the fold", () => {
   it("returns the current position rather than NaN on a pre-layout measurement", async () => {
     // Cohtml reports zeroes for a frame after a relayout; a NaN assigned to
     // scrollTop would send the list to the top.
-    const { revealScrollTop } = await import("../src/domain/catalogWindow.ts");
+    const { revealScrollTop } = await import("../src/domain/catalog/catalogWindow.ts");
 
     assert.equal(
       revealScrollTop({

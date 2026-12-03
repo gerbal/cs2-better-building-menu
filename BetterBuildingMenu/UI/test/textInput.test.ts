@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { textInputText, textInputValue } from "../src/domain/textInput.ts";
+import { textInputText, textInputValue } from "../src/domain/layout/textInput.ts";
 
 // The vanilla TextInput hands onChange an event; storing the event itself
 // throws on the first keystroke.

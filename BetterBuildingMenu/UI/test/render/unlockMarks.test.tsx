@@ -5,13 +5,13 @@ import { seed } from "../harness/seed";
 import { resetBindings } from "../harness/stubs/cs2-api";
 import { resetModules, setModule } from "../harness/stubs/cs2-modding";
 import { declarationsOf } from "../harness/compiledCss";
-import type { BuildingCatalogEntry } from "../../src/domain/buildingCatalog";
+import type { BuildingCatalogEntry } from "../../src/domain/catalog/buildingCatalog";
 import { VANILLA_MODULES } from "../../src/game/vanillaModules";
-import { ASSET_MENU_TABLE_METRICS } from "../../src/domain/assetMenuLayout";
-import { BuildingGrid } from "../../src/mods/BuildingGrid/BuildingGrid";
-import { BuildingList } from "../../src/mods/BuildingList/BuildingList";
-import { TableView } from "../../src/mods/AssetMenuResults/TableView";
-import { MenuCategoryStrip } from "../../src/mods/MenuCategoryStrip/MenuCategoryStrip";
+import { ASSET_MENU_TABLE_METRICS } from "../../src/domain/layout/assetMenuLayout";
+import { BuildingGrid } from "../../src/menu/results/BuildingGrid/BuildingGrid";
+import { BuildingList } from "../../src/menu/results/BuildingList/BuildingList";
+import { TableView } from "../../src/menu/results/AssetMenuResults/TableView";
+import { MenuCategoryStrip } from "../../src/menu/MenuCategoryStrip/MenuCategoryStrip";
 import {
   AssetMenu$,
   AssetMenuCategories$,
@@ -19,7 +19,7 @@ import {
   AssetMenuCategoryCounts$,
   AssetMenuNewUnlockCategories$,
   AssetMenuNewUnlocks$,
-} from "../../src/mods/bindings";
+} from "../../src/bindings/bindings";
 
 const BADGE = VANILLA_MODULES.UnlockHighlightBadge;
 
@@ -124,12 +124,12 @@ describe("the newly-unlocked mark's size", () => {
   // Vanilla's pip is 16rem whatever it sits on; at that size it would bury a
   // 24rem row icon. Scaled to a quarter of each picture, 8rem at least.
   const cases: [string, string, string][] = [
-    ["mods/BuildingGrid/buildingGrid.module.scss", ".tile .artwork .newMark", "11.25rem"],
-    ["mods/BuildingList/buildingList.module.scss", ".artwork .newMark", "8rem"],
-    ["mods/BuildingList/buildingList.module.scss", ".artworkLarge .newMarkLarge", "10rem"],
-    ["mods/BuildingList/buildingList.module.scss", ".iconPlaceholder .newMark", "8rem"],
-    ["mods/AssetMenuResults/assetMenuResults.module.scss", ".thumbnail .newMark", "15rem"],
-    ["mods/MenuCategoryStrip/menuCategoryStrip.module.scss", ".tab .tabNewMark", "8rem"],
+    ["menu/results/BuildingGrid/buildingGrid.module.scss", ".tile .artwork .newMark", "11.25rem"],
+    ["menu/results/BuildingList/buildingList.module.scss", ".artwork .newMark", "8rem"],
+    ["menu/results/BuildingList/buildingList.module.scss", ".artworkLarge .newMarkLarge", "10rem"],
+    ["menu/results/BuildingList/buildingList.module.scss", ".iconPlaceholder .newMark", "8rem"],
+    ["menu/results/AssetMenuResults/assetMenuResults.module.scss", ".thumbnail .newMark", "15rem"],
+    ["menu/MenuCategoryStrip/menuCategoryStrip.module.scss", ".tab .tabNewMark", "8rem"],
   ];
 
   for (const [sheet, selector, size] of cases) {

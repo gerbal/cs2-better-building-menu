@@ -7,7 +7,7 @@ import {
   shouldJoinSlot,
   type MenuClaim,
   type OwnedAssetMenu,
-} from "../src/domain/menuOwnership.ts";
+} from "../src/domain/menu/menuOwnership.ts";
 
 const owned: OwnedAssetMenu[] = [
   { index: 11, name: "Roads" },

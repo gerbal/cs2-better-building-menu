@@ -2,7 +2,7 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-import { hasVectorThumbnail } from "../src/domain/buildingLockState.ts";
+import { hasVectorThumbnail } from "../src/domain/presentation/buildingLockState.ts";
 import { declarationsOf, everyDeclaration } from "./harness/compiledCss.ts";
 
 /**
@@ -17,9 +17,9 @@ import { declarationsOf, everyDeclaration } from "./harness/compiledCss.ts";
  * selector is written out in full there, however the source nests it.
  */
 const SHEETS = [
-  ["grid", "mods/BuildingGrid/buildingGrid.module.scss"],
-  ["list", "mods/BuildingList/buildingList.module.scss"],
-  ["table", "mods/AssetMenuResults/assetMenuResults.module.scss"],
+  ["grid", "menu/results/BuildingGrid/buildingGrid.module.scss"],
+  ["list", "menu/results/BuildingList/buildingList.module.scss"],
+  ["table", "menu/results/AssetMenuResults/assetMenuResults.module.scss"],
 ] as const;
 
 describe("no compositing effect over a vector", () => {
@@ -53,10 +53,10 @@ describe("no compositing effect over a vector", () => {
   }
 
   it("the padlock is not a masked vector", () => {
-    const masks = Object.keys(declarationsOf("mods/BuildingGrid/buildingGrid.module.scss", ".lockGlyph")).filter((property) => property.includes("mask"));
+    const masks = Object.keys(declarationsOf("menu/results/BuildingGrid/buildingGrid.module.scss", ".lockGlyph")).filter((property) => property.includes("mask"));
     assert.deepEqual(masks, [], "lockGlyph regained a mask");
 
-    const tsx = readFileSync(new URL("../src/mods/BuildingGrid/BuildingGrid.tsx", import.meta.url), "utf8");
+    const tsx = readFileSync(new URL("../src/menu/results/BuildingGrid/BuildingGrid.tsx", import.meta.url), "utf8");
     assert.ok(
       !/maskImage:\s*"url\(assetdb:\/\/gameui\/Media\/Glyphs\/Lock\.svg\)"/.test(tsx),
       "the padlock is masking Lock.svg again"

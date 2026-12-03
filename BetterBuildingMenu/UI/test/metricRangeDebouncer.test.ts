@@ -31,7 +31,7 @@ interface MetricRangeDebouncerModule {
 async function loadDebouncerModule(): Promise<{ module: MetricRangeDebouncerModule } | { error: unknown }> {
   try {
     return {
-      module: (await import("../src/domain/metricRangeDebouncer.ts")) as MetricRangeDebouncerModule,
+      module: (await import("../src/domain/filters/metricRangeDebouncer.ts")) as MetricRangeDebouncerModule,
     };
   } catch (error) {
     return { error };

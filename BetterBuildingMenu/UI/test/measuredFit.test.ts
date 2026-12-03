@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { reduceBudgetToFit, contentOverflowPx, overflowsBox } from "../src/domain/measuredFit.ts";
+import { reduceBudgetToFit, contentOverflowPx, overflowsBox } from "../src/domain/layout/measuredFit.ts";
 
 // Character budgets and rem widths are estimates; the drawn text is the fact.
 // The px-per-rem ratio changes with resolution, so a budget that exactly fills
@@ -53,7 +53,7 @@ describe("what counts as overflow", () => {
 
 describe("the budget a set of drawn lines allows", () => {
   it("is the tightest correction any line asks for", async () => {
-    const { lineBudgetFromDrawn } = await import("../src/domain/measuredFit.ts");
+    const { lineBudgetFromDrawn } = await import("../src/domain/layout/measuredFit.ts");
     // Two lines in a 64px box: the first fits, the second overflows by a third.
     const lines = [
       { clientWidth: 64, offsetWidth: 64, scrollWidth: 64 },
@@ -63,7 +63,7 @@ describe("the budget a set of drawn lines allows", () => {
   });
 
   it("leaves the budget alone when every line fits", async () => {
-    const { lineBudgetFromDrawn } = await import("../src/domain/measuredFit.ts");
+    const { lineBudgetFromDrawn } = await import("../src/domain/layout/measuredFit.ts");
     assert.equal(lineBudgetFromDrawn(12, [{ clientWidth: 64, offsetWidth: 64, scrollWidth: 64 }]), 12);
   });
 
@@ -71,7 +71,7 @@ describe("the budget a set of drawn lines allows", () => {
     // Cohtml reports 0 for an element it has not laid out, and the previous
     // text's width for one whose text just changed; a zero box is the first
     // case and must not count as overflow.
-    const { lineBudgetFromDrawn } = await import("../src/domain/measuredFit.ts");
+    const { lineBudgetFromDrawn } = await import("../src/domain/layout/measuredFit.ts");
     assert.equal(lineBudgetFromDrawn(12, [{ clientWidth: 0, offsetWidth: 0, scrollWidth: 0 }]), 12);
   });
 });

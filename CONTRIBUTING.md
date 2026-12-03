@@ -130,6 +130,18 @@ by concept, and a file keeps its namespace when it moves between them:
 | `Settings` | settings versions and the release marker |
 | `Enums`, `Interfaces` | shared enums; the processor interface |
 
+`BetterBuildingMenu/UI/src` is laid out the same way, and its top folders are import roots
+(`menu/pane/ControlPane/ControlPane`):
+
+| Folder | Holds |
+|---|---|
+| `extensions` | what extends or watches the game's own modules: the asset menu takeover, the tool options, the menu watcher, the upgrades menu, the error boundary |
+| `bindings` | every binding the UI reads, and the hooks that read them |
+| `menu` | the asset menu: its shell, strip and resize handles; `pane` (control pane, filter rail, chips) and `results` (grid, list, cards, table, grouping, hover card) |
+| `ui` | generic hooks: measuring, fitting text, dragging, keys |
+| `game` | the vanilla module manifest and the components drawn from it |
+| `domain` | pure logic, in `catalog`, `menu`, `filters`, `presentation` and `layout`; commands and the generated contracts stay at its root |
+
 ## Comments and docs
 
 For `.cs`, `.ts`, `.tsx` and `.scss` alike, a comment says why the code is

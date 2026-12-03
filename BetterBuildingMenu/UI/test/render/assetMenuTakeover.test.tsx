@@ -7,9 +7,9 @@ import { catalogPage, entry } from "../harness/render";
 import { drawnEntryIds, FakeElement, installFakeDom } from "../harness/fakeDom";
 import { resetBindings } from "../harness/stubs/cs2-api";
 import { seed } from "../harness/seed";
-import { AssetMenu } from "../../src/mods/AssetMenu/AssetMenu";
-import { AssetMenuSlot, KeptAssetMenu } from "../../src/mods/AssetMenu/KeptAssetMenu";
-import { AssetMenuTakeover } from "../../src/mods/AssetMenuTakeover/AssetMenuTakeover";
+import { AssetMenu } from "../../src/menu/AssetMenu/AssetMenu";
+import { AssetMenuSlot, KeptAssetMenu } from "../../src/menu/AssetMenu/KeptAssetMenu";
+import { AssetMenuTakeover } from "../../src/extensions/AssetMenuTakeover/AssetMenuTakeover";
 import {
   AssetMenuWidth$,
   BuildingCatalog$,
@@ -18,7 +18,7 @@ import {
   OwnsCurrentMenu$,
   ReplaceVanillaBuildMenu$,
   SelectedAssetMenu$,
-} from "../../src/mods/bindings";
+} from "../../src/bindings/bindings";
 
 // The game's asset-menu extension point, as the game calls it: vanilla's grid, its
 // props and children, wrapped by ours.
@@ -39,7 +39,7 @@ const select = (index: number | null) => act(() => seed(SelectedAssetMenu$, inde
 const originalError = console.error;
 const originalWarn = console.warn;
 
-// The claim on the open menu is kept from the bindings by mods/menuClaim, for the
+// The claim on the open menu is kept from the bindings by extensions/menuClaim, for the
 // whole process, so these tests run in order and each starts from a closed menu.
 describe("the game's asset menu", () => {
   let restoreDom: () => void;

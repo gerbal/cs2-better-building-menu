@@ -3,7 +3,7 @@ import { afterEach, describe, it } from "node:test";
 import { act } from "react-test-renderer";
 import { mountEach } from "../harness/mount";
 import { loadLocale, resetLocale } from "../harness/stubs/cs2-l10n";
-import { useLabel } from "../../src/mods/useLabel";
+import { useLabel } from "../../src/ui/useLabel";
 
 const CLEAR = "Tooltip.LABEL[BetterBuildingMenu.ClearFilters]";
 

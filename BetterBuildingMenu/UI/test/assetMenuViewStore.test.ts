@@ -8,7 +8,7 @@ import {
   setAssetMenuAnchor,
   setAssetMenuView,
   subscribeAssetMenuView,
-} from "../src/domain/assetMenuViewStore.ts";
+} from "../src/domain/menu/assetMenuViewStore.ts";
 
 describe("Asset menu view store", () => {
   beforeEach(() => resetAssetMenuView());

@@ -6,10 +6,10 @@ import { installFakeBrowser } from "../harness/fakeBrowser";
 import { resetBindings, triggers } from "../harness/stubs/cs2-api";
 import { mountEach } from "../harness/mount";
 import { seed } from "../harness/seed";
-import { resetAssetMenuView, setAssetMenuView } from "../../src/domain/assetMenuViewStore";
-import { AssetMenuResults } from "../../src/mods/AssetMenuResults/AssetMenuResults";
-import { searchFieldClass } from "../../src/mods/AssetMenu/searchField";
-import { AssetMenuWidth$, BuildingCatalog$, BuildingCatalogGroupBy$, CurrentSearch$ } from "../../src/mods/bindings";
+import { resetAssetMenuView, setAssetMenuView } from "../../src/domain/menu/assetMenuViewStore";
+import { AssetMenuResults } from "../../src/menu/results/AssetMenuResults/AssetMenuResults";
+import { searchFieldClass } from "../../src/menu/AssetMenu/searchField";
+import { AssetMenuWidth$, BuildingCatalog$, BuildingCatalogGroupBy$, CurrentSearch$ } from "../../src/bindings/bindings";
 
 // Mounted, not rendered to markup: the Enter listener is an effect. Node has no
 // document, so the few globals the catalog's effects reach for are faked here.

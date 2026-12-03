@@ -4,7 +4,7 @@ import { useRef, type ReactElement } from "react";
 import { act } from "react-test-renderer";
 import { installFakeBrowser } from "../harness/fakeBrowser";
 import { mountEach } from "../harness/mount";
-import { useSettledMeasure } from "../../src/mods/useSettledMeasure";
+import { useSettledMeasure } from "../../src/ui/useSettledMeasure";
 
 const globals = globalThis as unknown as Record<string, unknown>;
 

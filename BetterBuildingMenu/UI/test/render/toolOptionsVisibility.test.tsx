@@ -4,8 +4,8 @@ import { useState } from "react";
 import { act, create } from "react-test-renderer";
 import { resetBindings } from "../harness/stubs/cs2-api";
 import { seed } from "../harness/seed";
-import { ToolOptionsVisibility } from "../../src/mods/ToolOptionsVisibility/ToolOptionsVisibility";
-import { OwnsCurrentMenu$ } from "../../src/mods/bindings";
+import { ToolOptionsVisibility } from "../../src/extensions/ToolOptionsVisibility/ToolOptionsVisibility";
+import { OwnsCurrentMenu$ } from "../../src/bindings/bindings";
 
 // The game can add a mod's UI module to a page whose components are already
 // mounted (subscribe, then load a city in the same session). A wrapper around

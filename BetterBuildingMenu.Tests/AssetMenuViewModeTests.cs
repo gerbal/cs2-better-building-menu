@@ -52,7 +52,7 @@ namespace BetterBuildingMenu.Tests
 		[Fact]
 		public void TheKindsAreTheViewsTheUiDraws()
 		{
-			var source = File.ReadAllText(RepoFile("BetterBuildingMenu/UI/src/mods/GroupedResults/GroupedResults.tsx"));
+			var source = File.ReadAllText(RepoFile("BetterBuildingMenu/UI/src/menu/results/GroupedResults/GroupedResults.tsx"));
 			var union = Regex.Match(source, @"export type CatalogViewMode = ([^;]+);").Groups[1].Value;
 			var uiKinds = Regex.Matches(union, "\"(\\w+)\"").Select(match => match.Groups[1].Value);
 

@@ -7,14 +7,14 @@ import { mountEach } from "../harness/mount";
 import { seed } from "../harness/seed";
 import { resetBindings } from "../harness/stubs/cs2-api";
 import { loadLocale, resetLocale } from "../harness/stubs/cs2-l10n";
-import type { BuildingCatalogEntry } from "../../src/domain/buildingCatalog";
-import { BuildingGrid } from "../../src/mods/BuildingGrid/BuildingGrid";
-import { BuildingList } from "../../src/mods/BuildingList/BuildingList";
-import { TableRow } from "../../src/mods/AssetMenuResults/TableRow";
-import { TableView } from "../../src/mods/AssetMenuResults/TableView";
-import { ASSET_MENU_TABLE_METRICS } from "../../src/domain/assetMenuLayout";
-import { useHoverCardContext } from "../../src/mods/BuildingHoverCard/BuildingHoverCard";
-import { ActivePrefabId$, BuildingCatalogSortColumn$ } from "../../src/mods/bindings";
+import type { BuildingCatalogEntry } from "../../src/domain/catalog/buildingCatalog";
+import { BuildingGrid } from "../../src/menu/results/BuildingGrid/BuildingGrid";
+import { BuildingList } from "../../src/menu/results/BuildingList/BuildingList";
+import { TableRow } from "../../src/menu/results/AssetMenuResults/TableRow";
+import { TableView } from "../../src/menu/results/AssetMenuResults/TableView";
+import { ASSET_MENU_TABLE_METRICS } from "../../src/domain/layout/assetMenuLayout";
+import { useHoverCardContext } from "../../src/menu/results/BuildingHoverCard/BuildingHoverCard";
+import { ActivePrefabId$, BuildingCatalogSortColumn$ } from "../../src/bindings/bindings";
 
 // The table reads the hover card's context once and hands it to every row.
 const TableRowInTable = ({ entry: rowEntry }: { entry: BuildingCatalogEntry }) => (

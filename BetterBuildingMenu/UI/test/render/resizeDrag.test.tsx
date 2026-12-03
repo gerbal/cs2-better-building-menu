@@ -10,9 +10,9 @@ import {
   ASSET_MENU_MIN_HEIGHT,
   clampAssetMenuHeight,
   draggedAssetMenuHeight,
-} from "../../src/domain/assetMenuLayout";
-import { AssetMenuResizeHandle, useAssetMenuHeight, type AssetMenuHeight } from "../../src/mods/AssetMenuResizeHandle/AssetMenuResizeHandle";
-import { AssetMenuHeight$ } from "../../src/mods/bindings";
+} from "../../src/domain/layout/assetMenuLayout";
+import { AssetMenuResizeHandle, useAssetMenuHeight, type AssetMenuHeight } from "../../src/menu/AssetMenuResizeHandle/AssetMenuResizeHandle";
+import { AssetMenuHeight$ } from "../../src/bindings/bindings";
 
 // A frame clock the test advances by hand, so "one per frame" can be counted.
 let nextFrame: () => void;

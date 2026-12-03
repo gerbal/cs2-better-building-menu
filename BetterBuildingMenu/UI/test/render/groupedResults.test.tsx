@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { beforeEach, describe, it } from "node:test";
 import { renderHtml, entry } from "../harness/render";
 import { resetBindings } from "../harness/stubs/cs2-api";
-import { GroupedResults } from "../../src/mods/GroupedResults/GroupedResults";
+import { GroupedResults } from "../../src/menu/results/GroupedResults/GroupedResults";
 
 const render = (paths: string[][], names: (string | undefined)[] = []) =>
   renderHtml(

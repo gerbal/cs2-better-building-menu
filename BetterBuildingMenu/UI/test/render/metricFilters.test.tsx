@@ -7,11 +7,11 @@ import { getModule } from "../harness/stubs/cs2-modding";
 import { Button } from "../harness/stubs/cs2-ui";
 import { mountEach } from "../harness/mount";
 import { seed } from "../harness/seed";
-import type { AssetMenuMetricRangeState } from "../../src/domain/assetMenuFilterSummary";
-import { METRIC_RANGE_DEBOUNCE_MS } from "../../src/domain/metricRangeDebouncer";
-import { resetAssetMenuView } from "../../src/domain/assetMenuViewStore";
-import { MetricFilters } from "../../src/mods/AssetMenuResults/MetricFilters";
-import { BuildingCatalogMetricBounds$, BuildingCatalogMetricRanges$ } from "../../src/mods/bindings";
+import type { AssetMenuMetricRangeState } from "../../src/domain/filters/assetMenuFilterSummary";
+import { METRIC_RANGE_DEBOUNCE_MS } from "../../src/domain/filters/metricRangeDebouncer";
+import { resetAssetMenuView } from "../../src/domain/menu/assetMenuViewStore";
+import { MetricFilters } from "../../src/menu/results/AssetMenuResults/MetricFilters";
+import { BuildingCatalogMetricBounds$, BuildingCatalogMetricRanges$ } from "../../src/bindings/bindings";
 import { VANILLA_MODULES } from "../../src/game/vanillaModules";
 
 const TextInput = getModule(VANILLA_MODULES.TextInput.path, VANILLA_MODULES.TextInput.name) as () => JSX.Element;

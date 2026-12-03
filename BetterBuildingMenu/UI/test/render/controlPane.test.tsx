@@ -7,9 +7,9 @@ import { resetBindings, triggers } from "../harness/stubs/cs2-api";
 import { mountEach } from "../harness/mount";
 import { seed as seedBinding } from "../harness/seed";
 import { loadLocale, resetLocale } from "../harness/stubs/cs2-l10n";
-import { getAssetMenuView, resetAssetMenuView } from "../../src/domain/assetMenuViewStore";
-import { GROUP_DIMENSIONS } from "../../src/domain/buildingGroups";
-import { ControlPane } from "../../src/mods/ControlPane/ControlPane";
+import { getAssetMenuView, resetAssetMenuView } from "../../src/domain/menu/assetMenuViewStore";
+import { GROUP_DIMENSIONS } from "../../src/domain/catalog/buildingGroups";
+import { ControlPane } from "../../src/menu/pane/ControlPane/ControlPane";
 import {
   AssetMenu$,
   AssetMenuFacets$,
@@ -22,7 +22,7 @@ import {
   BuildingCatalogSortColumn$,
   BuildingCatalogSortDescending$,
   CurrentSearch$,
-} from "../../src/mods/bindings";
+} from "../../src/bindings/bindings";
 
 const facets = (selected: boolean) => ({
   groups: [{ id: "role", label: "Role", options: [{ id: "Hospital", label: "Hospital", selected }] }],

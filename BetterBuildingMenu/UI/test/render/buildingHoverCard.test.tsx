@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { beforeEach, describe, it } from "node:test";
 import { renderHtml, entry } from "../harness/render";
 import { resetBindings, setBinding } from "../harness/stubs/cs2-api";
-import type { BuildingCatalogEntry } from "../../src/domain/buildingCatalog";
-import { BuildingHoverCard, useHoverCardContext } from "../../src/mods/BuildingHoverCard/BuildingHoverCard";
+import type { BuildingCatalogEntry } from "../../src/domain/catalog/buildingCatalog";
+import { BuildingHoverCard, useHoverCardContext } from "../../src/menu/results/BuildingHoverCard/BuildingHoverCard";
 
 // The context is built once per grid by a hook and handed to every card; the
 // test builds it the same way, one level up.

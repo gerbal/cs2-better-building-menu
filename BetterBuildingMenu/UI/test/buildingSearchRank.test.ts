@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { enterDecision, isEnterForSearch, isPlainEnter } from "../src/domain/buildingSearchRank.ts";
+import { enterDecision, isEnterForSearch, isPlainEnter } from "../src/domain/catalog/buildingSearchRank.ts";
 
 // Scoring lives in BuildingCatalogRelevance.cs, and C# names the best match with
 // the page. What is left here is the one rule the UI keeps: what Enter does.

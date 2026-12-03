@@ -4,10 +4,10 @@ import { describe, it } from "node:test";
 import {
   LOCALIZABLE_STRINGS,
   getUnplumbedStrings,
-} from "../src/domain/localizableStrings.ts";
-import { GROUP_DIMENSIONS, UNGROUPED_LABEL } from "../src/domain/buildingGroups.ts";
-import { METRIC_RANGE_DEFINITIONS } from "../src/domain/buildingCatalogRanges.ts";
-import { SERVICE_FACT_LOCALIZATION_KEYS } from "../src/domain/serviceFacts.ts";
+} from "../src/domain/presentation/localizableStrings.ts";
+import { GROUP_DIMENSIONS, UNGROUPED_LABEL } from "../src/domain/catalog/buildingGroups.ts";
+import { METRIC_RANGE_DEFINITIONS } from "../src/domain/filters/buildingCatalogRanges.ts";
+import { SERVICE_FACT_LOCALIZATION_KEYS } from "../src/domain/presentation/serviceFacts.ts";
 
 const locale = JSON.parse(readFileSync(new URL("../../Locale.json", import.meta.url), "utf8"));
 

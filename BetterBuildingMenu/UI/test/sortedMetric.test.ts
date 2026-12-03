@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { sortedMetricFor, sortedMetricValue } from "../src/domain/sortedMetric.ts";
-import { ASSET_MENU_COLUMN_SORT } from "../src/domain/assetMenuSortPresentation.ts";
-import type { AssetMenuMetric } from "../src/domain/assetMenuLayout.ts";
+import { sortedMetricFor, sortedMetricValue } from "../src/domain/catalog/sortedMetric.ts";
+import { ASSET_MENU_COLUMN_SORT } from "../src/domain/presentation/assetMenuSortPresentation.ts";
+import type { AssetMenuMetric } from "../src/domain/layout/assetMenuLayout.ts";
 
 describe("the metric a sort is ordering by", () => {
   it("inverts the column-header map exactly", () => {

@@ -1,6 +1,6 @@
 /**
  * How cs2/api's useValue turns binding updates into renders, so a hook standing in
- * for it (mods/panelValue) re-renders exactly when the game's would. Read from the
+ * for it (bindings/panelValue) re-renders exactly when the game's would. Read from the
  * game's UI bundle (Cities2_Data/Content/Game/UI/index.js): a number is cut to six
  * decimals, and an update equal to the last value delivered is skipped, objects
  * compared ten levels down.

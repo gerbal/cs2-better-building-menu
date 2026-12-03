@@ -5,10 +5,10 @@ import { declarationsOf, everyDeclaration } from "./harness/compiledCss.ts";
 // The build menu's header buttons are drawn as the game draws its close buttons:
 // 24rem, white, on the round highlight theme, which paints their hover and press.
 describe("the header buttons", () => {
-  const toggle = declarationsOf("mods/ControlPaneToggle/controlPaneToggle.module.scss", ".toggle");
-  const glyph = declarationsOf("mods/ControlPaneToggle/controlPaneToggle.module.scss", ".glyph");
-  const close = declarationsOf("mods/AssetMenu/assetMenuHeader.module.scss", ".menuClose");
-  const closeGlyph = declarationsOf("mods/AssetMenu/assetMenuHeader.module.scss", ".menuCloseGlyph");
+  const toggle = declarationsOf("menu/pane/ControlPaneToggle/controlPaneToggle.module.scss", ".toggle");
+  const glyph = declarationsOf("menu/pane/ControlPaneToggle/controlPaneToggle.module.scss", ".glyph");
+  const close = declarationsOf("menu/AssetMenu/assetMenuHeader.module.scss", ".menuClose");
+  const closeGlyph = declarationsOf("menu/AssetMenu/assetMenuHeader.module.scss", ".menuCloseGlyph");
 
   it("are the same size as the game's close button", () => {
     for (const button of [toggle, close]) {
@@ -19,8 +19,8 @@ describe("the header buttons", () => {
 
   it("leave their background to the round highlight theme, in every state", () => {
     const sheets: Array<[string, RegExp]> = [
-      ["mods/ControlPaneToggle/controlPaneToggle.module.scss", /^\.toggle(\b|:)/],
-      ["mods/AssetMenu/assetMenuHeader.module.scss", /^\.menuClose(\b|:)/],
+      ["menu/pane/ControlPaneToggle/controlPaneToggle.module.scss", /^\.toggle(\b|:)/],
+      ["menu/AssetMenu/assetMenuHeader.module.scss", /^\.menuClose(\b|:)/],
     ];
     for (const [sheet, button] of sheets) {
       for (const { selectors, prop } of everyDeclaration(sheet)) {

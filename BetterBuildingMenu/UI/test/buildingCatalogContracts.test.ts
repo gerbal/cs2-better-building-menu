@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { nextSortState } from "../src/domain/buildingCatalogContracts.ts";
+import { nextSortState } from "../src/domain/catalog/buildingCatalogContracts.ts";
 import {
   clearBuildingCatalogMetricRangesCommand,
   searchChangedCommand,
@@ -17,8 +17,8 @@ import {
   didSwapMetricBounds,
   getInvalidMetricBounds,
   hasMetricRange,
-} from "../src/domain/buildingCatalogRanges.ts";
-import { FALLBACK_SEPARATORS } from "../src/domain/assetMenuMetricFormat.ts";
+} from "../src/domain/filters/buildingCatalogRanges.ts";
+import { FALLBACK_SEPARATORS } from "../src/domain/presentation/assetMenuMetricFormat.ts";
 
 // A comma-decimal locale that groups with a full stop, as German does.
 const german = { ...FALLBACK_SEPARATORS, group: ".", decimal: "," };

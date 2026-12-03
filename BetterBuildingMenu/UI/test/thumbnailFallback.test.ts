@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { applyThumbnailFallback } from "../src/domain/thumbnailFallback.ts";
+import { applyThumbnailFallback } from "../src/domain/presentation/thumbnailFallback.ts";
 
 /** Enough of an HTMLImageElement for the fallback rule. */
 const fakeImage = (src: string) =>

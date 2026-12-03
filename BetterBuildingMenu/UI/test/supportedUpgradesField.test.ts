@@ -26,7 +26,7 @@ const read = (p: string) => readFileSync(new URL(p, import.meta.url), "utf8");
 
 describe("the upgrades row reads what a building supports", () => {
   it("the entry type keeps both fields, so neither can absorb the other", () => {
-    const src = read("../src/domain/buildingCatalog.ts");
+    const src = read("../src/domain/catalog/buildingCatalog.ts");
 
     assert.ok(/^\s*extensions\?: string\[\];$/m.test(src), "extensions must survive as its own field");
     assert.ok(/^\s*supportedUpgrades\?: string\[\];$/m.test(src), "supportedUpgrades must be its own field");

@@ -8,7 +8,7 @@ import {
   tableLabelCharBudget,
   tileLabelLineBudget,
   wrapTileLabel,
-} from "../src/domain/tileLabel.ts";
+} from "../src/domain/layout/tileLabel.ts";
 
 const COMMERCIAL = { category: "Buildings", subCategory: "Commercial", theme: "European" };
 

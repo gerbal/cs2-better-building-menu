@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { reuseUnchanged, sameValue } from "../src/domain/stableEntries.ts";
+import { reuseUnchanged, sameValue } from "../src/domain/catalog/stableEntries.ts";
 
 type Row = { id: number; name: string; facts?: { key: string; value: number }[] | null };
 

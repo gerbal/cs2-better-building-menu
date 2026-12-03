@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { createAssetMenuSlotStore } from "../src/domain/assetMenuSlot.ts";
+import { createAssetMenuSlotStore } from "../src/domain/menu/assetMenuSlot.ts";
 
 describe("the asset-menu slot the kept menu moves into", () => {
   it("is the slot opened last, until that slot closes", () => {

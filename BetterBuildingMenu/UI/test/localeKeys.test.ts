@@ -3,9 +3,9 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
-import { LOCALIZABLE_STRINGS } from "../src/domain/localizableStrings.ts";
-import { GROUP_DIMENSIONS } from "../src/domain/buildingGroups.ts";
-import { SERVICE_FACT_LOCALIZATION_KEYS } from "../src/domain/serviceFacts.ts";
+import { LOCALIZABLE_STRINGS } from "../src/domain/presentation/localizableStrings.ts";
+import { GROUP_DIMENSIONS } from "../src/domain/catalog/buildingGroups.ts";
+import { SERVICE_FACT_LOCALIZATION_KEYS } from "../src/domain/presentation/serviceFacts.ts";
 
 /*
  * Locale.json against the code, both ways: every key the code names has an

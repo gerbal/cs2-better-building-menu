@@ -1,5 +1,5 @@
-import type { BuildingCatalogEntry } from "domain/buildingCatalog";
-import type { BuildingCatalogBindingPage } from "mods/bindings";
+import type { BuildingCatalogEntry } from "domain/catalog/buildingCatalog";
+import type { BuildingCatalogBindingPage } from "bindings/bindings";
 
 // Catalog data for unit and render tests alike: this module installs nothing on import.
 

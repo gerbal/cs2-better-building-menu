@@ -5,9 +5,9 @@ import { act, create, type ReactTestRenderer } from "react-test-renderer";
 import { catalogPage } from "../harness/render";
 import { FakeElement, installFakeDom } from "../harness/fakeDom";
 import { seed } from "../harness/seed";
-import { AssetMenuSlot, KeptAssetMenu } from "../../src/mods/AssetMenu/KeptAssetMenu";
-import { AssetMenuTakeover } from "../../src/mods/AssetMenuTakeover/AssetMenuTakeover";
-import { AssetMenuWidth$, BuildingCatalog$, OwnsCurrentMenu$, ReplaceVanillaBuildMenu$ } from "../../src/mods/bindings";
+import { AssetMenuSlot, KeptAssetMenu } from "../../src/menu/AssetMenu/KeptAssetMenu";
+import { AssetMenuTakeover } from "../../src/extensions/AssetMenuTakeover/AssetMenuTakeover";
+import { AssetMenuWidth$, BuildingCatalog$, OwnsCurrentMenu$, ReplaceVanillaBuildMenu$ } from "../../src/bindings/bindings";
 
 // A file of its own: a failed kept menu stays failed for the session, so nothing
 // after this in the same process would see it work.

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { canPlace, entryStateWord, isEntryAlreadyBuilt, isEntryLocked, listLockConditions } from "../src/domain/buildingLockState.ts";
+import { canPlace, entryStateWord, isEntryAlreadyBuilt, isEntryLocked, listLockConditions } from "../src/domain/presentation/buildingLockState.ts";
 
 describe("lock state", () => {
   it("reports a locked entry as locked", () => {

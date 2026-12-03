@@ -4,7 +4,7 @@ import {
   isScopedToMenu,
   assetMenuScopeChipsFor,
   type AssetMenuScopeState,
-} from "../src/domain/assetMenuScopeChips.ts";
+} from "../src/domain/filters/assetMenuScopeChips.ts";
 
 const state = (over: Partial<AssetMenuScopeState> = {}): AssetMenuScopeState => ({
   menu: "",

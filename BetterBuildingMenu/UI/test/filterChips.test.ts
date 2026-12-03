@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { getAssetMenuFilterSummary } from "../src/domain/assetMenuFilterSummary.ts";
-import { METRIC_RANGE_DEFINITIONS } from "../src/domain/buildingCatalogRanges.ts";
-import { buildFilterChips, removableChipCount } from "../src/domain/filterChips.ts";
-import { FALLBACK_SEPARATORS } from "../src/domain/assetMenuMetricFormat.ts";
+import { getAssetMenuFilterSummary } from "../src/domain/filters/assetMenuFilterSummary.ts";
+import { METRIC_RANGE_DEFINITIONS } from "../src/domain/filters/buildingCatalogRanges.ts";
+import { buildFilterChips, removableChipCount } from "../src/domain/filters/filterChips.ts";
+import { FALLBACK_SEPARATORS } from "../src/domain/presentation/assetMenuMetricFormat.ts";
 
 const emptyRanges = {
   minCost: null, maxCost: null,

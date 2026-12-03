@@ -34,7 +34,7 @@ import {
   releasedCatalogWidth,
   resolveCatalogWidth,
   viewportWidthRem,
-} from "../src/domain/assetMenuLayout.ts";
+} from "../src/domain/layout/assetMenuLayout.ts";
 import { ASSET_MENU_MAX_WIDTH } from "../src/domain/sharedContracts.generated.ts";
 
 
@@ -136,7 +136,7 @@ describe("Asset menu catalog height", () => {
   });
 
   it("measures rem off the drawn resize strip", async () => {
-    const { pxPerRemFrom, ASSET_MENU_RESIZE_HANDLE_HEIGHT } = await import("../src/domain/assetMenuLayout.ts");
+    const { pxPerRemFrom, ASSET_MENU_RESIZE_HANDLE_HEIGHT } = await import("../src/domain/layout/assetMenuLayout.ts");
     // 14rem drawn 14px tall at 1080p, 21px at 1440p.
     assert.equal(pxPerRemFrom(14, ASSET_MENU_RESIZE_HANDLE_HEIGHT), 1);
     assert.equal(pxPerRemFrom(21, ASSET_MENU_RESIZE_HANDLE_HEIGHT), 1.5);
@@ -168,7 +168,7 @@ describe("Table column widths", () => {
   // rather than from the rows box alone, which undercounts the room.
   it("gives every column its comfortable width at the default assembly", async () => {
     const { getAssetMenuColumnWidths, ASSET_MENU_COLUMN_MAX, ASSET_MENU_CHROME_WIDTH } = await import(
-      "../src/domain/assetMenuLayout.ts"
+      "../src/domain/layout/assetMenuLayout.ts"
     );
 
     assert.deepEqual(getAssetMenuColumnWidths(ASSET_MENU_MAX_WIDTH + ASSET_MENU_CHROME_WIDTH), ASSET_MENU_COLUMN_MAX);
@@ -176,7 +176,7 @@ describe("Table column widths", () => {
 
   it("never goes below the minimum table, however narrow the build menu", async () => {
     const { getAssetMenuColumnWidths, ASSET_MENU_COLUMN_MIN, ASSET_MENU_MIN_WIDTH } = await import(
-      "../src/domain/assetMenuLayout.ts"
+      "../src/domain/layout/assetMenuLayout.ts"
     );
 
     assert.deepEqual(getAssetMenuColumnWidths(ASSET_MENU_MIN_WIDTH), ASSET_MENU_COLUMN_MIN);
@@ -184,7 +184,7 @@ describe("Table column widths", () => {
 
   it("hands the name a real share of a narrow build menu", async () => {
     const { getAssetMenuColumnWidths, ASSET_MENU_COLUMN_MAX, ASSET_MENU_MIN_WIDTH } = await import(
-      "../src/domain/assetMenuLayout.ts"
+      "../src/domain/layout/assetMenuLayout.ts"
     );
 
     const sum = (w: Record<string, number>) => Object.values(w).reduce((a, b) => a + b, 0);
@@ -197,7 +197,7 @@ describe("Table column widths", () => {
 
   it("moves monotonically between the two ends, in every column", async () => {
     const { getAssetMenuColumnWidths, ASSET_MENU_MIN_WIDTH } = await import(
-      "../src/domain/assetMenuLayout.ts"
+      "../src/domain/layout/assetMenuLayout.ts"
     );
 
     let previous = getAssetMenuColumnWidths(ASSET_MENU_MIN_WIDTH);
@@ -214,7 +214,7 @@ describe("Table column widths", () => {
 
   it("clamps a width outside the supported range", async () => {
     const { getAssetMenuColumnWidths, ASSET_MENU_COLUMN_MAX, ASSET_MENU_COLUMN_MIN } = await import(
-      "../src/domain/assetMenuLayout.ts"
+      "../src/domain/layout/assetMenuLayout.ts"
     );
 
     assert.deepEqual(getAssetMenuColumnWidths(50), ASSET_MENU_COLUMN_MIN);
@@ -222,7 +222,7 @@ describe("Table column widths", () => {
   });
 
   it("returns whole units so the header cannot land off the rows", async () => {
-    const { getAssetMenuColumnWidths } = await import("../src/domain/assetMenuLayout.ts");
+    const { getAssetMenuColumnWidths } = await import("../src/domain/layout/assetMenuLayout.ts");
 
     // The table has already been fixed once for a header that drifted from its
     // rows; a fractional width would reintroduce it a pixel at a time.
@@ -233,7 +233,7 @@ describe("Table column widths", () => {
 
   it("says something rather than nothing for a nonsense width", async () => {
     const { getAssetMenuColumnWidths, ASSET_MENU_COLUMN_MIN } = await import(
-      "../src/domain/assetMenuLayout.ts"
+      "../src/domain/layout/assetMenuLayout.ts"
     );
 
     assert.deepEqual(getAssetMenuColumnWidths(Number.NaN), ASSET_MENU_COLUMN_MIN);
@@ -244,7 +244,7 @@ describe("the Upkeep column at the narrowest build menu", () => {
   it("holds a per-kilometre figure without clipping", async () => {
     // A road's upkeep is "¢2,437 /km/mo." — the widest figure the column ever
     // draws — and a narrower cell clips its last character.
-    const { ASSET_MENU_COLUMN_MIN, ASSET_MENU_COLUMN_MAX } = await import("../src/domain/assetMenuLayout.ts");
+    const { ASSET_MENU_COLUMN_MIN, ASSET_MENU_COLUMN_MAX } = await import("../src/domain/layout/assetMenuLayout.ts");
 
     // The figure does not scale with the build menu, so BOTH bounds must hold it:
     // raising only the minimum leaves a cell already at its maximum clipping
@@ -258,9 +258,9 @@ describe("sizes the stylesheets draw", () => {
   // Read from each sheet's `:export`, so the numbers cannot drift from the
   // sheet; what is checked here is that the export sums the rules it names.
   it("the row's furniture is what the header and the row spend beside the name", () => {
-    const header = declarationsOf("mods/AssetMenuResults/assetMenuResults.module.scss", ".columnHeader[data-rows-scrollable=true]");
-    const row = declarationsOf("mods/AssetMenuResults/assetMenuResults.module.scss", ".rowSelect");
-    const thumbnail = declarationsOf("mods/AssetMenuResults/assetMenuResults.module.scss", ".thumbnail");
+    const header = declarationsOf("menu/results/AssetMenuResults/assetMenuResults.module.scss", ".columnHeader[data-rows-scrollable=true]");
+    const row = declarationsOf("menu/results/AssetMenuResults/assetMenuResults.module.scss", ".rowSelect");
+    const thumbnail = declarationsOf("menu/results/AssetMenuResults/assetMenuResults.module.scss", ".thumbnail");
 
     // The trailing reserve and the rows' scrollbar, the row's left padding, the
     // thumbnail and its gap.
@@ -271,19 +271,19 @@ describe("sizes the stylesheets draw", () => {
   });
 
   it("the control pane's total is its width and the gap beside it", () => {
-    const pane = declarationsOf("mods/ControlPane/controlPane.module.scss", ".pane");
+    const pane = declarationsOf("menu/pane/ControlPane/controlPane.module.scss", ".pane");
 
     assert.equal(CONTROL_PANE_TOTAL, rem(pane.width) + rem(pane["margin-left"]));
   });
 
   it("a drag measures against the strip's real height", () => {
-    const strip = declarationsOf("mods/AssetMenuResizeHandle/assetMenuResizeHandle.module.scss", ".resizeHandle");
+    const strip = declarationsOf("menu/AssetMenuResizeHandle/assetMenuResizeHandle.module.scss", ".resizeHandle");
 
     assert.equal(ASSET_MENU_RESIZE_HANDLE_HEIGHT, rem(strip.height));
   });
 
   it("a width drag measures against the strip's real width, and the strip lies inside the build menu", () => {
-    const strip = declarationsOf("mods/AssetMenuWidthHandle/assetMenuWidthHandle.module.scss", ".widthHandle");
+    const strip = declarationsOf("menu/AssetMenuWidthHandle/assetMenuWidthHandle.module.scss", ".widthHandle");
 
     assert.equal(ASSET_MENU_WIDTH_HANDLE_WIDTH, rem(strip.width));
     assert.equal(strip.right, "0");
@@ -291,7 +291,7 @@ describe("sizes the stylesheets draw", () => {
   });
 
   it("a press on the reach beside the pane measures against the reach's real width", () => {
-    const reach = declarationsOf("mods/AssetMenuWidthHandle/assetMenuWidthHandle.module.scss", ".widthReach");
+    const reach = declarationsOf("menu/AssetMenuWidthHandle/assetMenuWidthHandle.module.scss", ".widthReach");
 
     assert.equal(ASSET_MENU_WIDTH_HANDLE_REACH, rem(reach.width));
   });
@@ -302,7 +302,7 @@ describe("the metric columns fit the room beside the name", () => {
   // build menu's chrome around the rows − the row's own furniture − the name's
   // basis. At a typical width that leaves enough for the 586rem maximum.
   it("is the measured row less the furniture and the name's basis at the default assembly", async () => {
-    const { tableColumnRoom, ASSET_MENU_CHROME_WIDTH, ASSET_MENU_TABLE_ROW_FURNITURE } = await import("../src/domain/assetMenuLayout.ts");
+    const { tableColumnRoom, ASSET_MENU_CHROME_WIDTH, ASSET_MENU_TABLE_ROW_FURNITURE } = await import("../src/domain/layout/assetMenuLayout.ts");
 
     assert.equal(tableColumnRoom(ASSET_MENU_MAX_WIDTH + ASSET_MENU_CHROME_WIDTH), 1026 - ASSET_MENU_TABLE_ROW_FURNITURE - 260);
   });
@@ -311,7 +311,7 @@ describe("the metric columns fit the room beside the name", () => {
     // A 1350rem assembly has about 500rem beside a 260rem name; the columns
     // take exactly that, not the 586 they would prefer, so the name keeps its
     // basis instead of being the one flex item that yields.
-    const { getAssetMenuColumnWidths, tableColumnRoom } = await import("../src/domain/assetMenuLayout.ts");
+    const { getAssetMenuColumnWidths, tableColumnRoom } = await import("../src/domain/layout/assetMenuLayout.ts");
     const room = tableColumnRoom(1350);
     const total = Object.values(getAssetMenuColumnWidths(1350)).reduce((a, b) => a + b, 0);
 
@@ -320,7 +320,7 @@ describe("the metric columns fit the room beside the name", () => {
   });
 
   it("keeps every column's share of the room in proportion to its preference", async () => {
-    const { getAssetMenuColumnWidths, ASSET_MENU_COLUMN_MAX } = await import("../src/domain/assetMenuLayout.ts");
+    const { getAssetMenuColumnWidths, ASSET_MENU_COLUMN_MAX } = await import("../src/domain/layout/assetMenuLayout.ts");
     const widths = getAssetMenuColumnWidths(1350) as Required<ReturnType<typeof getAssetMenuColumnWidths>>;
 
     assert.ok(widths.upkeep > widths.cost && widths.capacity > widths.cost, "upkeep and capacity stay the widest");
@@ -331,7 +331,7 @@ describe("the metric columns fit the room beside the name", () => {
     // At 125 % the cells' figures are wider by the same ratio as the font,
     // so the set that fits is the room over that ratio: still at most the
     // room, and still whole units.
-    const { getAssetMenuColumnWidths, tableColumnRoom, ASSET_MENU_CHROME_WIDTH } = await import("../src/domain/assetMenuLayout.ts");
+    const { getAssetMenuColumnWidths, tableColumnRoom, ASSET_MENU_CHROME_WIDTH } = await import("../src/domain/layout/assetMenuLayout.ts");
     const outer = ASSET_MENU_MAX_WIDTH + ASSET_MENU_CHROME_WIDTH;
     const total = Object.values(getAssetMenuColumnWidths(outer, 1.25)).reduce((a, b) => a + b, 0);
 
@@ -340,7 +340,7 @@ describe("the metric columns fit the room beside the name", () => {
   });
 
   it("does not cap where there is room to spare", async () => {
-    const { getAssetMenuColumnWidths, ASSET_MENU_COLUMN_MAX } = await import("../src/domain/assetMenuLayout.ts");
+    const { getAssetMenuColumnWidths, ASSET_MENU_COLUMN_MAX } = await import("../src/domain/layout/assetMenuLayout.ts");
     assert.deepEqual(getAssetMenuColumnWidths(3000), ASSET_MENU_COLUMN_MAX);
   });
 });

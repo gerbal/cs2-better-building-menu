@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { decideExtensionMenu, type VanillaUpgradeRow } from "../src/domain/extensionMenu.ts";
-import type { BuildingCatalogEntry } from "../src/domain/buildingCatalog.ts";
+import { decideExtensionMenu, type VanillaUpgradeRow } from "../src/domain/catalog/extensionMenu.ts";
+import type { BuildingCatalogEntry } from "../src/domain/catalog/buildingCatalog.ts";
 import { entry as catalogEntry } from "./harness/entries.ts";
 
 // The picker replaces vanilla's only when it can account for every row vanilla

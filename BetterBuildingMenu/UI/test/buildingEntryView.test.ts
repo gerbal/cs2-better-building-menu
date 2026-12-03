@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { entryLabel, entryStateAttributes, entryStateWordOf, isArmedEntry, sortedBadgeText } from "../src/domain/buildingEntryView.ts";
-import { FALLBACK_SEPARATORS, formatBuildingMetric, formatLotDimensions } from "../src/domain/assetMenuMetricFormat.ts";
+import { entryLabel, entryStateAttributes, entryStateWordOf, isArmedEntry, sortedBadgeText } from "../src/domain/presentation/buildingEntryView.ts";
+import { FALLBACK_SEPARATORS, formatBuildingMetric, formatLotDimensions } from "../src/domain/presentation/assetMenuMetricFormat.ts";
 import { entry } from "./harness/entries.ts";
 
 describe("an entry's name", () => {

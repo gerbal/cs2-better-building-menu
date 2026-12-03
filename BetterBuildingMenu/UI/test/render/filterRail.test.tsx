@@ -5,8 +5,8 @@ import "../harness/render";
 import { getModule } from "../harness/stubs/cs2-modding";
 import { Dropdown, DropdownItem, DropdownToggle, Tooltip } from "../harness/stubs/cs2-ui";
 import { mountEach } from "../harness/mount";
-import { FilterRail } from "../../src/mods/FilterRail/FilterRail";
-import { RAIL_SEARCH_THRESHOLD, type RailFacetState } from "../../src/domain/filterRail";
+import { FilterRail } from "../../src/menu/pane/FilterRail/FilterRail";
+import { RAIL_SEARCH_THRESHOLD, type RailFacetState } from "../../src/domain/filters/filterRail";
 import { VANILLA_MODULES } from "../../src/game/vanillaModules";
 
 // The game's TextInput hands onChange the DOM event, not the string. The stub is

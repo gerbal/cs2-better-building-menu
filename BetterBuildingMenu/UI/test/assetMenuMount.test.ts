@@ -3,7 +3,7 @@ import { describe, it } from "node:test";
 import {
   shouldMountInAssetMenu,
   type AssetMenuMountState,
-} from "../src/domain/assetMenuMount.ts";
+} from "../src/domain/menu/assetMenuMount.ts";
 
 const base: AssetMenuMountState = {
   ownsCurrentMenu: false,
@@ -50,7 +50,7 @@ describe("Whether the build menu draws", () => {
 });
 
 describe("Yielding to upstream Find It", () => {
-  const state = (over: Partial<import("../src/domain/assetMenuMount.ts").AssetMenuMountState> = {}) =>
+  const state = (over: Partial<import("../src/domain/menu/assetMenuMount.ts").AssetMenuMountState> = {}) =>
     ({ ownsCurrentMenu: true, isPhotoMode: false, ...over });
 
   it("draws nothing while Find It's own panel is up, whatever the registration order", () => {

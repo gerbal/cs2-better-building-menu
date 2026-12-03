@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { answersOpen, shownMenu, type KeptMenus } from "../src/domain/keptMenus.ts";
+import { answersOpen, shownMenu, type KeptMenus } from "../src/domain/menu/keptMenus.ts";
 
 // One built panel per toolbar menu, each holding the page it last drew. Which one is
 // in the slot decides whether an open is instant and whether it is correct: a panel

@@ -6,13 +6,13 @@ import { resetBindings, triggers } from "../harness/stubs/cs2-api";
 import { Button } from "../harness/stubs/cs2-ui";
 import { mountEach } from "../harness/mount";
 import { seed as seedBinding } from "../harness/seed";
-import { ChipRow } from "../../src/mods/ChipRow/ChipRow";
+import { ChipRow } from "../../src/menu/pane/ChipRow/ChipRow";
 import {
   AssetMenu$,
   AssetMenuCategories$,
   AssetMenuCategory$,
   AssetMenuCategoryCounts$,
-} from "../../src/mods/bindings";
+} from "../../src/bindings/bindings";
 
 // The translate stub answers every vanilla key with null, so a menu or a
 // category reads as its raw id here.

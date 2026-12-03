@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { VIEW_MODE_KINDS, chooseViewMode } from "../src/domain/viewModeChoice.ts";
-import { DEFAULT_VIEW_MODE, VIEW_MODES } from "../src/mods/GroupedResults/ViewModeBar.tsx";
+import { VIEW_MODE_KINDS, chooseViewMode } from "../src/domain/menu/viewModeChoice.ts";
+import { DEFAULT_VIEW_MODE, VIEW_MODES } from "../src/menu/results/GroupedResults/ViewModeBar.tsx";
 
 describe("which view the build menu draws", () => {
   it("draws the session's pick over the stored view", () => {

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { SERVICE_FACTS, SERVICE_FACT_KEYS, SERVICE_TEXT_FACT_KEYS, isVanillaFact, orderFacts } from "../src/domain/serviceFacts.ts";
+import { SERVICE_FACTS, SERVICE_FACT_KEYS, SERVICE_TEXT_FACT_KEYS, isVanillaFact, orderFacts } from "../src/domain/presentation/serviceFacts.ts";
 
 // Display order with each fact's tier: the facts the game's tooltip shows sit among ours,
 // and an unplaced key falls to the end. A new fact is placed and given its tier here on purpose.

@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { renderHtml } from "../harness/render";
-import { FilterRail } from "../../src/mods/FilterRail/FilterRail";
-import type { RailFacetState } from "../../src/domain/filterRail";
+import { FilterRail } from "../../src/menu/pane/FilterRail/FilterRail";
+import type { RailFacetState } from "../../src/domain/filters/filterRail";
 
 const option = (id: string) => ({ id, label: id, selected: false });
 

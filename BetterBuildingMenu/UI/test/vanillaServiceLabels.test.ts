@@ -5,7 +5,7 @@ import {
   resolveVanillaLabel,
   vanillaCategoryNameKeys,
   vanillaMenuNameKeys,
-} from "../src/domain/vanillaServiceLabels.ts";
+} from "../src/domain/presentation/vanillaServiceLabels.ts";
 
 describe("which key family names a menu or a category", () => {
   it("asks the menu family first for a menu", () => {
@@ -87,7 +87,7 @@ describe("resolving a label", () => {
 describe("the menu the asset menu renamed", () => {
   it("offers our name for Roads ahead of the game's", async () => {
     const { EXTENDED_NETWORK_MENU_KEY, vanillaMenuNameKeys } =
-      await import("../src/domain/vanillaServiceLabels.ts");
+      await import("../src/domain/presentation/vanillaServiceLabels.ts");
 
     // Roads gathers every network, so the game's own "Roads" names fewer
     // assets than this menu holds.
@@ -96,7 +96,7 @@ describe("the menu the asset menu renamed", () => {
   });
 
   it("leaves every other menu with the game's name alone", async () => {
-    const { vanillaMenuNameKeys } = await import("../src/domain/vanillaServiceLabels.ts");
+    const { vanillaMenuNameKeys } = await import("../src/domain/presentation/vanillaServiceLabels.ts");
 
     assert.deepEqual(vanillaMenuNameKeys("Transportation"), [
       "Services.NAME[Transportation]",
@@ -106,7 +106,7 @@ describe("the menu the asset menu renamed", () => {
 
   it("still falls back to the game's name where ours is untranslated", async () => {
     const { resolveVanillaLabel, vanillaMenuNameKeys } =
-      await import("../src/domain/vanillaServiceLabels.ts");
+      await import("../src/domain/presentation/vanillaServiceLabels.ts");
 
     // First, not instead: a language we have not covered gets "Roads" rather
     // than the raw prefab id an unconditional override would leave behind.

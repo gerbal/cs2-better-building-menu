@@ -23,7 +23,7 @@ What a press must not do is also open the pause menu. Escape is the game's Back
 action, and the Pause Menu action when nothing claimed Back. Vanilla's asset menu
 claims Back while it is open; ours replaces it, and with nothing claiming Back on the
 default tool, one Escape closed the menu and opened the pause menu (measured
-2026-10-21). So `escapeRoute` in `domain/vanillaMenuWatch.ts` picks one of two ways
+2026-10-21). So `escapeRoute` in `domain/menu/vanillaMenuWatch.ts` picks one of two ways
 to close:
 
 - On the default tool, with no game panel and nothing selected, the watcher claims
@@ -51,7 +51,7 @@ This is not a corner case — networks use vector icons throughout, so a large,
 permanent slice of the Transportation catalog is vector-thumbnailed. Any locked
 treatment that filters the thumbnail is therefore broken for that slice.
 
-`hasVectorThumbnail` in `domain/buildingLockState.ts` splits the two paths.
+`hasVectorThumbnail` in `domain/presentation/buildingLockState.ts` splits the two paths.
 Rasters keep vanilla's filter, which works over them. Vector entries swap to a
 pre-blackened copy of their own icon, which the backend makes from the player's
 install (`SilhouetteIcons`, sent as `silhouetteThumbnail`; `lockedThumbnail`
@@ -63,7 +63,7 @@ drives.
 
 ## Patching vanilla's layout for the asset menu
 
-`useVanillaLayoutForAssetMenu` in `mods/AssetMenu/vanillaLayout.ts` makes two
+`useVanillaLayoutForAssetMenu` in `menu/AssetMenu/vanillaLayout.ts` makes two
 changes to elements the game owns, applied while the asset menu is shown and
 undone when it is hidden or unmounted. Both are imperative and scoped to the
 menu being shown rather than expressed as a stylesheet
@@ -407,11 +407,11 @@ the cards built, and most of a long menu sits below the fold.
   41–51 ms (2026-10-20), cold first visits 85 → 92 ms median, the UI's JS heap 16 → 46 MB with all
   15 built (flat over 480 opens; the owner judged the memory worth it). Every panel freezes when a
   menu opens or closes, and the opened menu's thaws when C# answers; which one the slot shows
-  meanwhile is `domain/keptMenus` (never another menu's panel under this menu's button; a panel
+  meanwhile is `domain/menu/keptMenus` (never another menu's panel under this menu's button; a panel
   frozen in another view or grouping waits for C#, or it would rebuild its catalog on screen; only a
   page naming the opened menu, or none, answers an open, credited to the slot as soon as the store
   changes, or a late page thaws the wrong panel). A frozen
-  panel does no work because everything inside the menu reads bindings through `mods/panelValue`'s
+  panel does no work because everything inside the menu reads bindings through `bindings/panelValue`'s
   `useValue` and the view store through `usePanelStore`, which hold still while frozen. That
   `useValue` copies cs2/api's (`domain/bindingValue`, read from the game's bundle): a version built
   on `useSyncExternalStore` re-rendered synchronously and on equal values, which loaded twice per
@@ -421,9 +421,9 @@ the cards built, and most of a long menu sits below the fold.
   sets it again only when it hears the next selection, a frame after the game has mounted its own
   asset menu; until then vanilla's grid was built and drawn for a frame. C# now publishes the menus it
   would take over (`OwnedAssetMenus`, `MenuRouting.OwnedMenus`, the complement of `ShouldYield`), and
-  `AssetMenuTakeover` decides in the click frame (`domain/menuOwnership`). A menu is taken over
+  `AssetMenuTakeover` decides in the click frame (`domain/menu/menuOwnership`). A menu is taken over
   early only when it was selected while C# listed it (`MenuClaim`, tracked from the bindings in
-  `mods/menuClaim.ts`): C# hears a selection only when it changes, so a menu already open when it
+  `extensions/menuClaim.ts`): C# hears a selection only when it changes, so a menu already open when it
   joins the list, or when the UI first looked, waits for C# as before. The kept menu joins the slot
   at once when its page is that menu's opening view (`BuildingCatalogPage.Menu`,
   `AssetMenuState.OpeningMenu`: no category, tab or tier), and otherwise when C#'s answer arrives,

@@ -5,7 +5,7 @@ import "../harness/render";
 import { resetBindings, setBinding, triggers } from "../harness/stubs/cs2-api";
 import { mountEach } from "../harness/mount";
 import { Vanilla } from "../../src/game/vanillaComponents";
-import { AssetMenuToolOptions } from "../../src/mods/AssetMenuToolOptions/AssetMenuToolOptions";
+import { AssetMenuToolOptions } from "../../src/extensions/AssetMenuToolOptions/AssetMenuToolOptions";
 
 const availability = {
   id: "availability",

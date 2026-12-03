@@ -8,12 +8,12 @@ import { describe, it } from "node:test";
  * whose text has just changed reports the PREVIOUS text's scrollWidth in the
  * same tick, and a brand-new line reads 0.
  */
-const card = readFileSync(new URL("../src/mods/BuildingHoverCard/BuildingHoverCard.tsx", import.meta.url), "utf8");
+const card = readFileSync(new URL("../src/menu/results/BuildingHoverCard/BuildingHoverCard.tsx", import.meta.url), "utf8");
 const cardLine = card.slice(card.indexOf("const CardLine"), card.indexOf("const HoverCardContent"));
 // The reader CardLine hands the scheduler, made once for every line.
 const flagOverflow = card.slice(card.indexOf("\nconst flagOverflow = "), card.indexOf("const CardLine"));
 // The scheduler the line reads through, shared with the tile name.
-const settled = readFileSync(new URL("../src/mods/useSettledMeasure.ts", import.meta.url), "utf8");
+const settled = readFileSync(new URL("../src/ui/useSettledMeasure.ts", import.meta.url), "utf8");
 
 describe("a hover card line measures what Cohtml has laid out", () => {
   it("is its own component, measured from its own box", () => {

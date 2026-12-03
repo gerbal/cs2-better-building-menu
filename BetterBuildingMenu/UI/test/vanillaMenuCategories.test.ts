@@ -8,7 +8,7 @@ import {
   type VanillaMenuCategory,
   categoryCount,
   visibleCategories,
-} from "../src/domain/vanillaMenuCategories.ts";
+} from "../src/domain/menu/vanillaMenuCategories.ts";
 
 const category = (id: string, priority = 0): VanillaMenuCategory => ({
   id,

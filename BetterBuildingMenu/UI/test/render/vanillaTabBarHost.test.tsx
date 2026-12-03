@@ -4,7 +4,7 @@ import { renderHtml } from "../harness/render";
 import { resetModules, setModule } from "../harness/stubs/cs2-modding";
 import { declarationsOf, selectorsOf } from "../harness/compiledCss";
 import { VANILLA_MODULES } from "../../src/game/vanillaModules";
-import { VanillaTabBarHost } from "../../src/mods/VanillaTabBarHost/VanillaTabBarHost";
+import { VanillaTabBarHost } from "../../src/extensions/VanillaTabBarHost/VanillaTabBarHost";
 
 const { path: TAB_BAR, name: TAB_BAR_EXPORT } = VANILLA_MODULES.AssetCategoryTabBar;
 
@@ -36,7 +36,7 @@ describe("the tab bar host stylesheet", () => {
     // The DOM class is hyphenated (asset-category-tab-bar_XYZ); a camel-cased
     // selector matched nothing and left an empty bar and its close button on
     // screen.
-    const sheet = "mods/VanillaTabBarHost/vanillaTabBarHost.module.scss";
+    const sheet = "extensions/VanillaTabBarHost/vanillaTabBarHost.module.scss";
     const hidden = selectorsOf(sheet).filter((selector) => declarationsOf(sheet, selector).display === "none");
 
     assert.deepEqual(hidden, [".host > [class*=asset-category-tab-bar]"]);

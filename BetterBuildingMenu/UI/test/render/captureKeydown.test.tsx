@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, it } from "node:test";
 import { act } from "react-test-renderer";
 import { installFakeBrowser } from "../harness/fakeBrowser";
 import { mountEach } from "../harness/mount";
-import { useCaptureKeydown } from "../../src/mods/useCaptureKeydown";
+import { useCaptureKeydown } from "../../src/ui/useCaptureKeydown";
 
 type KeyEvent = { keyCode: number };
 type Listener = (event: KeyEvent) => void;

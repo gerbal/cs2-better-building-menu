@@ -3,8 +3,8 @@ import { beforeEach, describe, it } from "node:test";
 import { renderHtml, count } from "../harness/render";
 import { resetBindings } from "../harness/stubs/cs2-api";
 import { seed } from "../harness/seed";
-import { AssetMenuHeader } from "../../src/mods/AssetMenu/AssetMenuHeader";
-import { AssetMenu$, CurrentSearch$ } from "../../src/mods/bindings";
+import { AssetMenuHeader } from "../../src/menu/AssetMenu/AssetMenuHeader";
+import { AssetMenu$, CurrentSearch$ } from "../../src/bindings/bindings";
 
 describe("the menu header", () => {
   beforeEach(() => {

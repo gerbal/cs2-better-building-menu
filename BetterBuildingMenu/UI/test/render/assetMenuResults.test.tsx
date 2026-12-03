@@ -7,17 +7,17 @@ import { setBinding, resetBindings } from "../harness/stubs/cs2-api";
 import { mountEach } from "../harness/mount";
 import { seed } from "../harness/seed";
 import { loadLocale, resetLocale } from "../harness/stubs/cs2-l10n";
-import { resetAssetMenuView, setAssetMenuView } from "../../src/domain/assetMenuViewStore";
-import { AssetMenuResults } from "../../src/mods/AssetMenuResults/AssetMenuResults";
-import { FALLBACK_SEPARATORS, groupDigits } from "../../src/domain/assetMenuMetricFormat";
-import { CATALOG_WINDOW_STEP } from "../../src/domain/catalogWindow";
+import { resetAssetMenuView, setAssetMenuView } from "../../src/domain/menu/assetMenuViewStore";
+import { AssetMenuResults } from "../../src/menu/results/AssetMenuResults/AssetMenuResults";
+import { FALLBACK_SEPARATORS, groupDigits } from "../../src/domain/presentation/assetMenuMetricFormat";
+import { CATALOG_WINDOW_STEP } from "../../src/domain/catalog/catalogWindow";
 import {
   ASSET_MENU_CHROME_WIDTH,
   ASSET_MENU_COLUMN_MAX,
   ASSET_MENU_TABLE_ROW_FURNITURE,
   type AssetMenuMetric,
-} from "../../src/domain/assetMenuLayout";
-import { shortenTileLabel, tableLabelCharBudget } from "../../src/domain/tileLabel";
+} from "../../src/domain/layout/assetMenuLayout";
+import { shortenTileLabel, tableLabelCharBudget } from "../../src/domain/layout/tileLabel";
 import {
   AssetMenuCatalogWidth$,
   AssetMenuViewMode$,
@@ -28,7 +28,7 @@ import {
   BuildingCatalogSortColumn$,
   ControlPaneShown$,
   CurrentSearch$,
-} from "../../src/mods/bindings";
+} from "../../src/bindings/bindings";
 
 const page = (over: Record<string, unknown> = {}) =>
   seed(BuildingCatalog$, catalogPage([entry(1), entry(2)], over));
@@ -177,7 +177,7 @@ describe("the catalog container", () => {
 describe("the table under a larger text scale", () => {
   // The game's Interface › Text scale reaches the page as ("options",
   // "textScale"), and a column width that assumes 100 % clips its figures
-  // above it. The columns follow the S size's own growth; see domain/textScale.ts.
+  // above it. The columns follow the S size's own growth; see domain/layout/textScale.ts.
   it("widens the metric columns by the S size's ratio", () => {
     resetBindings();
     seed(BuildingCatalog$, catalogPage([entry(1)], {}));

@@ -5,9 +5,9 @@ import { declarationsOf, rem } from "./harness/compiledCss.ts";
 
 const base = readFileSync(new URL("../src/base.scss", import.meta.url), "utf8");
 
-const GRID = "mods/BuildingGrid/buildingGrid.module.scss";
-const LIST = "mods/BuildingList/buildingList.module.scss";
-const TABLE = "mods/AssetMenuResults/assetMenuResults.module.scss";
+const GRID = "menu/results/BuildingGrid/buildingGrid.module.scss";
+const LIST = "menu/results/BuildingList/buildingList.module.scss";
+const TABLE = "menu/results/AssetMenuResults/assetMenuResults.module.scss";
 
 /**
  * Each mode's badge, the picture it is measured against and the box it sits
