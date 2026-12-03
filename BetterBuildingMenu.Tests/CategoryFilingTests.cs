@@ -61,7 +61,7 @@ namespace BetterBuildingMenu.Tests
 
 			Assert.Same(later, index.Get(7));
 			Assert.Same(later, At(ListOf(index, PrefabCategory.Props, PrefabSubCategory.Props_Misc), 7));
-			Assert.False(ListOf(index, PrefabCategory.ServiceBuildings, PrefabSubCategory.ServiceBuildings_Electricity).Any(entry => entry.Id == 7));
+			Assert.DoesNotContain(ListOf(index, PrefabCategory.ServiceBuildings, PrefabSubCategory.ServiceBuildings_Electricity), entry => entry.Id == 7);
 		}
 
 		[Fact]
