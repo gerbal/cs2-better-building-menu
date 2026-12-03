@@ -83,11 +83,13 @@ namespace BetterBuildingMenu.Tests
 		public void TheViewCountsEveryRowInViewNotOnlyThoseOnThePage()
 		{
 			// Counted over the view, not the page: a column must not appear the moment
-			// Load more reaches the first row that fills it.
-			var entries = new[] { Road(1), Road(2), Road(3), Garage(4) };
+			// Load more reaches the first row that fills it. The garage sorts last, so the
+			// one row on the page is a road and the page alone would fill no parking.
+			var entries = new[] { Road(1), Road(2), Road(3), Garage(4) with { Name = "Zone Garage 4" } };
 			var view = new CatalogView(entries, new BuildingCatalogQuery(UiMenu: "Roads", SortColumn: "Name", Limit: 1));
 
 			Assert.Single(view.Page.Items);
+			Assert.DoesNotContain("parking", BuildingCatalogTableColumns.FilledBy(view.Page.Items));
 			Assert.Contains("parking", view.TableColumns);
 		}
 
