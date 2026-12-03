@@ -4,7 +4,7 @@ import { act, type ReactTestInstance } from "react-test-renderer";
 import "../harness/render";
 import { resetBindings, setBinding, triggers } from "../harness/stubs/cs2-api";
 import { mountEach } from "../harness/mount";
-import { VanillaComponentResolver } from "../../src/mods/VanillaComponentResolver/VanillaComponentResolver";
+import { Vanilla } from "../../src/game/vanillaComponents";
 import { AssetMenuToolOptions } from "../../src/mods/AssetMenuToolOptions/AssetMenuToolOptions";
 
 const availability = {
@@ -33,7 +33,7 @@ describe("the tool-options bank", () => {
   const sections = (): string[] =>
     tree.root.findAll((node) => typeof node.type === "string" && (node.props["data-vanilla"] ?? node.props["data-section"]) !== undefined)
       .map((node) => node.props["data-vanilla"] ?? node.props["data-section"]);
-  const options = (): ReactTestInstance[] => tree.root.findAllByType(VanillaComponentResolver.instance.ToolButton);
+  const options = (): ReactTestInstance[] => tree.root.findAllByType(Vanilla.ToolButton);
 
   beforeEach(() => {
     resetBindings();

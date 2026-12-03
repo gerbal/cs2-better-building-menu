@@ -27,7 +27,8 @@ import styles from "./buildingCatalog.module.scss";
 
 import type { AssetMenuMetricRangeState as BuildingCatalogMetricRangeState } from "domain/assetMenuFilterSummary";
 import { BuildingCatalogMetricBounds$, BuildingCatalogMetricRanges$, send } from "mods/bindings";
-import { GameTextInput, gameClasses } from "mods/gameModules";
+import { GameTextInput } from "game/vanillaComponents";
+import { vanillaClasses } from "game/vanillaModules";
 
 /**
  * A stable key for the twelve numbers, for hook deps: the bindings hand back a
@@ -38,7 +39,7 @@ function boundsKeyOf(state: BuildingCatalogMetricRangeState | null): string {
   return BOUND_KEYS.map((key) => state?.[key] ?? null).join("|");
 }
 
-const TextInputTheme = gameClasses("game-ui/editor/widgets/item/editor-item.module.scss");
+const TextInputTheme = vanillaClasses("editorItemClasses");
 
 const metricRangeScheduler: MetricRangeDebouncerScheduler = {
   setTimeout: (callback, delayMs) => setTimeout(callback, delayMs),

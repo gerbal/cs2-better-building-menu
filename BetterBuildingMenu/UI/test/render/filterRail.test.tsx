@@ -7,11 +7,12 @@ import { Dropdown, DropdownItem, DropdownToggle, Tooltip } from "../harness/stub
 import { mountEach } from "../harness/mount";
 import { FilterRail } from "../../src/mods/FilterRail/FilterRail";
 import { RAIL_SEARCH_THRESHOLD, type RailFacetState } from "../../src/domain/filterRail";
+import { VANILLA_MODULES } from "../../src/game/vanillaModules";
 
 // The game's TextInput hands onChange the DOM event, not the string. The stub is
 // the element getModule gives FilterRail, found in the tree and driven the way
 // the game drives it.
-const TextInput = getModule("game-ui/common/input/text/text-input.tsx", "TextInput") as () => JSX.Element;
+const TextInput = getModule(VANILLA_MODULES.TextInput.path, VANILLA_MODULES.TextInput.name) as () => JSX.Element;
 
 const many = RAIL_SEARCH_THRESHOLD + 5;
 const facets: RailFacetState = {

@@ -22,6 +22,21 @@ published as part of the new version's notes. `npm test` in
 with the new number. If the game's minor version has moved, update
 `GameVersion` too.
 
+## After a game update
+
+The UI tests check the mod against two snapshots of the game's own UI, which
+CI cannot read for itself. Refresh both from the updated install, then run
+`npm test` in `BetterBuildingMenu/UI`:
+
+```sh
+node tools/snapshot-game-modules.mjs    # module paths and exports, from index.js
+node tools/snapshot-game-css-vars.mjs   # CSS variables, from index.css
+```
+
+A failure in `vanillaModules.test.ts` names each module or export in
+`src/game/vanillaModules.ts` the game has moved or renamed; one in
+`stylesheetContracts.test.ts` names each CSS variable it no longer defines.
+
 ## Build and test
 
 From the repository root:

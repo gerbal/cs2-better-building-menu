@@ -1,19 +1,23 @@
-import type { ReactNode } from "react";
-// getModule under the harness: stylesheet modules answer with a class proxy,
-// vanilla components with a plain element; anything else is undefined.
-const TextInput = ({ value, className }: { value?: string; className?: string; children?: ReactNode }) => <input className={className} defaultValue={value} />;
-const registry: Record<string, Record<string, unknown>> = {
-  "game-ui/common/input/text/text-input.tsx": { TextInput },
-};
+// getModule under the harness: what a test or the harness's fakes supply
+// (vanillaFakes.tsx), else a class proxy for a stylesheet, else undefined.
+const defaults: Record<string, Record<string, unknown>> = {};
+let registry: Record<string, Record<string, unknown>> = {};
+
+const copy = (from: Record<string, Record<string, unknown>>) =>
+  Object.fromEntries(Object.entries(from).map(([path, exports]) => [path, { ...exports }]));
+
+/** The harness's standing answers, which resetModules returns to. */
+export function setDefaultModule(modulePath: string, name: string, value: unknown): void {
+  (defaults[modulePath] ??= {})[name] = value;
+  (registry[modulePath] ??= {})[name] = value;
+}
 /** Test seam: let a test supply a vanilla component the game would provide. */
 export function setModule(modulePath: string, name: string, value: unknown): void {
   (registry[modulePath] ??= {})[name] = value;
 }
-/** Test seam: forget anything a test supplied. */
+/** Test seam: forget anything a test supplied, keeping the harness's fakes. */
 export function resetModules(): void {
-  for (const path of Object.keys(registry)) {
-    if (path !== "game-ui/common/input/text/text-input.tsx") delete registry[path];
-  }
+  registry = copy(defaults);
 }
 export function getModule(modulePath: string, name: string): unknown {
   if (registry[modulePath]?.[name] !== undefined) return registry[modulePath][name];

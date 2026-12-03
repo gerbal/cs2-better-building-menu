@@ -1,26 +1,15 @@
-import { getModule } from "cs2/modding";
 import { useEffect } from "react";
+import { vanillaClasses, type VanillaModuleKey } from "game/vanillaModules";
 import { firstClassToken, setInlineStyle } from "./vanillaLayoutPure";
 
-const GAME_MAIN_SCREEN = "game-ui/game/components/game-main-screen.module.scss";
-const TOOLBAR = "game-ui/game/components/toolbar/toolbar.module.scss";
-
 /** A class the game's stylesheet module exports, or null — never a guess. */
-export function vanillaClass(modulePath: string, key: string): string | null {
-  let classes: unknown;
-
-  try {
-    classes = getModule(modulePath, "classes");
-  } catch {
-    return null;
-  }
-
-  return firstClassToken((classes as Record<string, unknown> | undefined)?.[key]);
+export function vanillaClass(sheet: VanillaModuleKey, key: string): string | null {
+  return firstClassToken(vanillaClasses(sheet)[key]);
 }
 
 /** Vanilla's `.toolLayout`: the side + main + side trio the menu sits in. */
 export function findVanillaToolLayout(doc: Document): HTMLElement | null {
-  const cls = vanillaClass(GAME_MAIN_SCREEN, "toolLayout");
+  const cls = vanillaClass("gameMainScreenClasses", "toolLayout");
 
   return cls ? doc.querySelector<HTMLElement>(`.${cls}`) : null;
 }
@@ -31,8 +20,8 @@ export function findVanillaToolLayout(doc: Document): HTMLElement | null {
  * module's own class, because a prefix on a hashed name also matches ours.
  */
 export function findVanillaToolbar(doc: Document): HTMLElement | null {
-  const screenClass = vanillaClass(GAME_MAIN_SCREEN, "gameMainScreen");
-  const toolbarClass = vanillaClass(TOOLBAR, "toolbar");
+  const screenClass = vanillaClass("gameMainScreenClasses", "gameMainScreen");
+  const toolbarClass = vanillaClass("toolbarClasses", "toolbar");
 
   if (!screenClass || !toolbarClass) {
     return null;

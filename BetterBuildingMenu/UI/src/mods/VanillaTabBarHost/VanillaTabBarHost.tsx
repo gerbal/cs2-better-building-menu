@@ -1,8 +1,6 @@
-import { getModule } from "cs2/modding";
 import { useMemo } from "react";
+import { vanillaModule } from "game/vanillaModules";
 import styles from "./vanillaTabBarHost.module.scss";
-
-const TAB_BAR = "game-ui/game/components/asset-menu/asset-category-tab-bar/asset-category-tab-bar.tsx";
 
 type TabBarProps = {
   categories: unknown[];
@@ -19,13 +17,7 @@ type TabBarProps = {
  * its own and the vanilla bar inside it is hidden; only the additions show.
  */
 export const VanillaTabBarHost = ({ onClose }: { onClose?: () => void }) => {
-  const TabBar = useMemo(() => {
-    try {
-      return getModule(TAB_BAR, "AssetCategoryTabBar") as ((props: TabBarProps) => JSX.Element) | undefined;
-    } catch {
-      return undefined;
-    }
-  }, []);
+  const TabBar = useMemo(() => vanillaModule<(props: TabBarProps) => JSX.Element>("AssetCategoryTabBar"), []);
 
   if (!TabBar) {
     return null;

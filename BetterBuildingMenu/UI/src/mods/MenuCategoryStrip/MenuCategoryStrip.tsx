@@ -14,7 +14,8 @@ import { expandedTabsFor, branchTabTooltip, schoolTierTabs, romanNumeral } from 
 import { isEducation } from "domain/buildingGroups";
 import { isScopedToMenu } from "domain/assetMenuScopeChips";
 import { ALL_CATEGORIES_KEYS, resolveVanillaLabel, vanillaCategoryNameKeys } from "domain/vanillaServiceLabels";
-import { VanillaComponentResolver } from "mods/VanillaComponentResolver/VanillaComponentResolver";
+import { FOCUS_DISABLED } from "cs2/input";
+import { Vanilla } from "game/vanillaComponents";
 import { setAssetMenuCategoryCommand, setAssetMenuSchoolTierCommand, setAssetMenuStripTabCommand } from "domain/commands";
 import styles from "./menuCategoryStrip.module.scss";
 import {
@@ -102,7 +103,7 @@ export const MenuCategoryStrip = () => {
   const withBranchCount = (text: string, id: string) =>
     `${text} (${id === "" ? allTotal : categoryCount(stripTabs, id) ?? 0})`;
 
-  const { ToolButton, toolButtonTheme, FOCUS_DISABLED } = VanillaComponentResolver.instance;
+  const { ToolButton, toolButtonTheme } = Vanilla;
 
   return (
     <div className={styles.strip}>

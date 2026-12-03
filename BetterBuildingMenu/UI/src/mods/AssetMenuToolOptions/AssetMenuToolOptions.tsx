@@ -12,7 +12,8 @@ import { shouldMountInAssetMenu } from "domain/buildingMenuMount";
 import type { AssetMenuFacetState } from "domain/buildingCatalogFacets";
 import { toggleAssetMenuFacetCommand } from "domain/commands";
 import type { AvailabilityOption } from "domain/sharedContracts.generated";
-import { VanillaComponentResolver } from "mods/VanillaComponentResolver/VanillaComponentResolver";
+import { FOCUS_DISABLED } from "cs2/input";
+import { Vanilla } from "game/vanillaComponents";
 import { AssetMenuFacets$, OwnsCurrentMenu$, send } from "mods/bindings";
 import { ExtensionBoundary } from "mods/ExtensionBoundary";
 
@@ -42,8 +43,8 @@ const BankFacets = ({ facets }: { facets: AssetMenuFacetState | null | undefined
     return <></>;
   }
 
-  const Section = VanillaComponentResolver.instance.Section;
-  const ToolButton = VanillaComponentResolver.instance.ToolButton;
+  const Section = Vanilla.Section;
+  const ToolButton = Vanilla.ToolButton;
 
   return (
     <>
@@ -59,9 +60,9 @@ const BankFacets = ({ facets }: { facets: AssetMenuFacetState | null | undefined
               multiSelect
               tooltip={option.label}
               onSelect={() => send(toggleAssetMenuFacetCommand(group.id, option.id))}
-              focusKey={VanillaComponentResolver.instance.FOCUS_DISABLED}
+              focusKey={FOCUS_DISABLED}
               className={classNames(
-                VanillaComponentResolver.instance.toolButtonTheme.button,
+                Vanilla.toolButtonTheme.button,
                 styles.option,
                 option.selected && styles.optionSelected
               )}

@@ -1,6 +1,7 @@
 import classNames from "classnames";
 import { useLabel } from "mods/useLabel";
-import { VanillaComponentResolver } from "mods/VanillaComponentResolver/VanillaComponentResolver";
+import { FOCUS_DISABLED } from "cs2/input";
+import { Vanilla } from "game/vanillaComponents";
 import type { CatalogViewMode } from "./GroupedResults";
 import styles from "./groupedResults.module.scss";
 
@@ -50,21 +51,21 @@ export const ViewModeBar = ({ value, onChange, omit = [] }: ViewModeBarProps) =>
         const text = label(option.localizationKey, option.fallback);
 
         return (
-          <VanillaComponentResolver.instance.ToolButton
+          <Vanilla.ToolButton
             key={option.id}
             selected={option.id === value}
             tooltip={text}
             onSelect={() => onChange(option.id)}
             src=""
-            focusKey={VanillaComponentResolver.instance.FOCUS_DISABLED}
+            focusKey={FOCUS_DISABLED}
             className={classNames(
-              VanillaComponentResolver.instance.toolButtonTheme.button,
+              Vanilla.toolButtonTheme.button,
               styles.viewMode,
               option.id === value && styles.viewModeSelected
             )}
           >
             <span className={styles.viewModeLabel}>{text}</span>
-          </VanillaComponentResolver.instance.ToolButton>
+          </Vanilla.ToolButton>
         );
       })}
     </div>
