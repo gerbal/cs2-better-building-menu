@@ -84,6 +84,7 @@ export interface TriggerArgs {
   ClearBuildingCatalogMetricRanges: [];
   CommitAssetMenuCatalogWidth: [];
   CommitAssetMenuHeight: [];
+  GuardToolbarContentToggle: [];
   LoadMoreBuildingCatalog: [number];
   ResetAssetMenu: [];
   SearchChanged: [string];

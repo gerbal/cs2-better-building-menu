@@ -667,7 +667,7 @@ namespace BetterBuildingMenu.Systems
 				// consults the placements too.
 				// A walk that threw still hands over what it read: a full pass has no
 				// table of its own to keep, and the menus it did read are still right.
-				TryIndexVanillaMenuPlacements(out var placements);
+				TryIndexVanillaMenuPlacements(out var placements, out var leftOutOfZones);
 				var zones = IndexZones(placements);
 				var (menuNames, menuEntities, menus) = IndexAssetMenus();
 				var categories = IndexAssetCategories();
@@ -677,7 +677,7 @@ namespace BetterBuildingMenu.Systems
 				// Built before the processors run, which read these tables back, and
 				// kept aside until the pass succeeds.
 				target = new CatalogIndex(
-					new VanillaMenuIndex(placements, menuNames, menuEntities, menus, categories),
+					new VanillaMenuIndex(placements, menuNames, menuEntities, menus, categories, leftOutOfZones),
 					zones,
 					new ProgressionIndex(milestones, branches, roots),
 					mods);
@@ -689,7 +689,7 @@ namespace BetterBuildingMenu.Systems
 
 				// Before the processors, which read the placements back: a recreated prefab
 				// is placed under its new entity. A walk that threw keeps the old table.
-				if (TryIndexVanillaMenuPlacements(out var placements))
+				if (TryIndexVanillaMenuPlacements(out var placements, out _))
 				{
 					target.RefreshPlacements(placements);
 				}

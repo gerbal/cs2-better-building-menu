@@ -576,7 +576,7 @@ namespace BetterBuildingMenu.Services
 			bool ignorePacks)
 		{
 			var entries = GetIndexedBuildings(source.Index, menu, selection, ignorePackSelection: ignorePacks, unionDlcIds: contentDlcs)
-				.Select(prefab => Project(prefab, source, scoped: !string.IsNullOrWhiteSpace(menu)))
+				.Select(prefab => Project(prefab, source, viewedMenu: menu))
 				.ToArray();
 			var root = source.Index.Progression.RootLabel(menu);
 
@@ -645,16 +645,29 @@ namespace BetterBuildingMenu.Services
 				return null;
 			}
 
-			return source.Index.GetByPrefabName(prefabName) is { } found ? Project(found, source, scoped: false) : null;
+			return source.Index.GetByPrefabName(prefabName) is { } found ? Project(found, source, viewedMenu: null) : null;
 		}
 
 		/// <remarks>The tab is looked up in the entry's own menu. In one menu's view that is the viewed
 		/// menu for every entry but the networks the Roads menu gathers, whose tab Reframe resets.</remarks>
 		/// <param name="scoped">Whether the view is one menu's, where its strip orders the headings.</param>
-		private BuildingCatalogEntry Project(PrefabIndex prefab, CatalogSource source, bool scoped)
+		/// <param name="viewedMenu">The menu whose view this is, or null for the unscoped catalogue.
+		/// An asset the game lists in this menu as well as the one it is filed under shows under
+		/// this menu's own tab here.</param>
+		private BuildingCatalogEntry Project(PrefabIndex prefab, CatalogSource source, string? viewedMenu)
 		{
 			var placed = source.Placed;
-			var tab = source.Index.Menus.TabOf(prefab.UiMenuName, prefab.UiCategoryName);
+			var scoped = !string.IsNullOrWhiteSpace(viewedMenu);
+			var (uiMenu, uiCategory, uiPriority) = (prefab.UiMenuName, prefab.UiCategoryName, prefab.UiCategoryPriority);
+
+			if (scoped
+				&& !string.Equals(uiMenu?.Trim(), viewedMenu!.Trim(), StringComparison.OrdinalIgnoreCase)
+				&& source.Index.Menus.TryGetPlacementIn(prefab.Id, viewedMenu, out var here))
+			{
+				(uiMenu, uiCategory, uiPriority) = (here.Menu, here.Category, here.CategoryPriority);
+			}
+
+			var tab = source.Index.Menus.TabOf(uiMenu, uiCategory);
 
 			return new BuildingCatalogEntry(
 				Id: prefab.Id,
@@ -672,8 +685,8 @@ namespace BetterBuildingMenu.Services
 				// Generated on first sight and cached on disk: one file read per distinct
 				// vector icon for the life of the install, not one per projection.
 				SilhouetteThumbnail: _silhouetteUrl(prefab.Thumbnail ?? prefab.FallbackThumbnail ?? string.Empty),
-				UiMenu: prefab.UiMenuName,
-				UiCategory: prefab.UiCategoryName,
+				UiMenu: uiMenu,
+				UiCategory: uiCategory,
 				ServiceRange: prefab.ServiceRange,
 				ServiceFacts: prefab.ServiceFacts.Count > 0 ? prefab.ServiceFacts.ToArray() : null,
 				ServiceTextFacts: prefab.ServiceTextFacts.Count > 0 ? prefab.ServiceTextFacts.ToArray() : null,
@@ -687,7 +700,7 @@ namespace BetterBuildingMenu.Services
 				// tab does. Elsewhere the index's: that of the category the asset was filed under
 				// when last indexed, the placed one where the game placed it, so a moved asset
 				// ranks with its new siblings under a tab the strip does not draw.
-				UiCategoryPriority: tab?.Priority ?? prefab.UiCategoryPriority,
+				UiCategoryPriority: tab?.Priority ?? uiPriority,
 				// Only in one menu's view: two menus' strips are not one order.
 				UiCategoryTab: scoped && tab is { } drawn ? drawn.Position : int.MaxValue,
 				// int.MaxValue means the prefab had no UIObject at all; vanilla

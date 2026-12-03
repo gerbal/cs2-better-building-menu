@@ -11,7 +11,7 @@ import {
   confirmFill,
   shouldFillViewport,
 } from "../src/domain/catalogWindow.ts";
-import { ASSET_MENU_MIN_CATALOG_HEIGHT } from "../src/domain/assetMenuLayout.ts";
+import { ASSET_MENU_MIN_HEIGHT } from "../src/domain/assetMenuLayout.ts";
 
 describe("when the growing window asks for more", () => {
   it("asks once the viewport bottom is inside the threshold band", () => {
@@ -107,10 +107,15 @@ describe("when the growing window asks for more", () => {
     );
   });
 
-  it("keeps the default threshold smaller than the shortest catalog viewport", () => {
-    // A band taller than the viewport is armed at scrollTop 0, which makes the
-    // window grow before the player has scrolled at all.
-    assert.equal(CATALOG_WINDOW_SCROLL_THRESHOLD < ASSET_MENU_MIN_CATALOG_HEIGHT, true);
+  it("does not grow a catalog shorter than the band before the player scrolls", () => {
+    // The drag goes down to ASSET_MENU_MIN_HEIGHT, under the default band, so a
+    // band taller than the viewport is inside it at scrollTop 0: only the
+    // scroll position keeps the window from growing unasked.
+    assert.equal(CATALOG_WINDOW_SCROLL_THRESHOLD > ASSET_MENU_MIN_HEIGHT, true);
+    assert.equal(
+      shouldLoadMore({ scrollTop: 0, clientHeight: ASSET_MENU_MIN_HEIGHT, scrollHeight: 2000 }),
+      false,
+    );
   });
 });
 

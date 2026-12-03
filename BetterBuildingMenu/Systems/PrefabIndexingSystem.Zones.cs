@@ -202,7 +202,7 @@ namespace BetterBuildingMenu.Systems
 			var added = 0;
 			var categoriesSeen = new HashSet<string>();
 
-			foreach (var placement in placements.Values)
+			foreach (var placement in placements.Values.SelectMany(placement => placement.Everywhere()))
 			{
 				if (!VanillaMenus.IsZones(placement.Menu))
 				{
@@ -247,6 +247,7 @@ namespace BetterBuildingMenu.Systems
 
 			var placedInZones = new HashSet<int>(
 				placements.Values
+					.SelectMany(p => p.Everywhere())
 					.Where(p => VanillaMenus.IsZones(p.Menu))
 					.Select(p => p.Entity.Index));
 

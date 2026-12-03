@@ -105,11 +105,11 @@
   padding: 8rem 0;
   color: var(--menuText1Normal);
   font-size: var(--fontSizeM);
-  background-color: var(--menuControlNormal);
+  background-color: var(--menuControl1);
   border-radius: 2rem;
 
   &:hover {
-    background-color: var(--menuControlHovered);
+    background-color: var(--menuHoverColor);
   }
 }
 
@@ -151,38 +151,17 @@
   min-width: 0;
 }
 
-.metricRangeToggle,
 .metricRangeClear {
   @include _base.transparentButton(false, true);
   width: auto !important;
   min-height: 27rem;
   padding: 3rem 7rem;
-  color: var(--menuText2Normal);
+  color: var(--accentColorNormal);
   background-color: rgba(0, 0, 0, 0.2);
   border: 1rem solid rgba(255, 255, 255, 0.12);
   border-radius: 3rem;
   flex: 0 1 auto;
   white-space: nowrap;
-}
-
-.metricRangeToggleActive {
-  color: var(--accentColorNormal);
-  background-color: rgba(255, 255, 255, 0.1);
-  @include _base.border-sides-color(var(--accentColorNormal));
-}
-
-.metricRangeSelectionCount {
-  min-width: 14rem;
-  margin-left: 4rem;
-  padding: 0 3rem;
-  border-radius: 3rem;
-  background-color: rgba(255, 255, 255, 0.1);
-  text-align: center;
-  font-size: var(--fontSizeXS);
-}
-
-.metricRangeClear {
-  color: var(--accentColorNormal);
 }
 
 .metricRangeGroups {

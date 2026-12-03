@@ -29,7 +29,8 @@ namespace BetterBuildingMenu.Domain
 		int EntityIndex,
 		string PrefabName,
 		string Menu,
-		bool IsServiceUpgrade);
+		bool IsServiceUpgrade,
+		bool IsLeftOutOfZones = false);
 
 	/// <summary>
 	/// The comparison for one menu, both directions.
@@ -83,8 +84,10 @@ namespace BetterBuildingMenu.Domain
 		/// Written down as a RULE rather than a list of names, which the next asset pack would
 		/// outdate. The game marks service upgrades with <c>ServiceUpgradeData</c> and filters them
 		/// out of every menu; the list matches that while keeping them indexed, so they surface here.
+		/// A growable a pack files under a zones tab is left out of the Zones menu by the walk itself
+		/// (ZoneMenuTrim.KeepsPlacement), but the index still files it under Zones by its own group.
 		/// </remarks>
-		public static bool IsExpectedDivergence(IndexedMenuFact fact) => fact.IsServiceUpgrade;
+		public static bool IsExpectedDivergence(IndexedMenuFact fact) => fact.IsServiceUpgrade || fact.IsLeftOutOfZones;
 
 		/// <summary>
 		/// The reason, in one line, for the census to print beside the extras it
@@ -96,7 +99,8 @@ namespace BetterBuildingMenu.Domain
 		/// looking at the sentence that describes it.
 		/// </remarks>
 		public const string Divergences =
-			"Service upgrades are indexed but never offered: vanilla places them from the parent building's row.";
+			"Service upgrades are indexed but never offered: vanilla places them from the parent building's row. "
+			+ "Growables a pack files under a zones tab are left out of Zones: they grow in their zone.";
 
 		/// <summary>The census of an index against the menus it was built over.</summary>
 		/// <param name="prefabNameOf">The name of the prefab a placement places, or null when the game
@@ -113,7 +117,7 @@ namespace BetterBuildingMenu.Domain
 			}
 
 			return Compare(
-				index.Menus.Placements.Values.Select(placement => new VanillaMenuPlacementFact(
+				index.Menus.Placements.Values.SelectMany(placement => placement.Everywhere()).Select(placement => new VanillaMenuPlacementFact(
 					placement.Entity.Index,
 					prefabNameOf(placement),
 					placement.Menu ?? "(none)",
@@ -122,7 +126,8 @@ namespace BetterBuildingMenu.Domain
 					entry.Id,
 					entry.PrefabName ?? $"entity:{entry.Id}",
 					entry.UiMenuName ?? string.Empty,
-					entry.IsServiceUpgrade)),
+					entry.IsServiceUpgrade,
+					index.Menus.IsLeftOutOfZones(entry.Id))),
 				held);
 		}
 

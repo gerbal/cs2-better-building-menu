@@ -14,6 +14,7 @@ namespace BetterBuildingMenu.Systems
     internal partial class BuildingMenuUISystem : ExtendedUISystemBase
 	{
 		private bool settingPrefab;
+		private readonly ContentToggleGuard _contentToggleGuard = new();
 		// Search is debounced on the main thread: SearchChanged schedules,
 		// OnUpdate fires. See SearchDebounce for why there is no worker.
 		private static readonly System.Diagnostics.Stopwatch SearchClock = System.Diagnostics.Stopwatch.StartNew();
@@ -286,6 +287,9 @@ namespace BetterBuildingMenu.Systems
 			// ToolbarUISystem are private, so its bindings are the reachable route. Entity indices
 			// arrive comma-joined, because this bridge is happier with flat primitives.
 			CreateTrigger<string, string, bool, bool>("SetVanillaToolbarSelection", SetVanillaToolbarSelection);
+			// Fired by the UI just before the game's own Base game, Mods or pack toggle, which
+			// arms the open category's first asset when none is armed. See ContentToggleGuard.
+			CreateTrigger("GuardToolbarContentToggle", () => _contentToggleGuard.Arm(_toolSystem.activePrefab is not null));
 			CreateTrigger<int>("LoadMoreBuildingCatalog", LoadMoreBuildingCatalog);
 				CreateTrigger<string, string, string>("SetBuildingCatalogMetricRange", SetBuildingCatalogMetricRange);
 				CreateTrigger("ClearBuildingCatalogMetricRanges", ClearBuildingCatalogMetricRanges);
@@ -395,6 +399,7 @@ namespace BetterBuildingMenu.Systems
 			var frame = new FrameStages((stage, ex) =>
 				Mod.Log.Error(ex, $"Asset menu {stage} failed; it is skipped each frame it fails"));
 
+			frame.Add("content toggle", SettleContentToggle);
 			frame.Add("catalog refresh", RefreshCatalogWhenDue);
 			frame.Add("extension menu", RefreshExtensionMenu);
 			frame.Add("selection hand-off", HandSelectionToTheGame);

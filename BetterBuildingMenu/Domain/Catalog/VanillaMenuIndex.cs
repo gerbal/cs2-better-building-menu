@@ -22,6 +22,7 @@ namespace BetterBuildingMenu.Domain.Catalog
 		private readonly IReadOnlyDictionary<string, Entity> _menuEntities;
 		private readonly IReadOnlyList<VanillaMenuCategory> _menus;
 		private readonly IReadOnlyDictionary<string, List<VanillaMenuCategory>> _categories;
+		private readonly IReadOnlyCollection<int> _leftOutOfZones;
 
 		/// <summary>No menus at all, as before the first pass.</summary>
 		public static VanillaMenuIndex Empty { get; } = new(
@@ -37,13 +38,17 @@ namespace BetterBuildingMenu.Domain.Catalog
 		/// whatever comparer the caller's dictionary has.</param>
 		/// <param name="menus">Every menu, in the game's order.</param>
 		/// <param name="categories">Each menu's category tabs, by menu name, in the game's order.</param>
+		/// <param name="leftOutOfZones">The growables a pack filed under Zones that the walk left out
+		/// (ZoneMenuTrim.KeepsPlacement), by prefab entity index; for the menu audit.</param>
 		public VanillaMenuIndex(
 			IReadOnlyDictionary<int, VanillaMenuPlacement> placements,
 			IReadOnlyDictionary<int, string> menuNames,
 			IReadOnlyDictionary<string, Entity> menuEntities,
 			IReadOnlyList<VanillaMenuCategory> menus,
-			IReadOnlyDictionary<string, List<VanillaMenuCategory>> categories)
+			IReadOnlyDictionary<string, List<VanillaMenuCategory>> categories,
+			IReadOnlyCollection<int>? leftOutOfZones = null)
 		{
+			_leftOutOfZones = leftOutOfZones ?? Array.Empty<int>();
 			_placements = placements;
 			_menuNames = menuNames;
 			_menuEntities = IgnoringCase(menuEntities);
@@ -58,7 +63,12 @@ namespace BetterBuildingMenu.Domain.Catalog
 		/// <remarks>A partial pass's: the game moves a recreated prefab to a new entity, and the
 		/// placements are keyed by entity. The menus and their tabs wait for the next full pass.</remarks>
 		public VanillaMenuIndex WithPlacements(IReadOnlyDictionary<int, VanillaMenuPlacement> placements) =>
-			new(placements, _menuNames, _menuEntities, _menus, _categories);
+			new(placements, _menuNames, _menuEntities, _menus, _categories, _leftOutOfZones);
+
+		/// <summary>Whether the walk left this growable out of the Zones menu on purpose.</summary>
+		/// <remarks>The audit's way to tell the trim from a gap; nothing that draws a menu asks.
+		/// A partial pass keeps the full pass's answer, as it keeps the menus and their tabs.</remarks>
+		public bool IsLeftOutOfZones(int entityIndex) => _leftOutOfZones.Contains(entityIndex);
 
 		/// <summary>Whether the game offers this prefab in any of its build menus.</summary>
 		/// <remarks>The index's tie-breaker: whatever the game puts in front of the player, the asset menu
@@ -68,10 +78,33 @@ namespace BetterBuildingMenu.Domain.Catalog
 
 		/// <summary>Whether the game places this asset in that named menu.</summary>
 		/// <remarks>The downward read. Its opposite number, <c>PrefabIndex.UiMenuName</c>, reads upward
-		/// from an asset we hold, so it can only ever describe assets some processor indexed.</remarks>
-		public bool IsPlacedIn(int entityIndex, string menu) =>
-			_placements.TryGetValue(entityIndex, out var placement)
-			&& string.Equals(placement.Menu?.Trim(), menu, StringComparison.OrdinalIgnoreCase);
+		/// from an asset we hold, so it can only ever describe assets some processor indexed.
+		/// <para>Every menu that lists it, not only the one the index files it under: the game
+		/// lists some assets in two.</para></remarks>
+		public bool IsPlacedIn(int entityIndex, string menu) => TryGetPlacementIn(entityIndex, menu, out _);
+
+		/// <summary>Where this menu lists the asset, when it does.</summary>
+		/// <remarks>The filed placement when it is in this menu, otherwise the first of the others that is.</remarks>
+		public bool TryGetPlacementIn(int entityIndex, string? menu, out VanillaMenuPlacement placement)
+		{
+			placement = default;
+
+			if (!_placements.TryGetValue(entityIndex, out var filed))
+			{
+				return false;
+			}
+
+			foreach (var candidate in filed.Everywhere())
+			{
+				if (string.Equals(candidate.Menu?.Trim(), menu?.Trim(), StringComparison.OrdinalIgnoreCase))
+				{
+					placement = candidate;
+					return true;
+				}
+			}
+
+			return false;
+		}
 
 		/// <summary>The vanilla menu category an asset is placed in, when the game places it at all.</summary>
 		public bool TryGetCategory(int entityIndex, out string category)

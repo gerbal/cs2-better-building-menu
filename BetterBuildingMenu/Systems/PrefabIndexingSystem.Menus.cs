@@ -42,13 +42,19 @@ namespace BetterBuildingMenu.Systems
 		/// group tree from the menus downward.</summary>
 		/// <remarks>The direction is the whole point; see docs/indexing.md, "The vanilla menu walk".
 		/// A partial pass walks again, since the game moves a recreated prefab to a new entity.</remarks>
+		/// <param name="leftOutOfZones">The growables a pack filed under Zones that the walk left out
+		/// (ZoneMenuTrim.KeepsPlacement), so the menu audit can tell them from a gap.</param>
 		/// <returns>False when the walk threw; <paramref name="placements"/> then holds what it read
 		/// before that.</returns>
-		private bool TryIndexVanillaMenuPlacements(out Dictionary<int, VanillaMenuPlacement> placements)
+		private bool TryIndexVanillaMenuPlacements(
+			out Dictionary<int, VanillaMenuPlacement> placements,
+			out HashSet<int> leftOutOfZones)
 		{
 			placements = new Dictionary<int, VanillaMenuPlacement>();
+			leftOutOfZones = new HashSet<int>();
 			_flattenedAssets.Clear();
 			var complete = true;
+			var droppedGrowables = 0;
 
 			try
 			{
@@ -73,11 +79,27 @@ namespace BetterBuildingMenu.Systems
 					{
 						foreach (var assetKey in tab.AssetKeys)
 						{
+							var asset = _flattenedAssets[assetKey];
+
+							if (!ZoneMenuTrim.KeepsPlacement(
+								menuName,
+								EntityManager.HasComponent<SpawnableBuildingData>(asset),
+								EntityManager.HasComponent<SignatureBuildingData>(asset)))
+							{
+								droppedGrowables++;
+								leftOutOfZones.Add(assetKey);
+								continue;
+							}
+
 							// Keyed by index alone because that is what PrefabIndex.Id
 							// holds and what the diff compares against; the whole entity
 							// rides along so a gap can still be named.
-							placements[assetKey] = new VanillaMenuPlacement(
-								_flattenedAssets[assetKey], menuName, tab.Name, tab.Priority);
+							var placed = new VanillaMenuPlacement(asset, menuName, tab.Name, tab.Priority);
+
+							// The game lists some assets in two menus; each keeps listing it.
+							placements[assetKey] = placements.TryGetValue(assetKey, out var earlier)
+								? VanillaMenuPlacement.Merge(earlier, placed)
+								: placed;
 						}
 					}
 				}
@@ -88,7 +110,8 @@ namespace BetterBuildingMenu.Systems
 				Mod.Log.Error(ex, "[MENU-COVERAGE] walk failed");
 			}
 
-			Mod.Log.Debug($"Indexed Vanilla Menu Placements: {placements.Count}");
+			Mod.Log.Debug(
+				$"Indexed Vanilla Menu Placements: {placements.Count}; growables left out of Zones: {droppedGrowables}");
 
 			return complete;
 		}

@@ -21,6 +21,7 @@ import {
   SET_VANILLA_SELECTED_TRIGGER,
   TOOLBAR_TRIGGER_GROUP,
   clearAssetMenuFiltersCommand,
+  guardToolbarContentToggleCommand,
   resetAssetMenuCommand,
   setAssetMenuViewModeCommand,
   setBuildingCatalogGroupByCommand,
@@ -122,7 +123,13 @@ export const ControlPane = memo(function ControlPane() {
       return;
     }
 
-    switch (contentOptionKind(optionId)) {
+    const kind = contentOptionKind(optionId);
+    if (kind === "pack" || kind === "vanilla" || kind === "mods") {
+      // Before the game's trigger, which arms an asset when none is: see the command.
+      fire(guardToolbarContentToggleCommand());
+    }
+
+    switch (kind) {
       case "pack":
         trigger(
           TOOLBAR_TRIGGER_GROUP,

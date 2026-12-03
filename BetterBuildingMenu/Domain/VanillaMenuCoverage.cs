@@ -47,7 +47,10 @@ namespace BetterBuildingMenu.Domain
 			var misplaced = new Dictionary<string, List<string>>();
 			var shown = new Dictionary<string, int>();
 
-			foreach (var placement in index.Menus.Placements.Values)
+			// Every menu tab that lists an asset, so a tab counts what it shows; but only the
+			// one the index files it under can be misfiled, since the others are not its filing.
+			foreach (var (placement, filed) in index.Menus.Placements.Values
+				.SelectMany(placed => placed.Everywhere().Select((each, i) => (each, i == 0))))
 			{
 				var where = placement.Menu + '\u0000' + placement.Category;
 
@@ -63,7 +66,7 @@ namespace BetterBuildingMenu.Domain
 				{
 					// Held, but filed under a different category than the tree puts it in,
 					// so it is absent from this tab for a different reason.
-					if (entry.UiCategoryName != placement.Category)
+					if (filed && entry.UiCategoryName != placement.Category)
 					{
 						Add(misplaced, where, $"{entry.PrefabName}->{entry.UiCategoryName ?? "none"}");
 					}

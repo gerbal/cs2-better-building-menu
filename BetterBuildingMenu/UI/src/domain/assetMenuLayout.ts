@@ -29,8 +29,6 @@ export const ASSET_MENU_MIN_WIDTH = 700 + ASSET_MENU_CHROME_WIDTH;
 // for that toolbar, the shell chrome, and a small top/bottom safety margin so
 // the catalog cannot push the shell's title/search bar outside a short view.
 export const ASSET_MENU_VIEWPORT_RESERVE = 210;
-export const ASSET_MENU_MIN_CATALOG_HEIGHT = 320;
-export const ASSET_MENU_REFERENCE_HEIGHT = 1080;
 
 export type AssetMenuDensityTier = "compact" | "default" | "expanded";
 export type AssetMenuMetric = "cost" | "upkeep" | "workers" | "capacity" | "lot" | "level" | "parking";
@@ -259,14 +257,19 @@ export function getAssetMenuColumnWidths(
 }
 
 /**
- * A deterministic max height for the catalog's bounded row viewport, because
- * Gameface's viewport units are not reliable across the game's render targets.
- * A constant in practice; the parameter keeps the arithmetic testable.
+ * The tallest the catalog can be on this screen: its height in rem, less the
+ * bottom bar, the menu's own chrome and a margin (ASSET_MENU_VIEWPORT_RESERVE),
+ * inside the drag's range. Measured, because a rem is not a fixed share of the
+ * screen: 1/1080 of its height with the game's interface scaling on, a pixel
+ * with it off, so a 720p screen is 720 rem tall and a 960 rem menu would run
+ * off its top. NaN, before the first reading, caps nothing.
  */
-export function getAssetMenuCatalogMaxHeight(viewportHeight: number): number {
-  const safeViewportHeight = Number.isFinite(viewportHeight) ? viewportHeight : 720;
-  const physicalHeight = Math.max(ASSET_MENU_MIN_CATALOG_HEIGHT, safeViewportHeight - ASSET_MENU_VIEWPORT_RESERVE);
-  return Math.floor((physicalHeight * ASSET_MENU_REFERENCE_HEIGHT) / safeViewportHeight);
+export function getAssetMenuCatalogMaxHeight(viewportHeightRem: number): number {
+  if (!Number.isFinite(viewportHeightRem) || viewportHeightRem <= 0) return ASSET_MENU_MAX_HEIGHT;
+  return Math.max(
+    ASSET_MENU_MIN_HEIGHT,
+    Math.min(ASSET_MENU_MAX_HEIGHT, Math.floor(viewportHeightRem - ASSET_MENU_VIEWPORT_RESERVE)),
+  );
 }
 
 /** The catalog's height range: AssetMenuHeight's, generated into sharedContracts.generated.ts. */
@@ -277,9 +280,11 @@ export { ASSET_MENU_DEFAULT_HEIGHT, ASSET_MENU_MAX_HEIGHT, ASSET_MENU_MIN_HEIGHT
  * rather than passing through: the value goes straight into an inline style,
  * and `height: NaNrem` leaves the catalog unsized rather than merely wrong.
  */
-export function clampAssetMenuHeight(height: number): number {
+export function clampAssetMenuHeight(height: number, ceiling: number = ASSET_MENU_MAX_HEIGHT): number {
   if (!Number.isFinite(height)) return ASSET_MENU_DEFAULT_HEIGHT;
-  return Math.max(ASSET_MENU_MIN_HEIGHT, Math.min(ASSET_MENU_MAX_HEIGHT, height));
+  // The screen's cap (getAssetMenuCatalogMaxHeight) lowers the range's top, never its floor.
+  const top = Number.isFinite(ceiling) ? Math.max(ASSET_MENU_MIN_HEIGHT, Math.min(ASSET_MENU_MAX_HEIGHT, ceiling)) : ASSET_MENU_MAX_HEIGHT;
+  return Math.max(ASSET_MENU_MIN_HEIGHT, Math.min(top, height));
 }
 
 /**

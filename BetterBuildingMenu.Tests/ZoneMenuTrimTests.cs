@@ -30,5 +30,33 @@ namespace BetterBuildingMenu.Tests
 			Assert.False(ZoneMenuTrim.Apply(catalog, new HashSet<int>()));
 			Assert.Equal(new[] { 1, 2 }, catalog.Select(entry => entry.Id));
 		}
+			[Fact]
+		public void DropsAGrowableAPackFiledUnderZones()
+		{
+			// Pack 160092 files its 86 growables under ZonesResidential; they grow in their own
+			// zone and are not something to place from the zoning menu.
+			Assert.False(ZoneMenuTrim.KeepsPlacement(VanillaMenus.Zones, isGrowable: true, isSignature: false));
+		}
+
+		[Fact]
+		public void KeepsASignatureBuildingFiledUnderZones()
+		{
+			// Its only menu entry: the pack placed it there and not under Signatures.
+			Assert.True(ZoneMenuTrim.KeepsPlacement(VanillaMenus.Zones, isGrowable: true, isSignature: true));
+		}
+
+		[Fact]
+		public void KeepsZonesAndExtractors()
+		{
+			// Extractor placeholders are PlaceholderBuildingData, not SpawnableBuildingData.
+			Assert.True(ZoneMenuTrim.KeepsPlacement(VanillaMenus.Zones, isGrowable: false, isSignature: false));
+		}
+
+		[Fact]
+		public void LeavesOtherMenusAlone()
+		{
+			Assert.True(ZoneMenuTrim.KeepsPlacement("Signatures", isGrowable: true, isSignature: true));
+			Assert.True(ZoneMenuTrim.KeepsPlacement("Landscaping", isGrowable: true, isSignature: false));
+		}
 	}
 }

@@ -9,7 +9,7 @@ import { mountEach } from "../harness/mount";
 import { seed } from "../harness/seed";
 import type { AssetMenuMetricRangeState } from "../../src/domain/assetMenuFilterSummary";
 import { METRIC_RANGE_DEBOUNCE_MS } from "../../src/domain/metricRangeDebouncer";
-import { ASSET_MENU_DISCLOSURE_KEYS, resetAssetMenuView, setAssetMenuDisclosure } from "../../src/domain/assetMenuViewStore";
+import { resetAssetMenuView } from "../../src/domain/assetMenuViewStore";
 import { BuildingCatalogMetricFilters } from "../../src/mods/BuildingCatalog/BuildingCatalogMetricFilters";
 import { BuildingCatalogMetricBounds$, BuildingCatalogMetricRanges$ } from "../../src/mods/bindings";
 
@@ -42,7 +42,6 @@ describe("the metric-range drawer", () => {
   const notices = (): string[] => tree.root.findAll((node) => node.props.className === "metricRangeNotice").map(text);
   const sent = () => triggers.map((call) => [call.name, ...call.args]);
   const wait = (ms: number) => act(() => mock.timers.tick(ms));
-  const open = () => setAssetMenuDisclosure(ASSET_MENU_DISCLOSURE_KEYS.metricRanges, true);
 
   beforeEach(() => {
     mock.timers.enable({ apis: ["setTimeout"] });
@@ -55,37 +54,35 @@ describe("the metric-range drawer", () => {
     mock.timers.reset();
   });
 
-  it("is one closed toggle while nothing is set", () => {
+  it("draws every metric's fields at once, with nothing to clear while nothing is set", () => {
+    // The rail's dropdown is the drawer: a toggle of its own inside it was a second
+    // press, and pressing it closed the dropdown.
     render();
 
-    assert.deepEqual(buttons(), ["Metric filters"]);
-    assert.equal(tree.root.findAllByType(TextInput).length, 0);
+    assert.deepEqual(buttons(), []);
+    assert.equal(tree.root.findAllByType(TextInput).length, 12, "a min and a max for each of six metrics");
   });
 
-  it("counts ranges, not bounds, and offers to clear them", () => {
-    // A cost range has two bounds and is one filter; the rail's badge agrees.
+  it("offers to clear the ranges once one is set", () => {
     ranges({ minCost: 10, maxCost: 20, minWorkers: 5, hasSelection: true });
     render();
 
-    const badge = tree.root.findAll((node) => node.props.className === "metricRangeSelectionCount").map(text);
-    assert.deepEqual(badge, ["2"]);
-    assert.deepEqual(buttons(), ["Metric filters2", "Clear metric ranges"], "the badge sits in the toggle");
+    assert.deepEqual(buttons(), ["Clear metric ranges"]);
   });
 
-  it("opens on a press, and is still open after the drawer is drawn again", () => {
+  it("puts a notice on its own line, under its row rather than beside it", () => {
+    // Beside the fields it widened the row past the dropdown and squeezed the label away.
     render();
-    act(() => tree.root.findAllByType(Button)[0].props.onSelect());
-    assert.equal(tree.root.findAllByType(TextInput).length, 12, "a min and a max for each of six metrics");
-    assert.deepEqual(buttons(), ["Hide metric filters"]);
+    type("Cost minimum", "abc");
 
-    act(() => tree.renderer.unmount());
-    render();
-    assert.equal(tree.root.findAllByType(TextInput).length, 12);
+    const notice = tree.root.find((node) => node.props.className === "metricRangeNotice");
+    assert.notEqual(notice.parent?.props.className, "metricRangeGroup");
+    const row = tree.root.findAll((node) => node.props.className === "metricRangeGroup")[0];
+    assert.equal(row.findAll((node) => node.props.className === "metricRangeLabel").length, 1);
   });
 
   it("shows the spread of what is in view where nothing is set, and the setting where something is", () => {
     ranges({ minCost: 1000, hasSelection: true });
-    open();
     render();
 
     assert.deepEqual([value("Cost minimum"), value("Cost maximum")], ["1000", "90000"]);
@@ -95,7 +92,6 @@ describe("the metric-range drawer", () => {
   });
 
   it("sends what was typed once the typing stops, and only the last of it", () => {
-    open();
     render();
 
     type("Cost minimum", "1");
@@ -109,7 +105,6 @@ describe("the metric-range drawer", () => {
   });
 
   it("says when a bound is not a number, and when the two are the wrong way round", () => {
-    open();
     render();
 
     type("Cost minimum", "lots");
@@ -121,7 +116,6 @@ describe("the metric-range drawer", () => {
   });
 
   it("leaves a field still being typed in alone when another metric's range comes back", () => {
-    open();
     render();
 
     type("Cost minimum", "7");
@@ -132,7 +126,6 @@ describe("the metric-range drawer", () => {
   });
 
   it("fills empty fields with the new spread when the view changes", () => {
-    open();
     render();
 
     act(() => seed(BuildingCatalogMetricBounds$, { ...bounds, minCost: 2000, maxCost: 4000 }));
@@ -142,7 +135,6 @@ describe("the metric-range drawer", () => {
 
   it("clears every range at once, drops what was still to be sent, and shows the spread again", () => {
     ranges({ minCost: 1000, hasSelection: true });
-    open();
     render();
 
     type("Upkeep maximum", "30");
