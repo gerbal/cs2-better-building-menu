@@ -180,22 +180,30 @@ export const ASSET_MENU_COLUMN_DROP_ORDER: readonly AssetMenuMetric[] = [
 ];
 
 /**
- * The metric columns the table draws at this width: as many as fit beside the
- * name at their comfortable widths, grown by the text scale, so a figure is
- * never clipped. A narrow build menu drops the least asked-for first; the column
- * the table is sorted by always stays, and so does at least one.
+ * The metric columns the table draws at this width: of those the listing has a
+ * figure for, as many as fit beside the name at their comfortable widths, grown
+ * by the text scale, so a figure is never clipped. A narrow build menu drops the
+ * least asked-for first; the column the table is sorted by always stays, and so
+ * does at least one.
  *
  * Not the column minima: at the minima a network's per-km cost ("¢3,500 /km")
  * clips in every row.
+ *
+ * `filled` is what C# found a figure for over every row in view, not just the
+ * page (cm-fc7x): Roads fills cost and upkeep and nothing else, and five columns
+ * of marks said nothing. A column nothing fills goes even when sorted by — a sort
+ * carried over from another menu ties every row, and the pane's picker still
+ * names it. An id the table has no column for is ignored.
  */
 export function visibleTableMetrics(
   outerWidth: number,
   textScale = 1,
-  sorted: AssetMenuMetric | null = null
+  sorted: AssetMenuMetric | null = null,
+  filled: readonly string[] = ASSET_MENU_TABLE_METRICS
 ): AssetMenuMetric[] {
   const room = tableColumnRoom(Number.isFinite(outerWidth) ? outerWidth : ASSET_MENU_MIN_WIDTH);
   const textRatio = fontSizeRatio("s", textScale);
-  const kept = new Set<AssetMenuMetric>(ASSET_MENU_TABLE_METRICS);
+  const kept = new Set<AssetMenuMetric>(ASSET_MENU_TABLE_METRICS.filter((metric) => filled.includes(metric)));
   const needs = () => [...kept].reduce((total, metric) => total + ASSET_MENU_COLUMN_MAX[metric], 0) * textRatio;
 
   for (const metric of ASSET_MENU_COLUMN_DROP_ORDER) {

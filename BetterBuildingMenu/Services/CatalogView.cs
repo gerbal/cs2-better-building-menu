@@ -31,6 +31,7 @@ namespace BetterBuildingMenu.Services
 		private BuildingCatalogEntry[]? _menuSet, _viewSet, _tabSet, _tierSet, _wholeMenu;
 		private BuildingCatalogPage? _page;
 		private BuildingCatalogMetricRangeState? _bounds;
+		private string[]? _tableColumns;
 		private BuildingCatalogFacetState? _facets;
 		private IReadOnlyList<MenuCategoryCount>? _counts;
 		private string? _expandedId, _axis;
@@ -164,6 +165,14 @@ namespace BetterBuildingMenu.Services
 		}
 
 		public BuildingCatalogMetricRangeState MetricBounds => _bounds ??= CatalogFacets.MetricBoundsOf(ViewSet);
+
+		/// <summary>The table's metric columns some entry in view has a figure for (cm-fc7x).</summary>
+		/// <remarks>
+		/// Over <see cref="ViewSet"/>, as the bounds are: every row the menu, tab and search
+		/// hold, not the page, so Load more never brings a column in; and with the facets
+		/// cleared, so ticking one does not redraw the header the list is read by.
+		/// </remarks>
+		public string[] TableColumns => _tableColumns ??= BuildingCatalogTableColumns.FilledBy(ViewSet);
 
 		// Packs alone are counted before the pack filter runs, because that
 		// filter is upstream of InScope and InScope cannot undo it. Without a

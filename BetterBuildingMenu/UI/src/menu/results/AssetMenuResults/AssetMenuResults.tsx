@@ -47,6 +47,7 @@ import {
   BuildingCatalogMetricRanges$,
   BuildingCatalogSortColumn$,
   BuildingCatalogSortDescending$,
+  BuildingCatalogTableColumns$,
   AssetMenuFacets$,
   CurrentSearch$,
   send,
@@ -124,13 +125,16 @@ export const AssetMenuResults = memo(function AssetMenuResults() {
   // lines up only because both read the same widths. Figures do not scale with
   // the build menu but do with the game's text scale.
   const textScale = useTextScale();
-  // The columns the table draws at this width: a narrow menu drops the least
-  // asked-for rather than clip their figures, and never the one sorted by.
+  // The columns the table draws at this width: only those some row in view has a
+  // figure for, and of those a narrow menu drops the least asked-for rather than
+  // clip their figures, and never the one sorted by.
   const sortedMetric = sortedMetricFor(sortColumn);
+  const filledColumns = useValue(BuildingCatalogTableColumns$) ?? undefined;
   // Kept by value, not by width: a width drag changes the width every frame, and
   // new column props would redraw every memoised row even where nothing moved.
-  const metricsKey = visibleTableMetrics(layoutWidth, textScale, sortedMetric).join(",");
-  const tableMetrics = useMemo(() => metricsKey.split(",") as AssetMenuMetric[], [metricsKey]);
+  const metricsKey = visibleTableMetrics(layoutWidth, textScale, sortedMetric, filledColumns).join(",");
+  // A listing that fills no column joins to "", which split would read as one column named "".
+  const tableMetrics = useMemo(() => (metricsKey === "" ? [] : metricsKey.split(",")) as AssetMenuMetric[], [metricsKey]);
   const widthsKey = JSON.stringify(getAssetMenuColumnWidths(layoutWidth, textScale, tableMetrics));
   const columnWidths = useMemo(() => JSON.parse(widthsKey) as AssetMenuColumnWidths, [widthsKey]);
   // The widths are estimates and stay estimates: the row is a flex layout whose

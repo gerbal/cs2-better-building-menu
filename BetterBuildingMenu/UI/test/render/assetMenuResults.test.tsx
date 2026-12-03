@@ -26,6 +26,7 @@ import {
   BuildingCatalogMatchesElsewhere$,
   BuildingCatalogMetricRanges$,
   BuildingCatalogSortColumn$,
+  BuildingCatalogTableColumns$,
   ControlPaneShown$,
   CurrentSearch$,
 } from "../../src/bindings/bindings";
@@ -238,6 +239,43 @@ describe("the table follows the build menu's width", () => {
     seed(ControlPaneShown$, false);
 
     assert.ok(costWidth(render()) >= shown);
+  });
+});
+
+describe("the table's columns follow what the listing carries (cm-fc7x)", () => {
+  beforeEach(() => {
+    resetBindings();
+    resetAssetMenuView();
+    setAssetMenuView({ viewMode: "table" });
+    seed(BuildingCatalog$, catalogPage([entry(1)], {}));
+    seed(AssetMenuWidth$, 1441);
+  });
+
+  it("draws only the columns C# found a figure for: Roads shows cost and upkeep", () => {
+    seed(BuildingCatalogTableColumns$, ["cost", "upkeep"]);
+    const html = render();
+
+    assert.match(html, /metricCost/);
+    assert.match(html, /metricUpkeep/);
+    for (const dropped of ["metricWorkers", "metricCapacity", "metricLot", "metricLevel", "metricParking"]) {
+      assert.doesNotMatch(html, new RegExp(dropped), dropped);
+    }
+  });
+
+  it("draws every column until C# has said which carry data", () => {
+    const html = render();
+
+    for (const column of ["metricCost", "metricUpkeep", "metricWorkers", "metricCapacity", "metricLot", "metricLevel", "metricParking"]) {
+      assert.match(html, new RegExp(column), column);
+    }
+  });
+
+  it("ignores an id the table has no column for", () => {
+    seed(BuildingCatalogTableColumns$, ["cost", "households"]);
+    const html = render();
+
+    assert.match(html, /metricCost/);
+    assert.doesNotMatch(html, /metricUpkeep/);
   });
 });
 

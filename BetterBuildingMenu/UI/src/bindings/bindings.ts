@@ -41,6 +41,8 @@ export const AssetMenuFacets$ = bindValue<AssetMenuFacetState | null>(mod.id, "A
 export const BuildingCatalogMetricRanges$ = bindValue<AssetMenuMetricRangeState | null>(mod.id, "BuildingCatalogMetricRanges", null);
 /** The spread each metric has in the current view, in the selection's shape. */
 export const BuildingCatalogMetricBounds$ = bindValue<AssetMenuMetricRangeState | null>(mod.id, "BuildingCatalogMetricBounds", null);
+/** The table's metric columns some row in view has a figure for, by AssetMenuMetric id (cm-fc7x). Null, every column, until C# says. */
+export const BuildingCatalogTableColumns$ = bindValue<string[] | null>(mod.id, "BuildingCatalogTableColumns", null);
 /** The prefab the game has armed, drawn so the screen says what is about to be placed. */
 export const ActivePrefabId$ = bindValue<number>(mod.id, "ActivePrefabId", 0);
 export const AssetMenuMilestones$ = bindValue<string[]>(mod.id, "AssetMenuMilestones", []);
