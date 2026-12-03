@@ -11,12 +11,36 @@ namespace BetterBuildingMenu.Domain
 	/// </summary>
 	public static class BuildingCatalogLabels
 	{
-		/// <summary>The heading for one density tier; empty for a zone with no tier.</summary>
+		/// <summary>The heading for one density tier in the player's language; empty for a zone with no tier.</summary>
 		/// <remarks>
-		/// The game's own words, taken off the zone names it ships, with "Housing"
-		/// trimmed because the same tiers apply to commercial and office zones.
+		/// The game has no word for a tier alone (docs/design-notes.md, "Labels in the game's
+		/// words"), so this is the mod's own string, under its Zone&lt;Tier&gt; key in Locale.json.
+		/// Display only: a translated label matched against <see cref="DensityTierKey"/> would
+		/// find nothing outside English.
 		/// </remarks>
-		public static string DensityTier(ZoneTypeFilter density) => density switch
+		public static string DensityTier(ZoneTypeFilter density) => DensityTier(density, LocaleHelper.TryTranslate);
+
+		/// <inheritdoc cref="DensityTier(ZoneTypeFilter)"/>
+		/// <param name="translate">Dictionary lookup; returns null when the key is absent.</param>
+		public static string DensityTier(ZoneTypeFilter density, Func<string, string?> translate)
+		{
+			var key = DensityTierKey(density);
+
+			// A language that leaves a tier out, or blank, reads the English rather than
+			// a raw key or a heading with nothing in it.
+			return key.Length > 0 && translate($"Tooltip.LABEL[BetterBuildingMenu.Zone{density}]")?.Trim() is { Length: > 0 } text
+				? text
+				: key;
+		}
+
+		/// <summary>The match key for one density tier; empty for a zone with no tier.</summary>
+		/// <remarks>
+		/// The same in every language, because strip tabs and the query match on it. It is
+		/// also the English heading, which Locale.json repeats: the game's own words, taken
+		/// off the zone names it ships, with "Housing" trimmed because the same tiers apply
+		/// to commercial and office zones.
+		/// </remarks>
+		public static string DensityTierKey(ZoneTypeFilter density) => density switch
 		{
 			ZoneTypeFilter.Low => "Low Density",
 			ZoneTypeFilter.Row => "Row Housing",

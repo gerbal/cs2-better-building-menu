@@ -2,9 +2,11 @@
 using Colossal.Json;
 using Game.SceneFlow;
 
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
+using System.Threading;
 
 using BetterBuildingMenu.Domain;
 
@@ -58,14 +60,47 @@ namespace BetterBuildingMenu.Utilities
             }
         }
 
+        /// <summary>
+        /// A language standing in for the game's, so a test can prove that code which
+        /// reaches <see cref="TryTranslate"/> on its own still works in another language.
+        /// </summary>
+        /// <remarks>
+        /// Per async flow rather than global, because xunit runs test classes in
+        /// parallel and one test's German must not reach another's English.
+        /// </remarks>
+        private static readonly AsyncLocal<Func<string, string?>?> StandIn = new();
+
         /// <summary>The game's words under the key, trimmed, or null when it has none or no game is running.</summary>
         public static string? TryTranslate(string? key)
         {
+            if (key is not null && StandIn.Value is { } standIn)
+            {
+                return standIn(key) is { } translated ? WordFormat.GameText(translated) : null;
+            }
+
             var dictionary = GameManager.instance?.localizationManager?.activeDictionary;
 
             return key is not null && dictionary is not null && dictionary.TryGetValue(key, out var text)
                 ? WordFormat.GameText(text)
                 : null;
+        }
+
+        /// <summary>Has <see cref="TryTranslate"/> read <paramref name="lookup"/> until disposed. For tests.</summary>
+        internal static IDisposable TranslatingWith(Func<string, string?> lookup)
+        {
+            var previous = StandIn.Value;
+            StandIn.Value = lookup;
+
+            return new Restore(() => StandIn.Value = previous);
+        }
+
+        private sealed class Restore : IDisposable
+        {
+            private readonly Action _restore;
+
+            public Restore(Action restore) => _restore = restore;
+
+            public void Dispose() => _restore();
         }
 
         /// <summary>The words under the first key the game has any for, else the fallback.</summary>

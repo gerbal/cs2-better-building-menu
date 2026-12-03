@@ -1,6 +1,7 @@
 using BetterBuildingMenu.Domain;
 using BetterBuildingMenu.Domain.Enums;
 using BetterBuildingMenu.Services;
+using BetterBuildingMenu.Utilities;
 
 using System;
 using System.Linq;
@@ -131,6 +132,57 @@ namespace BetterBuildingMenu.Tests
 				.Single(group => group.CategoryId == "ZonesResidential")
 				.Tabs
 				.Single(candidate => candidate.DisplayLabel == "Low Density")
+				.Id;
+
+			Assert.True(BuildingCatalogQueryEngine.StripMatches(residentialLow, tab));
+			Assert.False(BuildingCatalogQueryEngine.StripMatches(commercialLow, tab));
+		}
+
+		[Fact]
+		public void ATranslatedTabMatchesTheSameBuildingsAsTheEnglishOne()
+		{
+			// The tab shows the player's language but matches on a key that does not
+			// change with it. Were the translated label the key, the German tab would
+			// stop matching the tier it names and show an empty grid.
+			var residentialLow = Zone(1, "ZonesResidential", ZoneTypeFilter.Low);
+			var commercialLow = Zone(2, "ZonesCommercial", ZoneTypeFilter.Low);
+			var entries = new[] { residentialLow, Zone(3, "ZonesResidential", ZoneTypeFilter.High), commercialLow };
+			Func<string, string?> german = key => key == "Tooltip.LABEL[BetterBuildingMenu.ZoneLow]" ? "Einfamilienhäuser" : null;
+
+			MenuBranchCount ResidentialLow(Func<string, string?> translate) =>
+				CatalogStripTabs.BuildDensityTabs(entries, "Zones", translate)
+					.Single(group => group.CategoryId == "ZonesResidential")
+					.Tabs
+					.First();
+
+			var english = ResidentialLow(_ => null);
+			var translated = ResidentialLow(german);
+
+			Assert.Equal("Low Density", english.DisplayLabel);
+			Assert.Equal("Einfamilienhäuser", translated.DisplayLabel);
+			Assert.Equal(english.Id, translated.Id);
+			Assert.True(BuildingCatalogQueryEngine.StripMatches(residentialLow, translated.Id));
+			Assert.False(BuildingCatalogQueryEngine.StripMatches(commercialLow, translated.Id));
+		}
+
+		[Fact]
+		public void TheQueryMatchesADensityTabWhileTheGameIsInAnotherLanguage()
+		{
+			// The query reads the game's dictionary, not an injected one, so German goes
+			// there. Were the engine to compare an entry's translated label with the
+			// tab's key, the German tab would match nothing and show an empty grid.
+			using var german = LocaleHelper.TranslatingWith(
+				key => key == "Tooltip.LABEL[BetterBuildingMenu.ZoneLow]" ? "Einfamilienhäuser" : null);
+			var residentialLow = Zone(1, "ZonesResidential", ZoneTypeFilter.Low);
+			var commercialLow = Zone(2, "ZonesCommercial", ZoneTypeFilter.Low);
+
+			var tab = CatalogStripTabs
+				.BuildDensityTabs(
+					new[] { residentialLow, Zone(3, "ZonesResidential", ZoneTypeFilter.High), commercialLow },
+					"Zones")
+				.Single(group => group.CategoryId == "ZonesResidential")
+				.Tabs
+				.Single(candidate => candidate.DisplayLabel == "Einfamilienhäuser")
 				.Id;
 
 			Assert.True(BuildingCatalogQueryEngine.StripMatches(residentialLow, tab));

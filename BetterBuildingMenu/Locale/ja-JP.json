@@ -1,8 +1,8 @@
 {
-  "Tooltip.LABEL[BetterBuildingMenu.ZoneLow]": "\"Low\" Buildings",
-  "Tooltip.LABEL[BetterBuildingMenu.ZoneRow]": "\"Row Homes\" Buildings",
-  "Tooltip.LABEL[BetterBuildingMenu.ZoneMedium]": "\"Medium\" Buildings",
-  "Tooltip.LABEL[BetterBuildingMenu.ZoneHigh]": "\"High\" Buildings",
+  "Tooltip.LABEL[BetterBuildingMenu.ZoneLow]": "Low Density",
+  "Tooltip.LABEL[BetterBuildingMenu.ZoneRow]": "Row Housing",
+  "Tooltip.LABEL[BetterBuildingMenu.ZoneMedium]": "Medium Density",
+  "Tooltip.LABEL[BetterBuildingMenu.ZoneHigh]": "High Density",
   "Tooltip.LABEL[BetterBuildingMenu.Filters]": "Filters",
   "Tooltip.LABEL[BetterBuildingMenu.Any]": "All",
   "Tooltip.LABEL[BetterBuildingMenu.Buildings]": "Buildings",

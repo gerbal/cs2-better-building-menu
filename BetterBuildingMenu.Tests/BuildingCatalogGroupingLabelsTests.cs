@@ -1,6 +1,7 @@
 using System.Linq;
 using BetterBuildingMenu.Domain;
 using BetterBuildingMenu.Domain.Enums;
+using BetterBuildingMenu.Utilities;
 using Xunit;
 
 namespace BetterBuildingMenu.Tests
@@ -151,6 +152,39 @@ namespace BetterBuildingMenu.Tests
 			Assert.Equal("Low Rent Housing", BuildingCatalogGrouping.DensityTierLabel(ZoneTypeFilter.LowRent));
 			Assert.Equal("High Density", BuildingCatalogGrouping.DensityTierLabel(ZoneTypeFilter.High));
 			Assert.Equal("Other", BuildingCatalogGrouping.DensityTierLabel(ZoneTypeFilter.Any));
+		}
+
+		[Fact]
+		public void ReadsADensityTierInThePlayersLanguage_AndFallsBackToEnglish()
+		{
+			// The game has no word for a tier alone, so the heading is the mod's own
+			// string under its Zone<Tier> key. A tier the language leaves out, or leaves
+			// blank, reads the English rather than a raw key or an empty heading.
+			Func<string, string?> german = key => key switch
+			{
+				"Tooltip.LABEL[BetterBuildingMenu.ZoneLow]" => "Einfamilienhäuser",
+				"Tooltip.LABEL[BetterBuildingMenu.ZoneHigh]" => "  ",
+				_ => null,
+			};
+
+			Assert.Equal("Einfamilienhäuser", BuildingCatalogGrouping.DensityTierLabel(ZoneTypeFilter.Low, german));
+			Assert.Equal("Medium Density", BuildingCatalogGrouping.DensityTierLabel(ZoneTypeFilter.Medium, german));
+			Assert.Equal("High Density", BuildingCatalogGrouping.DensityTierLabel(ZoneTypeFilter.High, german));
+			Assert.Equal("Other", BuildingCatalogGrouping.DensityTierLabel(ZoneTypeFilter.Any, german));
+		}
+
+		[Fact]
+		public void ADensityTiersKeyIsTheSameInEveryLanguage()
+		{
+			// The key is what tabs and the query match on, so it must not move when
+			// the label is translated: in German "Low Density" would otherwise match
+			// nothing, or worse, whatever another tier translated to.
+			using var german = LocaleHelper.TranslatingWith(
+				key => key == "Tooltip.LABEL[BetterBuildingMenu.ZoneLow]" ? "Einfamilienhäuser" : null);
+
+			Assert.Equal("Einfamilienhäuser", BuildingCatalogLabels.DensityTier(ZoneTypeFilter.Low));
+			Assert.Equal("Low Density", BuildingCatalogLabels.DensityTierKey(ZoneTypeFilter.Low));
+			Assert.Equal(string.Empty, BuildingCatalogLabels.DensityTierKey(ZoneTypeFilter.Any));
 		}
 
 		[Fact]

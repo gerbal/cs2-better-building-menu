@@ -184,9 +184,9 @@ namespace BetterBuildingMenu.Tests
 		[Fact]
 		public void NamesEveryZoneTypeTheOptionsRowCanShow()
 		{
-			// ZoneTypeOption projects its chips from a hand-built dictionary rather
-			// than from the enum, so a member with no entry fails silently. Asserting
-			// against Enum.GetValues is the point: a hand-written list is forgotten too.
+			// The density headings read these keys, and a member with no entry falls
+			// back to English silently. Asserting against Enum.GetValues is the point:
+			// a hand-written list is forgotten too.
 			var keys = LoadLocaleKeys();
 			var missing = Enum.GetValues(typeof(ZoneTypeFilter))
 				.Cast<ZoneTypeFilter>()
@@ -197,6 +197,30 @@ namespace BetterBuildingMenu.Tests
 			Assert.True(
 				missing.Length == 0,
 				$"No tooltip in Locale.json for: {string.Join(", ", missing)}");
+		}
+
+		[Fact]
+		public void TheEnglishLocaleSaysWhatEachDensityHeadingFallsBackTo()
+		{
+			// The heading reads these keys in every language, English included, so an
+			// English string here that differs from the fallback would make the heading
+			// change with whether the game is running.
+			using var stream = typeof(ZoneTypeFilter).Assembly
+				.GetManifestResourceStream("BetterBuildingMenu.Locale.json");
+
+			Assert.NotNull(stream);
+
+			var english = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, string>>(stream!)!;
+			var mismatched = Enum.GetValues(typeof(ZoneTypeFilter))
+				.Cast<ZoneTypeFilter>()
+				.Where(density => density != ZoneTypeFilter.Any)
+				.Where(density => !english.TryGetValue($"Tooltip.LABEL[BetterBuildingMenu.Zone{density}]", out var text)
+					|| text != BuildingCatalogLabels.DensityTierKey(density))
+				.ToArray();
+
+			Assert.True(
+				mismatched.Length == 0,
+				$"Locale.json's English differs from the heading's fallback for: {string.Join(", ", mismatched)}");
 		}
 
 		private static HashSet<string> LoadLocaleKeys()

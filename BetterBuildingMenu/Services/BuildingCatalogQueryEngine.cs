@@ -262,7 +262,7 @@ namespace BetterBuildingMenu.Services
 			}
 
 			return string.Equals(entry.UiCategory, category, StringComparison.OrdinalIgnoreCase)
-				&& string.Equals(BuildingCatalogLabels.DensityTier(entry.ZoneType), tier, StringComparison.Ordinal);
+				&& string.Equals(BuildingCatalogLabels.DensityTierKey(entry.ZoneType), tier, StringComparison.Ordinal);
 		}
 
 		/// <summary>
