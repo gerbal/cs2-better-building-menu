@@ -91,6 +91,12 @@ package_artifacts() {
         [ -d "$PROJECT_DIR/Resources/Images" ] && cp -a "$PROJECT_DIR/Resources/Images/." "$PACKAGE_DIR/images/"
     fi
 
+    # Whatever sits in images/ ships, so every file there must be one the
+    # bundle, stylesheet or DLL names: a stale UI build once put 13 dead icons
+    # in an upload. The checker exits 1 listing them, 2 when it cannot run.
+    require_command node
+    node "$UI_DIR/tools/check-package-images.mjs" "$PACKAGE_DIR" "$MOD_NAME"
+
     # A package containing either the upstream runtime ID or its publisher ID
     # is unsafe to deploy. Keep this check close to the artifact boundary, and
     # fail closed: grep exits 0 for a match, 1 for none and 2 (or 127, when it

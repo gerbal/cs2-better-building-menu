@@ -11,6 +11,8 @@ const OUTPUT_DIR = process.env.CSII_UI_OUTPUT_DIR
   : CSII_USERDATAPATH
     ? path.join(CSII_USERDATAPATH, "Mods", MOD.id)
     : path.resolve(__dirname, "build");
+// Webpack's images, and only webpack's: output.clean clears this folder alone.
+const IMAGES_DIR = "images/BetterBuildingMenu/";
 
 const banner = `
  * Cities: Skylines II UI Module
@@ -83,7 +85,7 @@ module.exports = (env, argv) => {
           generator: {
             // Under our own folder: every UI mod shares the coui://ui-mods host, and
             // upstream Find It ships files of the same names (findit_lock.svg differs).
-            filename: "images/BetterBuildingMenu/[name][ext][query]",
+            filename: `${IMAGES_DIR}[name][ext][query]`,
           },
         },
       ],
@@ -98,6 +100,13 @@ module.exports = (env, argv) => {
         type: "module",
       },
       publicPath: `coui://ui-mods/`,
+      // Clear images an older build wrote and this one no longer emits:
+      // build.sh package ships images/ whole. Only webpack's own folder,
+      // since OUTPUT_DIR can be the game's Mods/<id>, which also holds the
+      // DLL and the runtime-hosted images of Resources/Images.
+      clean: {
+        keep: (asset) => !asset.startsWith(IMAGES_DIR),
+      },
     },
     optimization: {
       minimize: production,
