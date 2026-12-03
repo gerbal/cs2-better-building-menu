@@ -6,8 +6,9 @@
   * ModId 158589 was assigned by the first "Publish" run on 2026-09-09.
     The upstream Find It id (77240) must never appear here. See docs/FORK.md.
   * Thumbnail: this mod's own capture, taken in-game at 1080p on 2026-09-09.
-    Screenshot_01-12: retaken on 2026-12-03 at 1080p over empty maps, vanilla
-    plus the official asset packs only, one per feature the description names.
+    Screenshot_01-10: retaken on 2026-12-03 at 1080p over empty maps, vanilla
+    plus the official asset packs only. The store takes at most 10 screenshots
+    (checked server-side after sign-in, so a dry run does not catch it).
     Find It's store art was removed on 2026-09-02.
   * ChangeLog: ignored by "Publish"; mirror Changelog.json's entry for the version
     being published before every "NewVersion" run.
@@ -74,8 +75,6 @@ This mod was developed with AI assistance (Anthropic's Claude), under human dire
   <Screenshot Value="Properties/Screenshot_08.jpg" />
   <Screenshot Value="Properties/Screenshot_09.jpg" />
   <Screenshot Value="Properties/Screenshot_10.jpg" />
-  <Screenshot Value="Properties/Screenshot_11.jpg" />
-  <Screenshot Value="Properties/Screenshot_12.jpg" />
 
   <Tag Value="Code Mod" />
   <ModVersion Value="0.2.10" />
