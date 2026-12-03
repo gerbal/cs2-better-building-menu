@@ -17,7 +17,7 @@ namespace BetterBuildingMenu.Tests
 	public sealed class CatalogScopeWideningTests
 	{
 		/// <summary>
-		/// Every combination of the four facts, minus the impossible ones.
+		/// Every combination of the three facts, minus the impossible ones.
 		/// </summary>
 		/// <remarks>
 		/// Two implications hold in the live index and would otherwise generate
@@ -26,7 +26,6 @@ namespace BetterBuildingMenu.Tests
 		/// </remarks>
 		public static IEnumerable<object[]> ReachableStates()
 		{
-			foreach (var isBuilding in new[] { false, true })
 			foreach (var placedInAnyMenu in new[] { false, true })
 			foreach (var placedInThisMenu in new[] { false, true })
 			foreach (var gatheredNetwork in new[] { false, true })
@@ -41,21 +40,19 @@ namespace BetterBuildingMenu.Tests
 					continue;
 				}
 
-				yield return new object[] { isBuilding, placedInAnyMenu, placedInThisMenu, gatheredNetwork };
+				yield return new object[] { placedInAnyMenu, placedInThisMenu, gatheredNetwork };
 			}
 		}
 
 		[Theory]
 		[MemberData(nameof(ReachableStates))]
 		public void AnythingAMenuShowsTheUnscopedCatalogAlsoShows(
-			bool isBuilding,
 			bool placedInAnyMenu,
 			bool placedInThisMenu,
 			bool gatheredNetwork)
 		{
 			var scoped = BuildingCatalogAdapter.BelongsInCatalog(
 				menuScoped: true,
-				isBuilding: isBuilding,
 				placedInThisMenu: placedInThisMenu,
 				placedInAnyMenu: placedInAnyMenu,
 				gatheredNetwork: gatheredNetwork);
@@ -64,7 +61,6 @@ namespace BetterBuildingMenu.Tests
 			// come off — exactly as GetIndexedBuildings passes them.
 			var unscoped = BuildingCatalogAdapter.BelongsInCatalog(
 				menuScoped: false,
-				isBuilding: isBuilding,
 				placedInThisMenu: false,
 				placedInAnyMenu: placedInAnyMenu,
 				gatheredNetwork: false);
@@ -74,7 +70,7 @@ namespace BetterBuildingMenu.Tests
 				Assert.True(
 					unscoped,
 					$"a menu shows this asset but clearing the scope hides it "
-					+ $"(isBuilding={isBuilding}, placedInAnyMenu={placedInAnyMenu}, "
+					+ $"(placedInAnyMenu={placedInAnyMenu}, "
 					+ $"placedInThisMenu={placedInThisMenu}, gatheredNetwork={gatheredNetwork})");
 			}
 		}
@@ -84,18 +80,16 @@ namespace BetterBuildingMenu.Tests
 		{
 			// A Landscaping prop is placed in its menu and is not a building, so
 			// both scopes have to hold it.
-			var prop = new { IsBuilding = false, PlacedInAnyMenu = true };
+			var prop = new { PlacedInAnyMenu = true };
 
 			Assert.True(BuildingCatalogAdapter.BelongsInCatalog(
 				menuScoped: true,
-				isBuilding: prop.IsBuilding,
 				placedInThisMenu: true,
 				placedInAnyMenu: prop.PlacedInAnyMenu,
 				gatheredNetwork: false));
 
 			Assert.True(BuildingCatalogAdapter.BelongsInCatalog(
 				menuScoped: false,
-				isBuilding: prop.IsBuilding,
 				placedInThisMenu: false,
 				placedInAnyMenu: prop.PlacedInAnyMenu,
 				gatheredNetwork: false));
@@ -121,37 +115,34 @@ namespace BetterBuildingMenu.Tests
 		}
 
 		[Fact]
-		public void AnAssetVanillaPlacesNowhereStillNeedsToBeABuilding()
+		public void SearchEverythingHoldsNothingNoMenuPlaces()
 		{
-			// The floor IsBuilding still sets. Without it the union would be a
-			// straight replacement, and anything vanilla forgot to place would
-			// vanish from the asset menu too.
-			Assert.True(BuildingCatalogAdapter.BelongsInCatalog(
+			// A growable is a building the game offers in no menu: the zone grows it. Search
+			// everything used to admit every building, which put hundreds of these in a list
+			// whose README says the menu you clicked decides what is in it.
+			Assert.False(BuildingCatalogAdapter.BelongsInCatalog(
 				menuScoped: false,
-				isBuilding: true,
 				placedInThisMenu: false,
 				placedInAnyMenu: false,
 				gatheredNetwork: false));
 
-			Assert.False(BuildingCatalogAdapter.BelongsInCatalog(
+			Assert.True(BuildingCatalogAdapter.BelongsInCatalog(
 				menuScoped: false,
-				isBuilding: false,
 				placedInThisMenu: false,
-				placedInAnyMenu: false,
+				placedInAnyMenu: true,
 				gatheredNetwork: false));
 		}
 
 		[Fact]
 		public void TheGeneratedPropsStayOutOfTheAssetMenuAtBothScopes()
 		{
-			// A prefab that is not a building and sits in no menu stays out at both
+			// A prefab that sits in no menu stays out at both
 			// scopes, with no special case. Do not add an arm to BelongsInCatalog
 			// that admits group-less prefabs: they unmount the asset menu under the player.
 			foreach (var menuScoped in new[] { false, true })
 			{
 				Assert.False(BuildingCatalogAdapter.BelongsInCatalog(
 					menuScoped: menuScoped,
-					isBuilding: false,
 					placedInThisMenu: false,
 					placedInAnyMenu: false,
 					gatheredNetwork: false));

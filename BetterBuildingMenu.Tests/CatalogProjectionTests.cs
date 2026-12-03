@@ -37,7 +37,7 @@ namespace BetterBuildingMenu.Tests
 		[Fact]
 		public void APrewarmedMenuOpensFromTheProjectionCache()
 		{
-			var source = new CatalogSource(TestPrefabs.ReadyIndex(Hospital()), new PlacedUniques(), 1);
+			var source = new CatalogSource(TestPrefabs.PlacedIndex(Hospital()), new PlacedUniques(), 1);
 			var adapter = new BuildingCatalogAdapter();
 
 			Assert.Equal(1, adapter.Prewarm(source, new[] { "Health & Deathcare" }, VanillaToolbarSelection.None));
@@ -55,7 +55,7 @@ namespace BetterBuildingMenu.Tests
 		[Fact]
 		public void AnEntryIsProjectedWithItsNameAndFacts()
 		{
-			var row = ProjectOnly(new CatalogSource(TestPrefabs.ReadyIndex(Hospital()), new PlacedUniques(), 1));
+			var row = ProjectOnly(new CatalogSource(TestPrefabs.PlacedIndex(Hospital()), new PlacedUniques(), 1));
 
 			Assert.Equal(11, row.Id);
 			Assert.Equal("Hospital", row.Name);
@@ -70,8 +70,8 @@ namespace BetterBuildingMenu.Tests
 			var placed = new PlacedUniques();
 			placed.Set(11, placed: true);
 
-			Assert.True(ProjectOnly(new CatalogSource(TestPrefabs.ReadyIndex(Hospital()), placed, 1)).IsAlreadyBuilt);
-			Assert.False(ProjectOnly(new CatalogSource(TestPrefabs.ReadyIndex(Hospital()), new PlacedUniques(), 1)).IsAlreadyBuilt);
+			Assert.True(ProjectOnly(new CatalogSource(TestPrefabs.PlacedIndex(Hospital()), placed, 1)).IsAlreadyBuilt);
+			Assert.False(ProjectOnly(new CatalogSource(TestPrefabs.PlacedIndex(Hospital()), new PlacedUniques(), 1)).IsAlreadyBuilt);
 		}
 
 		[Fact]
@@ -79,10 +79,10 @@ namespace BetterBuildingMenu.Tests
 		{
 			var adapter = new BuildingCatalogAdapter(thumbnail => "silhouette:" + thumbnail);
 
-			var row = ProjectOnly(new CatalogSource(TestPrefabs.ReadyIndex(Hospital()), new PlacedUniques(), 1), adapter);
+			var row = ProjectOnly(new CatalogSource(TestPrefabs.PlacedIndex(Hospital()), new PlacedUniques(), 1), adapter);
 
 			Assert.Equal("silhouette:" + row.Thumbnail, row.SilhouetteThumbnail);
-			Assert.Null(ProjectOnly(new CatalogSource(TestPrefabs.ReadyIndex(Hospital()), new PlacedUniques(), 1)).SilhouetteThumbnail);
+			Assert.Null(ProjectOnly(new CatalogSource(TestPrefabs.PlacedIndex(Hospital()), new PlacedUniques(), 1)).SilhouetteThumbnail);
 		}
 
 		[Fact]
@@ -91,7 +91,7 @@ namespace BetterBuildingMenu.Tests
 			var wing = TestPrefabs.Entry(12, PrefabCategory.ServiceBuildings, PrefabSubCategory.ServiceBuildings_Health);
 			wing.IsServiceUpgrade = true;
 
-			var index = TestPrefabs.ReadyIndex(Hospital(), wing);
+			var index = TestPrefabs.PlacedIndex(Hospital(), wing);
 			var page = new BuildingCatalogAdapter()
 				.Build(new CatalogSource(index, new PlacedUniques(), 1), new BuildingCatalogQuery(), VanillaToolbarSelection.None)
 				.Page;
@@ -112,7 +112,7 @@ namespace BetterBuildingMenu.Tests
 			earlier.Name = "Hospital A";
 
 			var row = new BuildingCatalogAdapter().EntryForPrefabName(
-				new CatalogSource(TestPrefabs.ReadyIndex(later, earlier), new PlacedUniques(), 1),
+				new CatalogSource(TestPrefabs.PlacedIndex(later, earlier), new PlacedUniques(), 1),
 				"Hospital01");
 
 			Assert.Equal(12, row?.Id);
@@ -121,8 +121,9 @@ namespace BetterBuildingMenu.Tests
 		[Fact]
 		public void AnUnreadyIndexProjectsNothingItHolds()
 		{
-			var index = new CatalogIndex();
-			index.File(Hospital());
+			// Placed in a menu, so only readiness keeps it out.
+			var index = TestPrefabs.PlacedIndex(Hospital());
+			index.IsReady = false;
 			var source = new CatalogSource(index, new PlacedUniques(), 1);
 			var adapter = new BuildingCatalogAdapter();
 
@@ -158,7 +159,7 @@ namespace BetterBuildingMenu.Tests
 			hospital.IsLocked = true;
 			hospital.UnlockMilestone = 3;
 			hospital.UnlockRequirements = new[] { "Reach milestone 3" };
-			var source = new CatalogSource(TestPrefabs.ReadyIndex(hospital, Clinic()), new PlacedUniques(), 1) { ContentGeneration = 1 };
+			var source = new CatalogSource(TestPrefabs.PlacedIndex(hospital, Clinic()), new PlacedUniques(), 1) { ContentGeneration = 1 };
 			var adapter = new BuildingCatalogAdapter();
 			var before = Rows(adapter, source);
 
@@ -179,7 +180,7 @@ namespace BetterBuildingMenu.Tests
 		public void APlacedUniqueUpdatesTheCachedRowsWithoutProjectingAgain()
 		{
 			var placed = new PlacedUniques();
-			var source = new CatalogSource(TestPrefabs.ReadyIndex(Hospital(), Clinic()), placed, 1) { ContentGeneration = 1 };
+			var source = new CatalogSource(TestPrefabs.PlacedIndex(Hospital(), Clinic()), placed, 1) { ContentGeneration = 1 };
 			var adapter = new BuildingCatalogAdapter();
 			var before = Rows(adapter, source);
 			Assert.False(before.Single(row => row.Id == 11).IsAlreadyBuilt);
@@ -199,7 +200,7 @@ namespace BetterBuildingMenu.Tests
 		public void ANewContentGenerationProjectsAgain()
 		{
 			var hospital = Hospital();
-			var source = new CatalogSource(TestPrefabs.ReadyIndex(hospital), new PlacedUniques(), 1) { ContentGeneration = 1 };
+			var source = new CatalogSource(TestPrefabs.PlacedIndex(hospital), new PlacedUniques(), 1) { ContentGeneration = 1 };
 			var adapter = new BuildingCatalogAdapter();
 			_ = Rows(adapter, source);
 
@@ -215,7 +216,7 @@ namespace BetterBuildingMenu.Tests
 		{
 			// What a source that does not tell the two apart gets: the old rule, any change rebuilds.
 			var hospital = Hospital();
-			var source = new CatalogSource(TestPrefabs.ReadyIndex(hospital), new PlacedUniques(), 1);
+			var source = new CatalogSource(TestPrefabs.PlacedIndex(hospital), new PlacedUniques(), 1);
 			var adapter = new BuildingCatalogAdapter();
 			_ = Rows(adapter, source);
 
