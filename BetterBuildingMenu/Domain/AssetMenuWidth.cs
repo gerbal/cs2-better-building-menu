@@ -5,8 +5,8 @@ namespace BetterBuildingMenu.Domain
 	/// control pane beside it.
 	/// </summary>
 	/// <remarks>
-	/// Pure arithmetic, deliberately: here rather than in GridUtil, which reads it,
-	/// so the numbers can be read from a test host without a live <c>World</c>.
+	/// Pure arithmetic, deliberately, so the numbers can be read from a test host without a
+	/// live <c>World</c>.
 	/// </remarks>
 	public static class AssetMenuWidth
 	{

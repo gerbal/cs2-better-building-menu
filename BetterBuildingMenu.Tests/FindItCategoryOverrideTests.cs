@@ -86,19 +86,16 @@ namespace BetterBuildingMenu.Tests
 		}
 
 		[Fact]
-		public void AnOverrideIsFiledExactlyWhereTheIndexHasAList()
+		public void AnOverrideIsFiledExactlyUnderACategoryAndOneOfItsOwnSubcategories()
 		{
-			// Read off a real index rather than a second copy of its layout rule. Any is
-			// the one exception: the index has an everything list, but no override names it.
-			var index = new CatalogIndex();
-
+			// Any is the one exception: no override names it.
 			foreach (PrefabCategory category in Enum.GetValues(typeof(PrefabCategory)))
 			{
 				foreach (PrefabSubCategory subCategory in Enum.GetValues(typeof(PrefabSubCategory)))
 				{
 					Assert.True(
 						FindItCategoryOverride.IsFiled(category, subCategory)
-							== (category is not PrefabCategory.Any && index.List(category, subCategory) is not null),
+							== (category is not PrefabCategory.Any && (subCategory is PrefabSubCategory.Any || category.Contains(subCategory))),
 						$"{category}/{subCategory}");
 				}
 			}

@@ -1,18 +1,9 @@
 ﻿using BetterBuildingMenu.Domain;
 
-using Colossal.Reflection;
 using Colossal.UI.Binding;
 using Game.UI;
 
 using System;
-using System.Collections;
-using System.Collections.Generic;
-using System.Linq;
-using System.Reflection;
-
-using Unity.Entities;
-
-using UnityEngine;
 
 namespace BetterBuildingMenu.Utilities
 {
@@ -33,7 +24,7 @@ namespace BetterBuildingMenu.Utilities
 
         public ValueBindingHelper<T> CreateBinding<T>(string key, T initialValue)
         {
-            var helper = new ValueBindingHelper<T>(new(Mod.Id, key, initialValue, new GenericUIWriter<T?>()));
+            var helper = new ValueBindingHelper<T>(new(Mod.Id, key, initialValue, new BindingWriter<T?>()));
 
             AddBinding(helper.Binding);
 
@@ -44,8 +35,8 @@ namespace BetterBuildingMenu.Utilities
 
         public ValueBindingHelper<T> CreateBinding<T>(string key, string setterKey, T initialValue, Action<T>? updateCallBack = null)
         {
-            var helper = new ValueBindingHelper<T>(new(Mod.Id, key, initialValue, new GenericUIWriter<T?>()), updateCallBack);
-            var trigger = new TriggerBinding<T>(Mod.Id, setterKey, helper.UpdateCallback, GenericUIReader<T>.Create());
+            var helper = new ValueBindingHelper<T>(new(Mod.Id, key, initialValue, new BindingWriter<T?>()), updateCallBack);
+            var trigger = new TriggerBinding<T>(Mod.Id, setterKey, helper.UpdateCallback, ValueReaders.Create<T>());
 
             AddBinding(helper.Binding);
             AddBinding(trigger);
@@ -66,7 +57,7 @@ namespace BetterBuildingMenu.Utilities
 
         public TriggerBinding<T1> CreateTrigger<T1>(string key, Action<T1> action)
         {
-            var binding = new TriggerBinding<T1>(Mod.Id, key, action, GenericUIReader<T1>.Create());
+            var binding = new TriggerBinding<T1>(Mod.Id, key, action, ValueReaders.Create<T1>());
 
             AddBinding(binding);
 
@@ -75,7 +66,7 @@ namespace BetterBuildingMenu.Utilities
 
         public TriggerBinding<T1, T2> CreateTrigger<T1, T2>(string key, Action<T1, T2> action)
         {
-            var binding = new TriggerBinding<T1, T2>(Mod.Id, key, action, GenericUIReader<T1>.Create(), GenericUIReader<T2>.Create());
+            var binding = new TriggerBinding<T1, T2>(Mod.Id, key, action, ValueReaders.Create<T1>(), ValueReaders.Create<T2>());
 
             AddBinding(binding);
 
@@ -84,7 +75,7 @@ namespace BetterBuildingMenu.Utilities
 
         public TriggerBinding<T1, T2, T3> CreateTrigger<T1, T2, T3>(string key, Action<T1, T2, T3> action)
         {
-            var binding = new TriggerBinding<T1, T2, T3>(Mod.Id, key, action, GenericUIReader<T1>.Create(), GenericUIReader<T2>.Create(), GenericUIReader<T3>.Create());
+            var binding = new TriggerBinding<T1, T2, T3>(Mod.Id, key, action, ValueReaders.Create<T1>(), ValueReaders.Create<T2>(), ValueReaders.Create<T3>());
 
             AddBinding(binding);
 
@@ -93,7 +84,7 @@ namespace BetterBuildingMenu.Utilities
 
         public TriggerBinding<T1, T2, T3, T4> CreateTrigger<T1, T2, T3, T4>(string key, Action<T1, T2, T3, T4> action)
         {
-            var binding = new TriggerBinding<T1, T2, T3, T4>(Mod.Id, key, action, GenericUIReader<T1>.Create(), GenericUIReader<T2>.Create(), GenericUIReader<T3>.Create(), GenericUIReader<T4>.Create());
+            var binding = new TriggerBinding<T1, T2, T3, T4>(Mod.Id, key, action, ValueReaders.Create<T1>(), ValueReaders.Create<T2>(), ValueReaders.Create<T3>(), ValueReaders.Create<T4>());
 
             AddBinding(binding);
 
@@ -148,346 +139,45 @@ namespace BetterBuildingMenu.Utilities
         }
     }
 
-    public class GenericUIWriter<T> : IWriter<T>
+    /// <summary>The game's own writer for <typeparamref name="T"/>, which writes a null as null.</summary>
+    /// <remarks>
+    /// The game's writers write the null and then throw, and a throw in a binding's flush skips it
+    /// until it recovers; a binding of ours that is briefly null should read as null in the UI. An
+    /// array's elements get the same treatment. Every type the mod binds is one the game writes:
+    /// primitives, strings, arrays and records that write themselves. An enum is not, so bind its
+    /// int or its name.
+    /// </remarks>
+    public sealed class BindingWriter<T> : IWriter<T>
     {
+        private static readonly IWriter<T> Inner = Create();
+
+        private static IWriter<T> Create()
+        {
+            var type = typeof(T);
+
+            if (!type.IsArray)
+            {
+                return ValueWriters.Create<T>();
+            }
+
+            var element = type.GetElementType()!;
+
+            return (IWriter<T>)Activator.CreateInstance(
+                typeof(ArrayWriter<>).MakeGenericType(element),
+                Activator.CreateInstance(typeof(BindingWriter<>).MakeGenericType(element)),
+                false);
+        }
+
         public void Write(IJsonWriter writer, T value)
         {
-            WriteGeneric(writer, value);
-        }
-
-        private static void WriteObject(IJsonWriter writer, Type type, object obj)
-        {
-            var properties = type.GetProperties(BindingFlags.Public | BindingFlags.Instance);
-            var fields = type.GetFields(BindingFlags.Public | BindingFlags.Instance);
-
-            writer.TypeBegin(type.FullName);
-
-            foreach (var propertyInfo in properties.Where(x => !x.HasAttribute<WriterIgnoreAttribute>()))
-            {
-                writer.PropertyName(propertyInfo.Name);
-                WriteGeneric(writer, propertyInfo.GetValue(obj));
-            }
-
-            foreach (var fieldInfo in fields.Where(x => !x.HasAttribute<WriterIgnoreAttribute>()))
-            {
-                writer.PropertyName(fieldInfo.Name);
-                WriteGeneric(writer, fieldInfo.GetValue(obj));
-            }
-
-            writer.TypeEnd();
-        }
-
-        private static void WriteGeneric(IJsonWriter writer, object? obj)
-        {
-            if (obj == null)
+            if (value is null)
             {
                 writer.WriteNull();
                 return;
             }
 
-            if (obj is IJsonWritable jsonWritable)
-            {
-                jsonWritable.Write(writer);
-                return;
-            }
-
-            if (obj is int @int)
-            {
-                writer.Write(@int);
-                return;
-            }
-
-            if (obj is bool @bool)
-            {
-                writer.Write(@bool);
-                return;
-            }
-
-            if (obj is uint @uint)
-            {
-                writer.Write(@uint);
-                return;
-            }
-
-            if (obj is float @float)
-            {
-                writer.Write(@float);
-                return;
-            }
-
-            if (obj is double @double)
-            {
-                writer.Write(@double);
-                return;
-            }
-
-            if (obj is string @string)
-            {
-                writer.Write(@string);
-                return;
-            }
-
-            if (obj is Enum @enum)
-            {
-                writer.Write(Convert.ToInt32(@enum));
-                return;
-            }
-
-            if (obj is Entity entity)
-            {
-                writer.Write(entity);
-                return;
-            }
-
-            if (obj is Color color)
-            {
-                writer.Write(color);
-                return;
-            }
-
-            if (obj is Array array)
-            {
-                WriteArray(writer, array);
-                return;
-            }
-
-            if (obj is IEnumerable objects)
-            {
-                WriteEnumerable(writer, objects);
-                return;
-            }
-
-            WriteObject(writer, obj.GetType(), obj);
-        }
-
-        private static void WriteArray(IJsonWriter writer, Array array)
-        {
-            writer.ArrayBegin(array.Length);
-
-            for (var i = 0; i < array.Length; i++)
-            {
-                WriteGeneric(writer, array.GetValue(i));
-            }
-
-            writer.ArrayEnd();
-        }
-
-        private static void WriteEnumerable(IJsonWriter writer, object obj)
-        {
-            if (obj is not IEnumerable enumerable)
-            {
-                writer.WriteEmptyArray();
-                return;
-            }
-
-            var list = new List<object>();
-
-            foreach (var item in enumerable)
-            {
-                list.Add(item);
-            }
-
-            writer.ArrayBegin(list.Count);
-
-            foreach (var item in list)
-            {
-                WriteGeneric(writer, item);
-            }
-
-            writer.ArrayEnd();
+            Inner.Write(writer, value);
         }
     }
-
-    public class GenericUIReader<T> : IReader<T>
-    {
-        // The game's own reader table, read and never written. It is a private field, so a
-        // game patch can move it; that must not take every trigger down with this type's
-        // initializer. Without it, ReadGeneric below reads the primitives the triggers use.
-        private static readonly Dictionary<Type, object>? _readers = GameReaders();
-
-        private static Dictionary<Type, object>? GameReaders()
-        {
-            try
-            {
-                return typeof(ValueReaders).GetField("s_Readers", BindingFlags.NonPublic | BindingFlags.Static)?.GetValue(null) as Dictionary<Type, object>;
-            }
-            catch (Exception ex)
-            {
-                Mod.Log.Warn(ex, "ValueReaders.s_Readers is unreadable; triggers fall back to GenericUIReader");
-                return null;
-            }
-        }
-
-        public static IReader<T> Create()
-        {
-            var type = typeof(T);
-
-            return (IReader<T>)Create(type);
-        }
-
-        private static object Create(Type type)
-        {
-            if (_readers is not null && _readers.TryGetValue(type, out var valueReader))
-            {
-                return valueReader;
-            }
-
-            if (typeof(IJsonReadable).IsAssignableFrom(type))
-            {
-                return Activator.CreateInstance(typeof(ValueReader<>).MakeGenericType(type));
-            }
-
-            return new GenericUIReader<T>();
-        }
-
-        public void Read(IJsonReader reader, out T value)
-        {
-            value = (T)ReadGeneric(reader, typeof(T));
-        }
-
-        private static object ReadGeneric(IJsonReader reader, Type type)
-        {
-            if (typeof(IJsonReadable).IsAssignableFrom(type))
-            {
-                var value = (IJsonReadable)Activator.CreateInstance(type);
-
-                value.Read(reader);
-
-                return value;
-            }
-
-            if (type == typeof(int))
-            {
-                reader.Read(out int val);
-
-                return val;
-            }
-
-            if (type == typeof(bool))
-            {
-                reader.Read(out bool val);
-
-                return val;
-            }
-
-            if (type == typeof(uint))
-            {
-                reader.Read(out uint val);
-
-                return val;
-            }
-
-            if (type == typeof(float))
-            {
-                reader.Read(out float val);
-
-                return val;
-            }
-
-            if (type == typeof(double))
-            {
-                reader.Read(out double val);
-
-                return val;
-            }
-
-            if (type == typeof(string))
-            {
-                reader.Read(out string val);
-
-                return val;
-            }
-
-            if (type.IsEnum)
-            {
-                reader.Read(out int val);
-
-                return val;
-            }
-
-            if (type == typeof(Entity))
-            {
-                reader.Read(out Entity val);
-
-                return val;
-            }
-
-            if (type == typeof(Color))
-            {
-                reader.Read(out Color val);
-
-                return val;
-            }
-
-            if (type.IsArray)
-            {
-                var length = (int)reader.ReadArrayBegin();
-                var array = (Array)Activator.CreateInstance(type, length);
-
-                for (var i = 0; i < length; i++)
-                {
-                    reader.ReadArrayElement((ulong)i);
-
-                    array.SetValue(ReadGeneric(reader, type.GetElementType()), i);
-                }
-
-                reader.ReadArrayEnd();
-
-                return array;
-            }
-
-            if (type.IsGenericType && type.GetGenericTypeDefinition() == typeof(List<>))
-            {
-                var length = reader.ReadArrayBegin();
-                var genericListType = typeof(List<>).MakeGenericType(type.GenericTypeArguments[0]);
-                var genericList = (IList)Activator.CreateInstance(genericListType);
-
-                for (var i = 0ul; i < length; i++)
-                {
-                    reader.ReadArrayElement(i);
-
-                    genericList.Add(ReadGeneric(reader, type.GenericTypeArguments[0]));
-                }
-
-                reader.ReadArrayEnd();
-
-                return genericList;
-            }
-
-            return ReadObject(reader, type);
-        }
-
-        private static object ReadObject(IJsonReader reader, Type type)
-        {
-            var properties = type.GetProperties(BindingFlags.Public | BindingFlags.Instance);
-            var fields = type.GetFields(BindingFlags.Public | BindingFlags.Instance);
-            var obj = Activator.CreateInstance(type);
-
-            reader.ReadMapBegin();
-
-            foreach (var propertyInfo in properties)
-            {
-                if (!propertyInfo.HasAttribute<ReaderIgnoreAttribute>() && reader.ReadProperty(propertyInfo.Name))
-                {
-                    propertyInfo.SetValue(obj, ReadGeneric(reader, propertyInfo.PropertyType));
-                }
-            }
-
-            foreach (var fieldInfo in fields)
-            {
-                if (!fieldInfo.HasAttribute<ReaderIgnoreAttribute>() && reader.ReadProperty(fieldInfo.Name))
-                {
-                    fieldInfo.SetValue(obj, ReadGeneric(reader, fieldInfo.FieldType));
-                }
-            }
-
-            reader.ReadMapEnd();
-
-            return obj;
-        }
-    }
-
-    public class ReaderIgnoreAttribute : Attribute { }
-    public class WriterIgnoreAttribute : Attribute { }
 #nullable disable
 }

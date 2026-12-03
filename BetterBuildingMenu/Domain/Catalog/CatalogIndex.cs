@@ -20,13 +20,11 @@ namespace BetterBuildingMenu.Domain.Catalog
 	/// </remarks>
 	public sealed class CatalogIndex
 	{
-		private readonly Dictionary<PrefabCategory, Dictionary<PrefabSubCategory, IndexedPrefabList>> _lists = new();
-
 		// Prefab name -> every entry filed under it, kept in step by File and Remove. A
 		// prefab's name is set before it is filed and never after.
 		private readonly Dictionary<string, List<PrefabIndex>> _namesakes = new(StringComparer.Ordinal);
 
-		/// <summary>An empty index with every list laid out, over the tables a full pass has read.</summary>
+		/// <summary>An empty index over the tables a full pass has read.</summary>
 		/// <remarks>A table left out is empty, as before the first pass; tests build only what they read.</remarks>
 		public CatalogIndex(
 			VanillaMenuIndex? menus = null,
@@ -38,26 +36,6 @@ namespace BetterBuildingMenu.Domain.Catalog
 			Zones = zones ?? ZoneIndex.Empty;
 			Progression = progression ?? ProgressionIndex.Empty;
 			Mods = mods ?? ModCompatibility.None;
-
-			foreach (PrefabCategory category in Enum.GetValues(typeof(PrefabCategory)))
-			{
-				_lists[category] = new() { { PrefabSubCategory.Any, new() } };
-
-				if (category == PrefabCategory.Any)
-				{
-					continue;
-				}
-
-				foreach (PrefabSubCategory subCategory in Enum.GetValues(typeof(PrefabSubCategory)))
-				{
-					if (category.Contains(subCategory))
-					{
-						_lists[category][subCategory] = new();
-					}
-				}
-			}
-
-			All = _lists[PrefabCategory.Any][PrefabSubCategory.Any];
 		}
 
 		/// <summary>The game's own build menus, as the pass that built this index read them. A
@@ -77,20 +55,7 @@ namespace BetterBuildingMenu.Domain.Catalog
 		public bool IsReady { get; internal set; }
 
 		/// <summary>Every entry, in name order.</summary>
-		public IndexedPrefabList All { get; }
-
-		/// <summary>The entries filed under one subcategory, or null for a pair that is not laid out.</summary>
-		public IndexedPrefabList? List(PrefabCategory category, PrefabSubCategory subCategory) =>
-			_lists.TryGetValue(category, out var subCategories) && subCategories.TryGetValue(subCategory, out var list)
-				? list
-				: null;
-
-		/// <summary>A category's lists, its own <see cref="PrefabSubCategory.Any"/> included.</summary>
-		/// <remarks>Projected rather than the dictionary itself, which a caller could cast back and edit.</remarks>
-		public IEnumerable<KeyValuePair<PrefabSubCategory, IndexedPrefabList>> ListsIn(PrefabCategory category) =>
-			_lists.TryGetValue(category, out var subCategories)
-				? subCategories.Select(pair => pair)
-				: Enumerable.Empty<KeyValuePair<PrefabSubCategory, IndexedPrefabList>>();
+		public IndexedPrefabList All { get; } = new();
 
 		/// <summary>The entry for a prefab entity's index, or null when nothing indexed it.</summary>
 		public PrefabIndex? Get(int id) => All.TryGetValue(id, out var entry) ? entry : null;
@@ -200,16 +165,15 @@ namespace BetterBuildingMenu.Domain.Catalog
 			// Transit lanes) each draw once, and a net it does not gather (the dam) draws none.
 			var tabs = new Dictionary<string, VanillaMenuCategory>(StringComparer.Ordinal);
 
-			foreach (var pair in ListsIn(PrefabCategory.Networks).OrderBy(pair => (int)pair.Key))
+			// By subcategory in declaration order, each in name order, as All keeps them.
+			foreach (var pair in All
+				.Where(prefab => prefab.Category == PrefabCategory.Networks && prefab.SubCategory != PrefabSubCategory.Any)
+				.GroupBy(prefab => prefab.SubCategory)
+				.OrderBy(group => (int)group.Key))
 			{
-				if (pair.Key == PrefabSubCategory.Any || pair.Value.Count == 0)
-				{
-					continue;
-				}
-
 				var name = pair.Key.ToString();
 
-				foreach (var prefab in pair.Value)
+				foreach (var prefab in pair)
 				{
 					if (!NetworkMenuExtension.IsExtraNetwork(nameof(PrefabCategory.Networks), prefab.UiMenuName, NetworkMenuExtension.RoadsMenu, name))
 					{
@@ -232,18 +196,16 @@ namespace BetterBuildingMenu.Domain.Catalog
 			return tabs.Values.OrderBy(tab => tab.Priority).ThenBy(tab => tab.Id, StringComparer.Ordinal);
 		}
 
-		/// <summary>Files an entry in the two lists it belongs to: everything, and its own subcategory's.</summary>
+		/// <summary>Files an entry, and its prefab name for the name lookup.</summary>
 		/// <remarks>
 		/// An entry already filed under the same id is taken out first, so when two processors
-		/// claim one prefab it stays listed under the later one's category only. A category's
-		/// <see cref="PrefabSubCategory.Any"/> list holds just the entries filed under it alone.
+		/// claim one prefab the later one's entry is the one indexed.
 		/// </remarks>
 		internal void File(PrefabIndex entry)
 		{
 			Remove(entry.Id);
 
 			All[entry.Id] = entry;
-			_lists[entry.Category][entry.SubCategory][entry.Id] = entry;
 
 			if (entry.PrefabName.Length > 0)
 			{
@@ -256,7 +218,6 @@ namespace BetterBuildingMenu.Domain.Catalog
 			if (All.TryGetValue(id, out var entry))
 			{
 				All.Remove(entry);
-				_lists[entry.Category][entry.SubCategory].Remove(entry);
 
 				if (_namesakes.TryGetValue(entry.PrefabName, out var namesakes)
 					&& namesakes.RemoveAll(namesake => namesake.Id == id) > 0
@@ -331,15 +292,8 @@ namespace BetterBuildingMenu.Domain.Catalog
 				numbered[i].Name = names[i];
 			}
 
-			// Every list is in name order.
-			foreach (var (_, _, list) in Lists())
-			{
-				list.ResetOrder();
-			}
+			All.ResetOrder();
 		}
 
-		/// <summary>Every list, for renumbering.</summary>
-		private IEnumerable<(PrefabCategory Category, PrefabSubCategory SubCategory, IndexedPrefabList List)> Lists() =>
-			_lists.SelectMany(category => category.Value.Select(sub => (category.Key, sub.Key, sub.Value)));
 	}
 }

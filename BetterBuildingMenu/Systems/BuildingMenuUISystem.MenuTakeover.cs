@@ -189,7 +189,7 @@ namespace BetterBuildingMenu.Systems
 				return;
 			}
 
-			_AssetMenuWidth.Value = GridUtil.GetCurrentAssetMenuWidth();
+			_AssetMenuWidth.Value = AssetMenuWidth.Max;
 
 			RefreshAssetMenu();
 
