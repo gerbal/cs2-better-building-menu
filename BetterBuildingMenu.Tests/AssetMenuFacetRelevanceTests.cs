@@ -40,7 +40,7 @@ namespace BetterBuildingMenu.Tests
 				},
 			};
 
-			var ids = BuildingCatalogAdapter
+			var ids = CatalogFacets
 				.BuildFacetState(entries, new BuildingCatalogQuery())
 				.Groups
 				.Select(group => group.Id)
@@ -72,7 +72,7 @@ namespace BetterBuildingMenu.Tests
 				},
 			};
 
-			var ids = BuildingCatalogAdapter
+			var ids = CatalogFacets
 				.BuildFacetState(entries, new BuildingCatalogQuery())
 				.Groups
 				.Select(group => group.Id)
@@ -86,7 +86,7 @@ namespace BetterBuildingMenu.Tests
 		{
 			// Every entry already has it, so selecting it changes nothing. It
 			// still costs a slot in the rail and a decision from the reader.
-			var state = BuildingCatalogAdapter.BuildFacetState(
+			var state = CatalogFacets.BuildFacetState(
 				new[] { Entry(1, "School", "BaseGame"), Entry(2, "Hospital", "BaseGame") },
 				new BuildingCatalogQuery());
 
@@ -99,7 +99,7 @@ namespace BetterBuildingMenu.Tests
 		{
 			// Dropping it would strand the filter: applied, shrinking the
 			// results, with nothing on screen saying so or able to undo it.
-			var state = BuildingCatalogAdapter.BuildFacetState(
+			var state = CatalogFacets.BuildFacetState(
 				new[]
 				{
 					Entry(1, "School", "BaseGame") with { ParkingVehicles = new[] { "Vehicles" } },

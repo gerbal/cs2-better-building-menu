@@ -66,7 +66,7 @@ namespace BetterBuildingMenu.Tests
 				ConstructionCost = 13, Upkeep = 14, Workers = 15, Capacity = 16,
 			};
 
-			BuildingCatalogMetricRangeState bounds = BuildingCatalogAdapter.MetricBoundsOf(new[] { large, small });
+			BuildingCatalogMetricRangeState bounds = CatalogFacets.MetricBoundsOf(new[] { large, small });
 
 			Assert.Equal(
 				new double?[] { 3, 13, 4, 14, 5, 15, 6, 16, 1, 11, 2, 12 },

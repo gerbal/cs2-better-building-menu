@@ -46,7 +46,7 @@ namespace BetterBuildingMenu.Tests
 
 			Assert.Equal(
 				new[] { "ZonesCommercial", "ZonesResidential" },
-				BuildingCatalogAdapter.BuildDensityTabs(entries, "Zones")
+				CatalogStripTabs.BuildDensityTabs(entries, "Zones")
 					.Select(group => group.CategoryId)
 					.ToArray());
 		}
@@ -64,7 +64,7 @@ namespace BetterBuildingMenu.Tests
 			};
 
 			Assert.DoesNotContain(
-				BuildingCatalogAdapter.BuildDensityTabs(entries, "Zones"),
+				CatalogStripTabs.BuildDensityTabs(entries, "Zones"),
 				group => group.CategoryId == "ZonesIndustrial");
 		}
 
@@ -80,7 +80,7 @@ namespace BetterBuildingMenu.Tests
 				Zone(3, "ZonesResidential", ZoneTypeFilter.Any),
 			};
 
-			Assert.Empty(BuildingCatalogAdapter.BuildDensityTabs(entries, "Zones"));
+			Assert.Empty(CatalogStripTabs.BuildDensityTabs(entries, "Zones"));
 		}
 
 		[Fact]
@@ -108,7 +108,7 @@ namespace BetterBuildingMenu.Tests
 					"Low Rent Housing",
 					"High Density",
 				},
-				BuildingCatalogAdapter.BuildDensityTabs(entries, "Zones")
+				CatalogStripTabs.BuildDensityTabs(entries, "Zones")
 					.Single()
 					.Tabs
 					.Select(tab => tab.DisplayLabel)
@@ -124,7 +124,7 @@ namespace BetterBuildingMenu.Tests
 			var residentialLow = Zone(1, "ZonesResidential", ZoneTypeFilter.Low);
 			var commercialLow = Zone(2, "ZonesCommercial", ZoneTypeFilter.Low);
 
-			var tab = BuildingCatalogAdapter
+			var tab = CatalogStripTabs
 				.BuildDensityTabs(
 					new[] { residentialLow, Zone(3, "ZonesResidential", ZoneTypeFilter.High), commercialLow },
 					"Zones")
@@ -150,7 +150,7 @@ namespace BetterBuildingMenu.Tests
 				Zone(4, "ZonesCommercial", ZoneTypeFilter.High),
 			};
 
-			var tabs = BuildingCatalogAdapter.BuildDensityTabs(entries, "Zones");
+			var tabs = CatalogStripTabs.BuildDensityTabs(entries, "Zones");
 
 			Assert.Equal(
 				new[] { "Media/Game/Icons/ZoneResidentialMixed.svg", "Media/Game/Icons/ZoneResidentialLowRent.svg" },
@@ -195,7 +195,7 @@ namespace BetterBuildingMenu.Tests
 				Zone(2, "ZonesResidential", ZoneTypeFilter.LowRent),
 			};
 
-			var icons = BuildingCatalogAdapter.BuildDensityTabs(entries, "Zones")
+			var icons = CatalogStripTabs.BuildDensityTabs(entries, "Zones")
 				.Single()
 				.Tabs
 				.Select(tab => tab.Icon)
@@ -217,7 +217,7 @@ namespace BetterBuildingMenu.Tests
 				Base with { Id = 2, UiMenu = "Healthcare", UiCategory = "Healthcare", DevTreeBranch = "Deathcare" },
 			};
 
-			Assert.Empty(BuildingCatalogAdapter.BuildDensityTabs(entries, "Healthcare"));
+			Assert.Empty(CatalogStripTabs.BuildDensityTabs(entries, "Healthcare"));
 		}
 	}
 }

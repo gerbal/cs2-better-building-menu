@@ -28,7 +28,7 @@ namespace BetterBuildingMenu.Tests
 			ContentGroup(vanillaSelected: false, entries);
 
 		private static BuildingCatalogFacetGroup? ContentGroup(bool vanillaSelected, params BuildingCatalogEntry[] entries) =>
-			BuildingCatalogAdapter
+			CatalogFacets
 				.BuildFacetState(entries, new BuildingCatalogQuery(), vanillaSelected: vanillaSelected)
 				.Groups
 				.FirstOrDefault(group => group.Id == "content");

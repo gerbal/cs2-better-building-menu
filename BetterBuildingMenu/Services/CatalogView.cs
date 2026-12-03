@@ -163,12 +163,12 @@ namespace BetterBuildingMenu.Services
 			};
 		}
 
-		public BuildingCatalogMetricRangeState MetricBounds => _bounds ??= BuildingCatalogAdapter.MetricBoundsOf(ViewSet);
+		public BuildingCatalogMetricRangeState MetricBounds => _bounds ??= CatalogFacets.MetricBoundsOf(ViewSet);
 
 		// Packs alone are counted before the pack filter runs, because that
 		// filter is upstream of InScope and InScope cannot undo it. Without a
 		// pack selected the pack scope IS the view set.
-		public BuildingCatalogFacetState FacetState => _facets ??= BuildingCatalogAdapter.BuildFacetState(
+		public BuildingCatalogFacetState FacetState => _facets ??= CatalogFacets.BuildFacetState(
 			ViewSet,
 			_query,
 			_packScope is null ? ViewSet : BuildingCatalogQueryEngine.InScope(_packScope(), _query),
@@ -235,7 +235,7 @@ namespace BetterBuildingMenu.Services
 				.Select(group => new MenuBranchCount(
 					group.Key,
 					group.Count(),
-					BranchIcon(category, group.Key) ?? BuildingCatalogAdapter.TabIcon(group, authored: true)))
+					BranchIcon(category, group.Key) ?? CatalogStripTabs.TabIcon(group, authored: true)))
 				.ToArray();
 
 			// These tabs share one category by construction, so the category glyph would
@@ -247,7 +247,7 @@ namespace BetterBuildingMenu.Services
 
 		private IReadOnlyList<MenuCategoryTabs> ComputeExpandedCategories()
 		{
-			var density = BuildingCatalogAdapter.BuildDensityTabs(MenuSet, _query.UiMenu);
+			var density = CatalogStripTabs.BuildDensityTabs(MenuSet, _query.UiMenu);
 
 			if (density.Count > 0)
 			{
@@ -346,7 +346,7 @@ namespace BetterBuildingMenu.Services
 					Tab = new MenuBranchCount(
 						group.Key,
 						group.Count(),
-						StripIcon(axis, group.Key) ?? BuildingCatalogAdapter.TabIcon(group, axis == StripAxes.Development)),
+						StripIcon(axis, group.Key) ?? CatalogStripTabs.TabIcon(group, axis == StripAxes.Development)),
 					Depth = group.Min(entry => entry.DevTreeBranchDepth),
 				})
 				.OrderBy(x => axis == StripAxes.Development ? x.Depth : 0)
@@ -427,7 +427,7 @@ namespace BetterBuildingMenu.Services
 				.Where(entry => string.Equals(entry.DevTreeBranch, branch, StringComparison.Ordinal))
 				.ToArray();
 
-			return whole.Length == 0 ? null : BuildingCatalogAdapter.TabIcon(whole, authored: true, allowCategoryGlyph);
+			return whole.Length == 0 ? null : CatalogStripTabs.TabIcon(whole, authored: true, allowCategoryGlyph);
 		}
 
 		/// <summary>
@@ -442,7 +442,7 @@ namespace BetterBuildingMenu.Services
 
 			return whole.Length == 0
 				? null
-				: BuildingCatalogAdapter.TabIcon(whole, axis == StripAxes.Development, allowCategoryGlyph);
+				: CatalogStripTabs.TabIcon(whole, axis == StripAxes.Development, allowCategoryGlyph);
 		}
 
 		public IReadOnlyList<MenuBranchCount> SchoolTierCounts => _tiers ??= TierSet
@@ -451,7 +451,7 @@ namespace BetterBuildingMenu.Services
 			.Select(group => new MenuBranchCount(
 				group.Key.ToString(System.Globalization.CultureInfo.InvariantCulture),
 				group.Count(),
-				BuildingCatalogAdapter.SchoolTierIcon,
+				CatalogStripTabs.SchoolTierIcon,
 				BuildingCatalogGrouping.SchoolTierLabel(group.Key, _schoolTierNames) ?? string.Empty))
 			.OrderBy(count => count.Id, StringComparer.Ordinal)
 			.ToArray();

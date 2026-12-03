@@ -91,17 +91,17 @@ namespace BetterBuildingMenu.Tests
 		{
 			return fixture switch
 			{
-				"nothing selected" => StateOf(BuildingCatalogAdapter.BuildFacetState(Set, new BuildingCatalogQuery())),
-				"every facet selected" => StateOf(BuildingCatalogAdapter.BuildFacetState(Set, Seeded)),
-				"a selection nothing in view carries" => StateOf(BuildingCatalogAdapter.BuildFacetState(
+				"nothing selected" => StateOf(CatalogFacets.BuildFacetState(Set, new BuildingCatalogQuery())),
+				"every facet selected" => StateOf(CatalogFacets.BuildFacetState(Set, Seeded)),
+				"a selection nothing in view carries" => StateOf(CatalogFacets.BuildFacetState(
 					Set.Take(2), new BuildingCatalogQuery(BuildingTypes: new[] { "Library" }))),
-				"every option selected" => StateOf(BuildingCatalogAdapter.BuildFacetState(
+				"every option selected" => StateOf(CatalogFacets.BuildFacetState(
 					Set, new BuildingCatalogQuery(BuildingTypes: new[] { "School", "Hospital" }))),
-				"zone only" => StateOf(BuildingCatalogAdapter.BuildFacetState(Set, new BuildingCatalogQuery(ZoneTypes: new[] { "Low" }))),
-				"one row" => StateOf(BuildingCatalogAdapter.BuildFacetState(Set.Take(1), new BuildingCatalogQuery())),
-				"pack scope and base game ticked" => StateOf(BuildingCatalogAdapter.BuildFacetState(
+				"zone only" => StateOf(CatalogFacets.BuildFacetState(Set, new BuildingCatalogQuery(ZoneTypes: new[] { "Low" }))),
+				"one row" => StateOf(CatalogFacets.BuildFacetState(Set.Take(1), new BuildingCatalogQuery())),
+				"pack scope and base game ticked" => StateOf(CatalogFacets.BuildFacetState(
 					Set.Take(1), new BuildingCatalogQuery(DlcIds: new[] { "3" }), packScope: Set, vanillaSelected: true)),
-				_ => StateOf(BuildingCatalogAdapter.BuildFacetState(System.Array.Empty<BuildingCatalogEntry>(), new BuildingCatalogQuery())),
+				_ => StateOf(CatalogFacets.BuildFacetState(System.Array.Empty<BuildingCatalogEntry>(), new BuildingCatalogQuery())),
 			};
 		}
 

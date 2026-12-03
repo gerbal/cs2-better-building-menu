@@ -287,7 +287,7 @@ public sealed class BuildingCatalogQueryEngineTests
             AssetPacks = new[] { "NoPack" },
         };
 
-        BuildingCatalogFacetState state = BuildingCatalogAdapter.BuildFacetState(
+        BuildingCatalogFacetState state = CatalogFacets.BuildFacetState(
             new[] { school, hospital, unbundled },
             new BuildingCatalogQuery(BuildingTypes: new[] { "hospital" }));
 
