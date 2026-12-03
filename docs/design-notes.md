@@ -444,3 +444,35 @@ the cards built, and most of a long menu sits below the fold.
   every menu into the adapter's snapshot cache (`BuildingCatalogAdapter.Prewarm`), so no menu's
   first open pays for it. The cache is keyed on the toolbar's theme and pack selection, and survives
   unlocks and uniques built or bulldozed, whose state is patched into the cached rows.
+
+## Newly unlocked marks
+
+When a milestone or the development tree unlocks an asset, the game puts `UIHighlight` on the
+asset, its category and its menu. Its toolbar draws a green corner pip on each, and drops the
+asset's pip once the player's category selection leaves that category.
+
+The asset menu shows a menu whole rather than selecting categories in it. Opening a menu
+therefore counts as seeing all of it, and `ClearVanillaMenuHighlights` removes the game's
+marks under it. That way the toolbar button stops pipping a menu the player has opened.
+
+Removing them used to lose them: nothing in the asset menu said what had just unlocked. The
+cleared assets are now handed to `UnlockMarks`, which keeps them for the rest of the visit.
+They retire when the player leaves the menu, by closing it or opening another. That is when
+vanilla would have dropped them, since the asset menu always opens a menu on its All view.
+
+`AssetMenuNewUnlocks` carries the marked prefab ids. `AssetMenuNewUnlockCategories` carries the
+shown menu's categories that hold one.
+
+Every view draws the game's own `UnlockHighlightBadge` on a marked asset's picture: grid, list,
+cards and table, and the strip's category tabs. Two reasons for using the component rather
+than a copy:
+
+- The game's "Unlock highlights" interface option hides ours as it hides its own.
+- A game update that restyles the pip restyles ours.
+
+`new-mark` in `base.scss` scales the pip to a quarter of its picture, at least 8rem. The game's
+fixed 16rem would bury a 24rem row icon. It sets only longhands, because the badge's
+`border-top` shorthand is what carries its colour.
+
+The marks live in memory only. A load starts with none, as a game's highlights that were never
+looked at are the game's to keep.

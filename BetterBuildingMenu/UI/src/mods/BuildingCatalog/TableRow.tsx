@@ -15,7 +15,7 @@ import { shortenTileLabel } from "domain/tileLabel";
 import { canPlace } from "domain/buildingLockState";
 import { entryLabel, entryStateAttributes, entryStateWordOf } from "domain/buildingEntryView";
 import { BuildingHoverCard, type HoverCardContext } from "mods/BuildingHoverCard/BuildingHoverCard";
-import { entryThumbnail, uniqueBadge, type UniqueBadgeClasses } from "mods/entryArtwork";
+import { entryThumbnail, uniqueBadge, unlockMark, type UniqueBadgeClasses } from "mods/entryArtwork";
 import { BuildingResultDetails } from "./BuildingResultDetails";
 import styles from "./buildingCatalog.module.scss";
 
@@ -32,6 +32,8 @@ export interface TableRowProps {
   expanded: boolean;
   /** Whether the row is lit as the armed building; see isArmedEntry. */
   armed: boolean;
+  /** Just unlocked: drawn with the game's "new" pip; see UnlockMarks. */
+  isNew?: boolean;
   /** Characters the name cell can show before the middle is elided. */
   nameBudget: number;
   labels: TableRowLabels;
@@ -55,6 +57,7 @@ export const TableRow = memo(function TableRow({
   entry,
   expanded,
   armed,
+  isNew = false,
   nameBudget,
   labels,
   hoverCard,
@@ -113,6 +116,7 @@ export const TableRow = memo(function TableRow({
                   without also reaching the badge on top of it. */}
               {entryThumbnail(entry, styles.picture)}
               {uniqueBadge(entry, UNIQUE_BADGE)}
+              {unlockMark(isNew, styles.newMark)}
             </div>
             <div className={styles.identity}>
               <div className={styles.nameLine}>

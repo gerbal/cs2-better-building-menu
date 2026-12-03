@@ -5,6 +5,7 @@
   "game-ui/game/components/asset-menu/asset-menu.module.scss": ["classes"],
   "game-ui/game/components/asset-menu/asset-menu.tsx": ["AssetMenu"],
   "game-ui/game/components/game-main-screen.module.scss": ["classes"],
+  "game-ui/game/components/item-grid/badges/unlock-highlight-badge.tsx": ["UnlockHighlightBadge"],
   "game-ui/game/components/item-grid/item-grid.module.scss": ["classes"],
   "game-ui/game/components/tool-options/mouse-tool-options/mouse-tool-options.tsx": ["AGE_STEP","DistanceSection","MouseToolOptions","Section","editorVegetationAgeOptions","surfaceLayerIcons","useVegetationAgeOptions","vegetationAgeOptions"],
   "game-ui/game/components/tool-options/tool-button/tool-button.module.scss": ["classes"],

@@ -8,6 +8,7 @@ import classNames from "classnames";
 import type { BuildingCatalogEntry } from "domain/buildingCatalog";
 import { canPlace, isEntryAlreadyBuilt, lockedThumbnail } from "domain/buildingLockState";
 import { thumbnailErrorHandler } from "domain/thumbnailFallback";
+import { Vanilla } from "game/vanillaComponents";
 
 /** The building's picture, silhouetted when it cannot be placed. Decoration: the control around it carries the name. */
 export function entryThumbnail(entry: BuildingCatalogEntry, className: string): JSX.Element | null {
@@ -51,4 +52,15 @@ export function uniqueBadge(entry: BuildingCatalogEntry, classes: UniqueBadgeCla
       aria-hidden="true"
     />
   );
+}
+
+/**
+ * The game's own "newly unlocked" pip, for an asset UnlockMarks holds. Vanilla's
+ * component rather than a copy, so the game's Unlock highlights option hides ours
+ * as it hides its own; nothing when the game no longer has it.
+ */
+export function unlockMark(isNew: boolean, className: string): JSX.Element | null {
+  const Badge = isNew ? Vanilla.UnlockHighlightBadge : undefined;
+
+  return Badge ? <Badge className={className} /> : null;
 }
