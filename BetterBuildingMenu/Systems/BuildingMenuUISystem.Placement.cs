@@ -52,9 +52,32 @@ namespace BetterBuildingMenu.Systems
 				_ActivePrefabId.Value = entity.Index;
 			}
 
-			if (!settingPrefab)
+			// Nor is one the game's Content toggles armed: that is not the player picking anything.
+			if (!settingPrefab && !_contentToggleGuard.KeepsMenuOpen)
 			{
 				SetAssetMenuOpen(false);
+			}
+		}
+
+		/// <summary>Puts the default tool back once a Content toggle has armed an asset where none was.</summary>
+		/// <remarks>Under settingPrefab, so the tool change reads as ours and the menu stays open.</remarks>
+		private void SettleContentToggle()
+		{
+			if (!_contentToggleGuard.Settle(_toolSystem.activePrefab is not null))
+			{
+				return;
+			}
+
+			settingPrefab = true;
+
+			try
+			{
+				_toolSystem.activeTool = _defaultToolSystem;
+				_ActivePrefabId.Value = 0;
+			}
+			finally
+			{
+				settingPrefab = false;
 			}
 		}
 

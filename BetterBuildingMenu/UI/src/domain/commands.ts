@@ -82,6 +82,13 @@ export const vanillaMenuSelectedCommand = (entityIndex: number): Command => crea
 /** Tells the backend the toolbar dropped its menu, so the asset menu should go too. */
 export const vanillaMenuDeselectedCommand = (): Command => createTriggerCommand("VanillaMenuDeselected");
 
+/**
+ * Sent just before the game's Base game, Mods or pack toggle, which arms the open
+ * category's first asset when none is armed: the backend keeps the menu open
+ * through it and disarms what it armed. See ContentToggleGuard.
+ */
+export const guardToolbarContentToggleCommand = (): Command => createTriggerCommand("GuardToolbarContentToggle");
+
 /** Hands the game's filter row to the backend, which applies vanilla's own rule to it. */
 export const setVanillaToolbarSelectionCommand = (state: VanillaToolbarState): Command =>
   createTriggerCommand(
