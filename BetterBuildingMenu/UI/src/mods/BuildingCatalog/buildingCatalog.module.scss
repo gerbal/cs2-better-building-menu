@@ -105,11 +105,11 @@
   padding: 8rem 0;
   color: var(--menuText1Normal);
   font-size: var(--fontSizeM);
-  background-color: var(--menuControlNormal);
+  background-color: var(--menuControl1);
   border-radius: 2rem;
 
   &:hover {
-    background-color: var(--menuControlHovered);
+    background-color: var(--menuHoverColor);
   }
 }
 

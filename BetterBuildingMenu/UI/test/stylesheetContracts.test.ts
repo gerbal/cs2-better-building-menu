@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import { ASSET_MENU_MIN_HEIGHT, ASSET_MENU_RESIZE_HANDLE_HEIGHT } from "../src/domain/assetMenuLayout.ts";
 import { declarationsOf, everyDeclaration, moduleSheets, rem, selectorsOf, sides } from "./harness/compiledCss.ts";
@@ -343,6 +344,32 @@ describe("Cohtml stylesheet support", () => {
     }
 
     assert.deepEqual(found, [], `Cohtml drops these declarations:\n  ${found.join("\n  ")}\n`);
+  });
+
+  it("names no CSS variable the game does not define", () => {
+    // Cohtml drops a declaration whose variable is undefined, logging
+    // `Unable to resolve custom variable` per element on every style pass: the
+    // Load more button drew with no background or hover that way. The game's
+    // names are a snapshot (tools/snapshot-game-css-vars.mjs); our own sheets
+    // may define more.
+    const game: string[] = JSON.parse(
+      readFileSync(new URL("./fixtures/gameCssVariables.json", import.meta.url), "utf8"));
+    const defined = new Set(game);
+    const used: { sheet: string; selectors: string[]; name: string }[] = [];
+
+    for (const sheet of moduleSheets()) {
+      for (const { selectors, prop, value } of everyDeclaration(sheet)) {
+        if (prop.startsWith("--")) defined.add(prop);
+        for (const match of value.matchAll(/var\(\s*(--[\w-]+)/g)) used.push({ sheet, selectors, name: match[1] });
+      }
+    }
+
+    const found = used
+      .filter(({ name }) => !defined.has(name))
+      .map(({ sheet, selectors, name }) => `${sheet} ${selectors.join(", ")}  ${name}`);
+
+    assert.ok(game.length > 100, "the game's variable snapshot is missing or empty");
+    assert.deepEqual(found, [], `undefined CSS variables:\n  ${found.join("\n  ")}\n`);
   });
 
   it("uses no selector the engine cannot match", () => {
