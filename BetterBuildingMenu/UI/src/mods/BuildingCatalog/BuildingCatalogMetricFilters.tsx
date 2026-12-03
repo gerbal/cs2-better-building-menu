@@ -2,7 +2,7 @@ import { useValue } from "mods/panelValue";
 import { FOCUS_DISABLED } from "cs2/input";
 import { Button } from "cs2/ui";
 import classNames from "classnames";
-import { useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import {
   clearBuildingCatalogMetricRangesCommand,
   setBuildingCatalogMetricRangeCommand,
@@ -21,8 +21,6 @@ import {
   createMetricRangeDebouncer,
   type MetricRangeDebouncerScheduler,
 } from "domain/metricRangeDebouncer";
-import { ASSET_MENU_DISCLOSURE_KEYS, getAssetMenuDisclosure, setAssetMenuDisclosure } from "domain/assetMenuViewStore";
-import { useAssetMenuView } from "mods/useAssetMenuView";
 import { useLabel } from "mods/useLabel";
 import { textInputValue } from "domain/textInput";
 import styles from "./buildingCatalog.module.scss";
@@ -84,13 +82,6 @@ function draftsFromState(
 export const BuildingCatalogMetricFilters = () => {
   const label = useLabel();
   const state = useValue(BuildingCatalogMetricRanges$) ?? null;
-  // In the shared store, so this drawer outlives the remount and the metric
-  // ranges the player set stay visible.
-  const open = useAssetMenuView((view) => view.disclosures[ASSET_MENU_DISCLOSURE_KEYS.metricRanges] ?? false);
-  const setOpen = (next: boolean | ((current: boolean) => boolean)): void => {
-    const current = getAssetMenuDisclosure(ASSET_MENU_DISCLOSURE_KEYS.metricRanges);
-    setAssetMenuDisclosure(ASSET_MENU_DISCLOSURE_KEYS.metricRanges, typeof next === "function" ? next(current) : next);
-  };
   // The spread each metric has here. A field with no selection shows its bound,
   // so the control states the scale before asking anyone to narrow it.
   const bounds = useValue(BuildingCatalogMetricBounds$) ?? null;
@@ -155,42 +146,32 @@ export const BuildingCatalogMetricFilters = () => {
   }
 
   return (
-    <div className={styles.metricRangePanel} data-open={open}>
-      <div className={styles.metricRangeToolbar}>
-        <Button
-          className={classNames(styles.metricRangeToggle, activeCount > 0 && styles.metricRangeToggleActive)}
-          variant="icon"
-          onSelect={() => setOpen((value) => !value)}
-        >
-          <span>
-            {open
-              ? label("Tooltip.LABEL[BetterBuildingMenu.HideMetricFilters]", "Hide metric filters")
-              : label("Tooltip.LABEL[BetterBuildingMenu.MetricFilters]", "Metric filters")}
-          </span>
-          {activeCount > 0 && <span className={styles.metricRangeSelectionCount}>{activeCount}</span>}
-        </Button>
-        {activeCount > 0 && (
+    // Always open: the rail's dropdown is the drawer. A toggle of its own inside the
+    // dropdown took a second press, and pressing it closed the dropdown.
+    <div className={styles.metricRangePanel}>
+      {activeCount > 0 && (
+        <div className={styles.metricRangeToolbar}>
           <Button className={styles.metricRangeClear} variant="icon" onSelect={clear}>
             {label("Tooltip.LABEL[BetterBuildingMenu.ClearAssetMenuMetricRanges]", "Clear metric ranges")}
           </Button>
-        )}
-      </div>
+        </div>
+      )}
 
-      {open && (
-        <div className={styles.metricRangeGroups}>
-          {METRIC_RANGE_DEFINITIONS.map((definition) => {
-            const metricLabel = label(definition.localizationKey, definition.label);
-            const draft = drafts[definition.id];
-            // Say what happened to the text instead of dropping it in silence.
-            const invalid = getInvalidMetricBounds(definition.id, draft);
-            const swapped = didSwapMetricBounds(definition.id, draft);
-            const notice = invalid.min || invalid.max
-              ? label("Tooltip.LABEL[BetterBuildingMenu.MetricRangeInvalid]", "Not a number — this bound is ignored")
-              : swapped
-                ? label("Tooltip.LABEL[BetterBuildingMenu.MetricRangeSwapped]", "Bounds reversed — showing lowest to highest")
-                : "";
-            return (
-              <div className={styles.metricRangeGroup} key={definition.id}>
+      <div className={styles.metricRangeGroups}>
+        {METRIC_RANGE_DEFINITIONS.map((definition) => {
+          const metricLabel = label(definition.localizationKey, definition.label);
+          const draft = drafts[definition.id];
+          // Say what happened to the text instead of dropping it in silence.
+          const invalid = getInvalidMetricBounds(definition.id, draft);
+          const swapped = didSwapMetricBounds(definition.id, draft);
+          const notice = invalid.min || invalid.max
+            ? label("Tooltip.LABEL[BetterBuildingMenu.MetricRangeInvalid]", "Not a number — this bound is ignored")
+            : swapped
+              ? label("Tooltip.LABEL[BetterBuildingMenu.MetricRangeSwapped]", "Bounds reversed — showing lowest to highest")
+              : "";
+          return (
+            <Fragment key={definition.id}>
+              <div className={styles.metricRangeGroup}>
                 <span className={styles.metricRangeLabel}>{metricLabel}</span>
                 <div className={styles.metricRangeInputs}>
                   <GameTextInput
@@ -219,12 +200,14 @@ export const BuildingCatalogMetricFilters = () => {
                     onChange={(value: Event) => updateBound(definition.id, "maxText", value)}
                   />
                 </div>
-                {notice !== "" && <span className={styles.metricRangeNotice}>{notice}</span>}
               </div>
-            );
-          })}
-        </div>
-      )}
+              {/* Under its row, not beside it: beside the fields its text widened the
+                  row past the dropdown and squeezed the label away. */}
+              {notice !== "" && <span className={styles.metricRangeNotice}>{notice}</span>}
+            </Fragment>
+          );
+        })}
+      </div>
     </div>
   );
 };

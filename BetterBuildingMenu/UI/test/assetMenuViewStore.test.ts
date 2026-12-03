@@ -1,14 +1,11 @@
 import assert from "node:assert/strict";
 import { describe, it, beforeEach } from "node:test";
 import {
-  ASSET_MENU_DISCLOSURE_KEYS,
   getAssetMenuAnchor,
   getAssetMenuAnchorKey,
-  getAssetMenuDisclosure,
   getAssetMenuView,
   resetAssetMenuView,
   setAssetMenuAnchor,
-  setAssetMenuDisclosure,
   setAssetMenuView,
   subscribeAssetMenuView,
 } from "../src/domain/assetMenuViewStore.ts";
@@ -17,7 +14,7 @@ describe("Asset menu view store", () => {
   beforeEach(() => resetAssetMenuView());
 
   it("starts with nothing chosen", () => {
-    assert.deepEqual(getAssetMenuView(), { viewMode: "", expandedId: null, disclosures: {}, anchors: {} });
+    assert.deepEqual(getAssetMenuView(), { viewMode: "", expandedId: null, anchors: {} });
   });
 
   it("tells a subscriber when a field moves, and not when it does not", () => {
@@ -58,47 +55,6 @@ describe("Asset menu view store", () => {
     setAssetMenuView({ viewMode: "" });
 
     assert.equal(getAssetMenuView(), before);
-  });
-});
-
-describe("Asset menu disclosures", () => {
-  beforeEach(() => resetAssetMenuView());
-
-  it("falls back until a disclosure has been set", () => {
-    assert.equal(getAssetMenuDisclosure(ASSET_MENU_DISCLOSURE_KEYS.facets), false);
-    assert.equal(getAssetMenuDisclosure(ASSET_MENU_DISCLOSURE_KEYS.facets, true), true);
-  });
-
-  it("remembers an open drawer across a remount", () => {
-    // The asset menu unmounts on close, on place, and on the asset menu toggle. Filters
-    // are backend-owned and survive, so collapsing their drawer would hide
-    // active constraints behind a shut door.
-    setAssetMenuDisclosure(ASSET_MENU_DISCLOSURE_KEYS.metricRanges, true);
-
-    assert.equal(getAssetMenuDisclosure(ASSET_MENU_DISCLOSURE_KEYS.metricRanges), true);
-  });
-
-  it("keeps disclosures independent of one another", () => {
-    setAssetMenuDisclosure(ASSET_MENU_DISCLOSURE_KEYS.facets, true);
-
-    assert.equal(getAssetMenuDisclosure(ASSET_MENU_DISCLOSURE_KEYS.facets), true);
-    assert.equal(getAssetMenuDisclosure(ASSET_MENU_DISCLOSURE_KEYS.metricRanges), false);
-  });
-
-  it("honours an explicit close rather than treating it as unset", () => {
-    setAssetMenuDisclosure(ASSET_MENU_DISCLOSURE_KEYS.facets, false);
-
-    assert.equal(getAssetMenuDisclosure(ASSET_MENU_DISCLOSURE_KEYS.facets, true), false);
-  });
-
-  it("notifies once per change, through the one store", () => {
-    let fired = 0;
-    subscribeAssetMenuView(() => { fired += 1; });
-
-    setAssetMenuDisclosure(ASSET_MENU_DISCLOSURE_KEYS.facets, true);
-    setAssetMenuDisclosure(ASSET_MENU_DISCLOSURE_KEYS.facets, true);
-
-    assert.equal(fired, 1);
   });
 });
 

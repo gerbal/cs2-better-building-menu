@@ -84,8 +84,6 @@
   "Options.TAB[BetterBuildingMenu.BetterBuildingMenu.Mod.Settings]": "General Settings",
   "Options.GROUP[BetterBuildingMenu.BetterBuildingMenu.Mod.Behavior]": "Behavior",
   "Options.GROUP[BetterBuildingMenu.BetterBuildingMenu.Mod.UIUX]": "UI / UX",
-  "Tooltip.LABEL[BetterBuildingMenu.MetricFilters]": "Metric filters",
-  "Tooltip.LABEL[BetterBuildingMenu.HideMetricFilters]": "Hide metric filters",
   "Tooltip.LABEL[BetterBuildingMenu.ClearAssetMenuMetricRanges]": "Clear metric ranges",
   "Tooltip.LABEL[BetterBuildingMenu.IndexingBuildings]": "Indexing buildings…",
   "Tooltip.LABEL[BetterBuildingMenu.Cost]": "Cost",

@@ -10,13 +10,11 @@ export interface AssetMenuView {
   viewMode: string;
   /** The table row opened to its full height, by entry id. */
   expandedId: number | null;
-  /** Drawer open/closed by key; absent means "use the fallback". */
-  disclosures: Readonly<Record<string, boolean>>;
   /** Where the player was in each list, by getAssetMenuAnchorKey — an entry id, never a pixel offset. */
   anchors: Readonly<Record<string, number>>;
 }
 
-const initial = (): AssetMenuView => ({ viewMode: "", expandedId: null, disclosures: {}, anchors: {} });
+const initial = (): AssetMenuView => ({ viewMode: "", expandedId: null, anchors: {} });
 
 let state: AssetMenuView = initial();
 
@@ -54,18 +52,6 @@ export function subscribeAssetMenuView(listener: () => void): () => void {
 export function resetAssetMenuView(): void {
   state = initial();
   listeners.clear();
-}
-
-export function getAssetMenuDisclosure(key: string, fallback = false): boolean {
-  return state.disclosures[key] ?? fallback;
-}
-
-export function setAssetMenuDisclosure(key: string, value: boolean): void {
-  if (state.disclosures[key] === value) {
-    return;
-  }
-
-  setAssetMenuView({ disclosures: { ...state.disclosures, [key]: value } });
 }
 
 export interface AssetMenuAnchorKeyParts {
@@ -109,8 +95,3 @@ export function setAssetMenuAnchor(key: string, entryId: number | null): void {
 
   setAssetMenuView({ anchors });
 }
-
-export const ASSET_MENU_DISCLOSURE_KEYS = {
-  facets: "facets",
-  metricRanges: "metricRanges",
-} as const;
