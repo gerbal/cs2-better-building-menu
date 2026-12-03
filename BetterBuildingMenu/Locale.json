@@ -160,6 +160,7 @@
   "Tooltip.LABEL[BetterBuildingMenu.ParkingBays]": "bays",
   "Tooltip.LABEL[BetterBuildingMenu.AllCategories]": "All",
   "Tooltip.LABEL[BetterBuildingMenu.AllMenus]": "All menus",
+  "Tooltip.LABEL[BetterBuildingMenu.BackToMenu]": "Back to {0}",
   "Requirement.POPULATION": "{0} population",
   "Requirement.HAPPINESS": "{0} happiness",
   "Requirement.PROCESSING": "produce {0} {1}",

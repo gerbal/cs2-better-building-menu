@@ -12,6 +12,8 @@ import {
   AssetMenuCategories$,
   AssetMenuCategory$,
   AssetMenuCategoryCounts$,
+  OwnedAssetMenus$,
+  SelectedAssetMenu$,
 } from "../../src/bindings/bindings";
 
 // The translate stub answers every vanilla key with null, so a menu or a
@@ -64,6 +66,34 @@ describe("the chip row", () => {
 
     assert.ok(JSON.stringify(tree.renderer.toJSON()).includes('"All menus"'));
     assert.equal(buttons().filter((node) => node.props["aria-label"]?.startsWith("Remove")).length, 0);
+  });
+
+  it("offers the lit toolbar menu back once the scope is dropped", () => {
+    // Search everything leaves the toolbar's Roads button lit: that selection is
+    // what keeps the asset menu up. The row names it, and pressing it scopes back.
+    seed({ menu: "" });
+    seedBinding(SelectedAssetMenu$, { index: 17, version: 1 });
+    seedBinding(OwnedAssetMenus$, [{ index: 17, name: "Roads" }]);
+    render();
+
+    assert.ok(JSON.stringify(tree.renderer.toJSON()).includes('"All menus"'));
+    press("Back to Roads");
+
+    assert.deepEqual(sent(), [["VanillaMenuSelected", 17]]);
+  });
+
+  it("offers no way back while still scoped, or under a menu it does not stand in for", () => {
+    seed();
+    seedBinding(SelectedAssetMenu$, { index: 17, version: 1 });
+    seedBinding(OwnedAssetMenus$, [{ index: 17, name: "Roads" }]);
+    render();
+    assert.equal(buttons().filter((node) => node.props["aria-label"]?.startsWith("Back to")).length, 0);
+
+    act(() => tree.renderer.unmount());
+    seed({ menu: "" });
+    seedBinding(OwnedAssetMenus$, []);
+    render();
+    assert.equal(buttons().filter((node) => node.props["aria-label"]?.startsWith("Back to")).length, 0);
   });
 
   it("draws the category chip only for a menu with more than one category", () => {
