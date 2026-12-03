@@ -24,5 +24,20 @@ namespace BetterBuildingMenu.Domain
 
 			return true;
 		}
+
+		/// <summary>Whether the menu walk keeps an asset the game places in this menu.</summary>
+		/// <remarks>
+		/// The Zones menu is for painting zones, and for the extractor placeholders vanilla offers
+		/// beside them. A growable grows in its zone; an asset pack that files one under a zones
+		/// tab (pack 160092 does it for 86) only puts single, plop-only buildings into the zoning
+		/// menu, and the game's own toolbar shows them as such. A signature building is kept: the
+		/// pack placed it there instead of under Signatures, and that is its only menu entry.
+		/// Extractor placeholders carry PlaceholderBuildingData, not SpawnableBuildingData, so
+		/// they are never growables here.
+		/// </remarks>
+		/// <param name="isGrowable">The asset carries SpawnableBuildingData.</param>
+		/// <param name="isSignature">The asset carries SignatureBuildingData.</param>
+		public static bool KeepsPlacement(string? menu, bool isGrowable, bool isSignature) =>
+			!VanillaMenus.IsZones(menu) || !isGrowable || isSignature;
 	}
 }

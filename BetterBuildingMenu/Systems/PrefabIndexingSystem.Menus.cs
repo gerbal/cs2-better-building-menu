@@ -49,6 +49,7 @@ namespace BetterBuildingMenu.Systems
 			placements = new Dictionary<int, VanillaMenuPlacement>();
 			_flattenedAssets.Clear();
 			var complete = true;
+			var droppedGrowables = 0;
 
 			try
 			{
@@ -73,11 +74,22 @@ namespace BetterBuildingMenu.Systems
 					{
 						foreach (var assetKey in tab.AssetKeys)
 						{
+							var asset = _flattenedAssets[assetKey];
+
+							if (!ZoneMenuTrim.KeepsPlacement(
+								menuName,
+								EntityManager.HasComponent<SpawnableBuildingData>(asset),
+								EntityManager.HasComponent<SignatureBuildingData>(asset)))
+							{
+								droppedGrowables++;
+								continue;
+							}
+
 							// Keyed by index alone because that is what PrefabIndex.Id
 							// holds and what the diff compares against; the whole entity
 							// rides along so a gap can still be named.
 							placements[assetKey] = new VanillaMenuPlacement(
-								_flattenedAssets[assetKey], menuName, tab.Name, tab.Priority);
+								asset, menuName, tab.Name, tab.Priority);
 						}
 					}
 				}
@@ -88,7 +100,8 @@ namespace BetterBuildingMenu.Systems
 				Mod.Log.Error(ex, "[MENU-COVERAGE] walk failed");
 			}
 
-			Mod.Log.Debug($"Indexed Vanilla Menu Placements: {placements.Count}");
+			Mod.Log.Debug(
+				$"Indexed Vanilla Menu Placements: {placements.Count}; growables left out of Zones: {droppedGrowables}");
 
 			return complete;
 		}
