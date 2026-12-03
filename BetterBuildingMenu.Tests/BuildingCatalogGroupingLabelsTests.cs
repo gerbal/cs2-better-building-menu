@@ -1,6 +1,7 @@
 using System.Linq;
 using BetterBuildingMenu.Domain;
 using BetterBuildingMenu.Domain.Enums;
+using BetterBuildingMenu.Utilities;
 using Xunit;
 
 namespace BetterBuildingMenu.Tests
@@ -178,12 +179,11 @@ namespace BetterBuildingMenu.Tests
 			// The key is what tabs and the query match on, so it must not move when
 			// the label is translated: in German "Low Density" would otherwise match
 			// nothing, or worse, whatever another tier translated to.
-			Func<string, string?> german = key => key == "Tooltip.LABEL[BetterBuildingMenu.ZoneLow]" ? "Einfamilienhäuser" : null;
+			using var german = LocaleHelper.TranslatingWith(
+				key => key == "Tooltip.LABEL[BetterBuildingMenu.ZoneLow]" ? "Einfamilienhäuser" : null);
 
+			Assert.Equal("Einfamilienhäuser", BuildingCatalogLabels.DensityTier(ZoneTypeFilter.Low));
 			Assert.Equal("Low Density", BuildingCatalogLabels.DensityTierKey(ZoneTypeFilter.Low));
-			Assert.NotEqual(
-				BuildingCatalogLabels.DensityTierKey(ZoneTypeFilter.Low),
-				BuildingCatalogLabels.DensityTier(ZoneTypeFilter.Low, german));
 			Assert.Equal(string.Empty, BuildingCatalogLabels.DensityTierKey(ZoneTypeFilter.Any));
 		}
 
