@@ -5,8 +5,10 @@
 
   * ModId 158589 was assigned by the first "Publish" run on 2026-09-09.
     The upstream Find It id (77240) must never appear here. See docs/FORK.md.
-  * Thumbnail / Screenshot: this mod's own captures, taken in-game at 1080p on
-    2026-09-09. Find It's store art was removed on 2026-09-02.
+  * Thumbnail: this mod's own capture, taken in-game at 1080p on 2026-09-09.
+    Screenshot_01-12: retaken on 2026-12-03 at 1080p over empty maps, vanilla
+    plus the official asset packs only, one per feature the description names.
+    Find It's store art was removed on 2026-09-02.
   * ChangeLog: ignored by "Publish"; mirror Changelog.json's entry for the version
     being published before every "NewVersion" run.
   * AccessLevel: Unlisted from the first upload (0.1.0) until the listing was
@@ -19,19 +21,36 @@
   <DisplayName Value="[Beta] Better Building Menu" />
   <ShortDescription Value="A better vanilla building menu: sorting, categories, filters and more details." />
   <LongDescription>
-A better version of the vanilla building menu, with sorting, categories and more details. Click any toolbar menu (Roads, Electricity, Education, Zones and the rest) and you get a panel instead of the row of icons.
+A better version of the vanilla building menu, with sorting, grouping, filters and more details. Each toolbar menu (Roads, Zones and the rest) opens a panel instead of a row of icons.
 
-* Grid, list, cards or table. Category tabs and a search box.
-* Sort by cost, upkeep, workers, capacity, lot, level or parking.
-* Group by type, theme, source, density, footprint, cost or progression.
-* Filter by unlocked, DLC, mods, role or vehicle, alongside the game's own theme and pack filters. Density has its own tabs.
-* Set a range for cost, upkeep, workers, capacity, lot width or lot depth.
-* Hover an asset to see its numbers and what unlocks it.
-* Building upgrades get names, cost and footprint too.
+**Browse and search**
+* Cards, list, grid or table, with the menu's own category tabs and a count on each.
+* Search the open menu, or every menu in one click when the matches are elsewhere. Words match in any order, accents optional ("cafe" finds Café). Enter picks the top match.
+* Roads also gathers tracks, paths, quays, ports and transit lanes. Power lines, pipes, waterways, stops and routes stay put.
+
+**Sort and group**
+* Sort by name, cost, upkeep, workers, capacity, lot width, lot depth, level or parking (whichever change the order), and parks by recreation or attractiveness. Tiles show the sorted figure, except for name and park sorts.
+* Group by category, type, role, vehicle, school tier, development (tree branch), progression, theme, source, density, footprint or cost, whichever fit the menu, then by a second.
+
+**Filter**
+* Show only what is unlocked, still locked, or one-of-a-kind buildings you already have.
+* Filter by base game, mods or DLC (packs use the game's own Pack row, which the list follows), by role where a menu mixes them, and parking by cars, bicycles or both.
+* Set ranges for cost, upkeep, workers, capacity and lot size.
+
+**Know before you build**
+* Hover for the game's cost, upkeep, capacity and effects, then workers, range, parking, homes and upgrades. Roads add speed limit and width; zones add height, lot shapes, and homes or what they sell, make or store.
+* In the table, a row's arrow opens its description, main figures, upgrades and DLC or pack.
+* Locked assets show as silhouettes; hover one to see what unlocks it: milestone, tech points and more.
+* What a milestone or tech node just unlocked carries the game's green "new" mark, until you leave that menu.
+* Select a building and its upgrades get names, cost and footprint too.
+
+**Make it fit**
+* Drag the top and right edges to resize. Size and view are saved; each tab keeps its grouping until you quit.
+* One Escape closes the menu without opening the pause menu.
 
 The list holds what the menu holds. Trees are under Landscaping; props, decals and hidden assets are not, and there is no object picker. Use Find It for those.
 
-Works with Find It and does not replace it. Find It is a window over every asset in the game; this mod changes the toolbar menus. When Find It's window is open it takes the menu slot; this panel returns when it closes.
+Works with Find It and does not replace it. Find It is a window over every asset in the game; this mod changes the toolbar menus. While Find It's window is open it takes the menu slot; this panel returns when it closes.
 
 No Harmony patches, nothing saved to your city. Remove it any time.
 
@@ -49,6 +68,14 @@ This mod was developed with AI assistance (Anthropic's Claude), under human dire
   <Screenshot Value="Properties/Screenshot_02.jpg" />
   <Screenshot Value="Properties/Screenshot_03.jpg" />
   <Screenshot Value="Properties/Screenshot_04.jpg" />
+  <Screenshot Value="Properties/Screenshot_05.jpg" />
+  <Screenshot Value="Properties/Screenshot_06.jpg" />
+  <Screenshot Value="Properties/Screenshot_07.jpg" />
+  <Screenshot Value="Properties/Screenshot_08.jpg" />
+  <Screenshot Value="Properties/Screenshot_09.jpg" />
+  <Screenshot Value="Properties/Screenshot_10.jpg" />
+  <Screenshot Value="Properties/Screenshot_11.jpg" />
+  <Screenshot Value="Properties/Screenshot_12.jpg" />
 
   <Tag Value="Code Mod" />
   <ModVersion Value="0.2.10" />
