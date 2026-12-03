@@ -49,7 +49,7 @@ const groupedPage = (searchText: string, bestMatchId: number | null) => {
   ];
   const bestMatch = items.find((item) => item.id === bestMatchId) ?? null;
   seed(BuildingCatalog$, catalogPage(items, { bestMatch, searchText }));
-  seed(BuildingCatalogGroupBy$, "category");
+  seed(BuildingCatalogGroupBy$, "menuCategory");
 };
 const typed = (text: string) => seed(CurrentSearch$, text);
 
@@ -87,7 +87,7 @@ describe("Enter in the catalog", () => {
       [entry(2, { name: "Old Clinic", groupPath: ["Buildings"] })],
       { bestMatch: entry(1, { name: "Clinic", groupPath: ["ServiceBuildings"] }), searchText: "clinic", totalCount: 2, hasMore: true }
     ));
-    seed(BuildingCatalogGroupBy$, "category");
+    seed(BuildingCatalogGroupBy$, "menuCategory");
     typed("clinic");
     mount();
 

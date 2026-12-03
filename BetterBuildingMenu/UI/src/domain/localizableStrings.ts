@@ -48,9 +48,6 @@ export const LOCALIZABLE_STRINGS: readonly LocalizableString[] = [
   { key: key("GroupBy_none"), english: "None", source: "buildingGroups", plumbed: true },
   // The game's own categories — the dimension the tab strip shows.
   { key: key("GroupBy_menuCategory"), english: "Category", source: "buildingGroups", plumbed: true },
-  // Ours: Buildings, Networks, Service Buildings. Not "Category", which is the
-  // game's word for a different idea.
-  { key: key("GroupBy_category"), english: "Asset type", source: "buildingGroups", plumbed: true },
   { key: key("GroupBy_subCategory"), english: "Type", source: "buildingGroups", plumbed: true },
   { key: key("GroupBy_role"), english: "Role", source: "buildingGroups", plumbed: true },
   // What a parking building parks: cars, bicycles, or both.

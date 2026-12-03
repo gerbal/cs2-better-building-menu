@@ -26,11 +26,11 @@ namespace BetterBuildingMenu.Tests
 			BuildingCatalogGrouping.Find(dimension).Labels(entry, names).Path;
 
 		[Fact]
-		public void YieldsTwoLevelsForCategoryAndOneForEverythingElse()
+		public void YieldsOneLevelForEverythingButTheMenusCategories()
 		{
-			Assert.Equal(new[] { "Service Buildings", "Health & Deathcare" }, Path(Entry(), "category"));
+			Assert.Equal(new[] { "Health & Deathcare" }, Path(Entry(), "subCategory"));
 
-			foreach (var dimension in BuildingCatalogGrouping.Dimensions.Where(d => d != "category" && d != "menuCategory" && d != "none"))
+			foreach (var dimension in BuildingCatalogGrouping.Dimensions.Where(d => d != "menuCategory" && d != "none"))
 			{
 				Assert.Single(Path(Entry(), dimension));
 			}
@@ -93,8 +93,8 @@ namespace BetterBuildingMenu.Tests
 		public void FallsBackToTheIdWhenADisplayLabelIsMissingWordSplit()
 		{
 			Assert.Equal(
-				new[] { "Service Buildings", "Service Buildings Health" },
-				Path(Entry() with { CategoryLabel = null, SubCategoryLabel = null }, "category"));
+				new[] { "Service Buildings Health" },
+				Path(Entry() with { CategoryLabel = null, SubCategoryLabel = null }, "subCategory"));
 			Assert.Equal(new[] { "Deathcare Facility" }, Path(Entry() with { BuildingType = "DeathcareFacility" }, "role"));
 		}
 

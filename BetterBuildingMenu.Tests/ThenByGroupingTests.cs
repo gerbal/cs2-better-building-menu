@@ -101,8 +101,7 @@ namespace BetterBuildingMenu.Tests
 			var lab = hospital with { Id = 9, DevTreeBranch = null, UnlockMilestone = 3 };
 			Assert.Equal("development", BuildingCatalogGrouping.DefaultThenBy("menuCategory", new[] { hospital, clinic, lab }, Milestones));
 
-			Assert.Equal("subCategory", BuildingCatalogGrouping.DefaultThenBy("category", new[] { signature, signature with { Id = 6, SubCategory = "ServiceBuildings_Health", SubCategoryLabel = "Health" } }));
-			Assert.Equal("none", BuildingCatalogGrouping.DefaultThenBy("category", new[] { signature }));
+			Assert.Equal("none", BuildingCatalogGrouping.DefaultThenBy("subCategory", new[] { signature, signature with { Id = 6, SubCategory = "ServiceBuildings_Health", SubCategoryLabel = "Health" } }));
 			Assert.Equal("none", BuildingCatalogGrouping.DefaultThenBy("theme", new[] { signature, later }));
 		}
 

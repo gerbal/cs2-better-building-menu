@@ -59,7 +59,7 @@ describe("Asset menu view store", () => {
 });
 
 describe("Asset menu scroll anchor", () => {
-  const tableByCategory = getAssetMenuAnchorKey({ list: "catalog", viewMode: "table", groupBy: "category" });
+  const tableByCategory = getAssetMenuAnchorKey({ list: "catalog", viewMode: "table", groupBy: "menuCategory" });
 
   beforeEach(() => resetAssetMenuView());
 
@@ -89,9 +89,9 @@ describe("Asset menu scroll anchor", () => {
   });
 
   it("keeps a separate anchor per view mode and group dimension", () => {
-    // Grouping rebuilds the list, so row 4206's position under "category" says
+    // Grouping rebuilds the list, so row 4206's position under "menuCategory" says
     // nothing about where it sits ungrouped or as a grid tile.
-    const gridByCategory = getAssetMenuAnchorKey({ list: "catalog", viewMode: "grid", groupBy: "category" });
+    const gridByCategory = getAssetMenuAnchorKey({ list: "catalog", viewMode: "grid", groupBy: "menuCategory" });
     const tableUngrouped = getAssetMenuAnchorKey({ list: "catalog", viewMode: "table" });
 
     setAssetMenuAnchor(tableByCategory, 4206);
@@ -107,7 +107,7 @@ describe("Asset menu scroll anchor", () => {
     );
     assert.notEqual(
       getAssetMenuAnchorKey({ list: "catalog", viewMode: "table" }),
-      getAssetMenuAnchorKey({ list: "catalog", viewMode: "table", groupBy: "category" }),
+      getAssetMenuAnchorKey({ list: "catalog", viewMode: "table", groupBy: "menuCategory" }),
     );
   });
 

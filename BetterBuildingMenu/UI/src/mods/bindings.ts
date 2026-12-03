@@ -32,7 +32,7 @@ export const BuildingCatalogMatchesElsewhere$ = bindValue<number>(mod.id, "Build
 // component, so reading them back keeps each remount honest.
 export const BuildingCatalogSortColumn$ = bindValue<SortColumn>(mod.id, "BuildingCatalogSortColumn", "Name");
 export const BuildingCatalogSortDescending$ = bindValue<boolean>(mod.id, "BuildingCatalogSortDescending", false);
-export const BuildingCatalogGroupBy$ = bindValue<string>(mod.id, "BuildingCatalogGroupBy", "category");
+export const BuildingCatalogGroupBy$ = bindValue<string>(mod.id, "BuildingCatalogGroupBy", "menuCategory");
 export const AssetMenuGroupDimensions$ = bindValue<string[]>(mod.id, "AssetMenuGroupDimensions", []);
 // The level under the first grouping's groups as C# resolved it for this menu: the menu's
 // own pick, or its default. "none", or a dimension id.

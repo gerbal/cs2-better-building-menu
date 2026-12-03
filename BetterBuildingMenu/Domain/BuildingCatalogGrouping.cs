@@ -20,16 +20,18 @@ namespace BetterBuildingMenu.Domain
 	public static class BuildingCatalogGrouping
 	{
 		public const string None = "none";
-		public const string Category = "category";
 		/// <summary>
 		/// The game's own category — the tab strip's dimension.
 		/// </summary>
 		/// <remarks>
-		/// Distinct from Category, which is OUR taxonomy. Grouping a scoped menu by that says
-		/// almost nothing; the game's own categories reproduce the split the tab strip already
-		/// shows, which is the model the player is holding.
+		/// The game's own categories reproduce the split the tab strip already shows, which is
+		/// the model the player is holding.
 		/// </remarks>
 		public const string MenuCategory = "menuCategory";
+		/// <summary>The kind of asset, the "Type" the picker names: Health, Parks, Pipes.</summary>
+		/// <remarks>What a menu the game never split into categories, and Search everything,
+		/// group by. There is no level above it: "Asset type" (Buildings, Networks) was a third
+		/// sense of "category" and said less than the strip beside it.</remarks>
 		public const string SubCategory = "subCategory";
 		public const string Role = "role";
 		/// <summary>
@@ -67,19 +69,6 @@ namespace BetterBuildingMenu.Domain
 				(entry, milestoneNames, _) => new GroupLabels(
 					new[] { MenuCategoryLabel(entry), CategoryTierLabel(entry, milestoneNames) },
 					MenuCategoryId(entry))),
-			// Ours: Buildings, Networks, Service Buildings. The subcategory beneath is what keeps it
-			// useful once the player has navigated into a category and the outer heading says nothing.
-			new(
-				Category,
-				entry => Normalize(entry.Category),
-				SubCategoryRank,
-				(entry, _, _) => new GroupLabels(
-					new[]
-					{
-						Text(entry.CategoryLabel) ?? Text(entry.Category) ?? Other,
-						Text(entry.SubCategoryLabel) ?? Text(entry.SubCategory) ?? Other,
-					},
-					null)),
 			new(
 				SubCategory,
 				SubCategoryRank,
@@ -227,9 +216,8 @@ namespace BetterBuildingMenu.Domain
 
 			var axis = stripAxis?.Trim() ?? string.Empty;
 			if (Is(axis, StripAxes.Development)) return Development;
-			if (Is(axis, StripAxes.AssetType)) return Category;
 
-			return Category;
+			return SubCategory;
 		}
 
 		/// <summary>The choice when there is one, otherwise the default. Empty means auto.</summary>
@@ -363,8 +351,7 @@ namespace BetterBuildingMenu.Domain
 
 		/// <summary>
 		/// A menu's second level when the player has picked none for it: the kind whose sub-headings
-		/// most of its buildings draw under (subCategory under Asset type), or none where nothing
-		/// would draw. Always a dimension the picker lists, so the picker shows it as chosen.
+		/// most of its buildings draw under, or none where nothing would draw. Always a dimension the picker lists, so the picker shows it as chosen.
 		/// </summary>
 		/// <remarks>
 		/// Drawn as the grid draws it: a parent whose entries share one sub-group heads none, and a
@@ -379,9 +366,8 @@ namespace BetterBuildingMenu.Domain
 			IReadOnlyList<string>? milestoneNames = null)
 		{
 			var id = groupBy?.Trim() ?? string.Empty;
-			var subCategories = Is(id, Category);
 
-			if (!subCategories && !Is(id, MenuCategory))
+			if (!Is(id, MenuCategory))
 			{
 				return None;
 			}
@@ -411,7 +397,7 @@ namespace BetterBuildingMenu.Domain
 					children[path[1]] = kinds;
 				}
 
-				kinds.Add(subCategories ? SubCategory : CategoryTierDimension(entry));
+				kinds.Add(CategoryTierDimension(entry));
 			}
 
 			var drawn = new Dictionary<string, int>(StringComparer.Ordinal);
@@ -435,11 +421,6 @@ namespace BetterBuildingMenu.Domain
 						drawn[kind] = drawn.TryGetValue(kind, out var count) ? count + 1 : 1;
 					}
 				}
-			}
-
-			if (subCategories)
-			{
-				return drawn.Count > 0 ? SubCategory : None;
 			}
 
 			// The most drawn kind; the tier rule's order breaks a tie.

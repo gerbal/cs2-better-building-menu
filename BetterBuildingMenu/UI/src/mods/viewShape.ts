@@ -16,11 +16,11 @@ export interface ViewShape {
 /**
  * One rule for every reader, so the catalog, the pane and the kept menu cannot
  * disagree: the view as chooseViewMode picks it, and the grouping C# resolved
- * (the player's choice, or the menu's default), category until it says.
+ * (the player's choice, or the menu's default), the game's categories until it says.
  */
 const shapeOf = (sessionPick: string, stored: string | null | undefined, groupBy: string | null | undefined): ViewShape => ({
   viewMode: chooseViewMode(sessionPick, stored, DEFAULT_VIEW_MODE),
-  groupBy: (groupBy || "category") as GroupDimensionId,
+  groupBy: (groupBy || "menuCategory") as GroupDimensionId,
 });
 
 /**

@@ -98,17 +98,16 @@ namespace BetterBuildingMenu.Tests
 		}
 
 		[Fact]
-		public void CategoryGroupsByCategoryThenSubCategory()
+		public void AssetTypeIsNoLongerADimension()
 		{
-			Assert.Equal("ServiceBuildings", BuildingCatalogGrouping.Find(BuildingCatalogGrouping.Category).PrimaryKey(Entry(1)));
-			// Keyed as Type is, so the subcategories under a category read in the same order.
-			Assert.Equal(
-				BuildingCatalogGrouping.Find(BuildingCatalogGrouping.SubCategory).PrimaryKey(Entry(1)),
-				BuildingCatalogGrouping.Find(BuildingCatalogGrouping.Category).SecondaryKey(Entry(1)));
+			// FindIt's Buildings/Networks split was a third sense of "category". A stored pick
+			// of it is now an id that names nothing, so the menu opens on its default.
+			Assert.DoesNotContain("category", BuildingCatalogGrouping.Dimensions);
+			Assert.Equal("subCategory", BuildingCatalogGrouping.Effective("category", false, "assetType", false));
 		}
 
 		[Fact]
-		public void OnlyTheTwoCategoryDimensionsHaveASecondLevel()
+		public void OnlyTheMenuCategoryDimensionHasASecondLevel()
 		{
 			// Everything in this list is depth 1, and a stray secondary key would
 			// silently split one of their groups.
@@ -137,7 +136,6 @@ namespace BetterBuildingMenu.Tests
 
 			foreach (var dimension in new[]
 			{
-				BuildingCatalogGrouping.Category,
 				BuildingCatalogGrouping.MenuCategory,
 				BuildingCatalogGrouping.SubCategory,
 				BuildingCatalogGrouping.Role,
@@ -349,7 +347,7 @@ namespace BetterBuildingMenu.Tests
 			Assert.False(BuildingCatalogGrouping.IsGrouped(""));
 			Assert.False(BuildingCatalogGrouping.IsGrouped("   "));
 			Assert.False(BuildingCatalogGrouping.IsGrouped("none"));
-			Assert.True(BuildingCatalogGrouping.IsGrouped("category"));
+			Assert.True(BuildingCatalogGrouping.IsGrouped("subCategory"));
 
 			// Unknown but non-"none" still yields an empty key rather than
 			// throwing, so a UI that sends something stale degrades to flat.
@@ -505,10 +503,10 @@ namespace BetterBuildingMenu.Tests
 		}
 
 		[Fact]
-		public void DefaultOpensOnCategoryWhenNothingNarrowerApplies()
+		public void DefaultOpensOnTypeWhenNothingNarrowerApplies()
 		{
-			Assert.Equal("category", BuildingCatalogGrouping.DefaultDimension(false, "", false));
-			Assert.Equal("category", BuildingCatalogGrouping.DefaultDimension(false, null, false));
+			Assert.Equal("subCategory", BuildingCatalogGrouping.DefaultDimension(false, "", false));
+			Assert.Equal("subCategory", BuildingCatalogGrouping.DefaultDimension(false, null, false));
 		}
 
 		[Fact]
@@ -521,7 +519,7 @@ namespace BetterBuildingMenu.Tests
 		public void TheAxisDecidesWhenTheMenuHasNoCategoriesOfItsOwn()
 		{
 			Assert.Equal("development", BuildingCatalogGrouping.DefaultDimension(false, "development", false));
-			Assert.Equal("category", BuildingCatalogGrouping.DefaultDimension(false, "assetType", false));
+			Assert.Equal("subCategory", BuildingCatalogGrouping.DefaultDimension(false, "assetType", false));
 		}
 
 		[Fact]
@@ -536,12 +534,12 @@ namespace BetterBuildingMenu.Tests
 			// One category, so the picker does not offer the default menuCategory:
 			// it would put the whole menu in one bucket. The strip's axis is the
 			// next answer, and it is offered.
-			var electricity = new[] { "category", "subCategory", "role", "development", "source", "footprint", "cost", "none" };
+			var electricity = new[] { "subCategory", "role", "development", "source", "footprint", "cost", "none" };
 			Assert.Equal("development", BuildingCatalogGrouping.Effective("", true, "development", false, electricity));
 
 			// A choice carried over from another menu that cannot act here falls
 			// back the same way, to the menu's own default when that is offered.
-			var roads = new[] { "menuCategory", "category", "subCategory", "progression", "development", "none" };
+			var roads = new[] { "menuCategory", "subCategory", "progression", "development", "none" };
 			Assert.Equal("menuCategory", BuildingCatalogGrouping.Effective("schoolTier", true, "development", false, roads));
 
 			// Neither the default nor the axis offered: the picker's first grouping.

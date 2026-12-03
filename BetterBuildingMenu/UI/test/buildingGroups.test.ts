@@ -314,7 +314,7 @@ describe("Which grouping choices a menu offers", () => {
   });
 
   it("ignores an id it has no picker entry for", () => {
-    assert.deepEqual(ids(["assetPack", "category"]), ["category"]);
+    assert.deepEqual(ids(["assetPack", "category", "subCategory"]), ["subCategory"]);
   });
 
   it("offers everything before C# has said anything", () => {

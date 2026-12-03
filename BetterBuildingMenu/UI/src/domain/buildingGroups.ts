@@ -20,9 +20,6 @@ export interface GroupDimension {
 const GROUP_DIMENSION_PRESENTATION: Readonly<Record<GroupDimensionId, Omit<GroupDimension, "id">>> = {
   // Depth 2: the category, then the tier within it — see C#'s CategoryTierLabel.
   menuCategory: { label: "Category", depth: 2 },
-  // Ours, not the game's: Buildings, Networks, Service Buildings. Named "Asset
-  // type" so it does not compete with the game's own word for a different idea.
-  category: { label: "Asset type", depth: 2 },
   subCategory: { label: "Type", depth: 1 },
   role: { label: "Role", depth: 1 },
   // What a parking building parks; offered only where parking is.
