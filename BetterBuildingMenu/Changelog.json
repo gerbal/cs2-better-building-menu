@@ -1,6 +1,28 @@
 [
   {
     "Stable": true,
+    "Version": "0.2.10",
+    "Date": "2026-12-03",
+    "ChangeGroups": [
+      {
+        "Name": "Changes",
+        "Changes": [
+          "Search everything now lists only what the build menus offer. Single growable buildings are no longer in it. 0.2.9 already took them out of Zones, so Better Building Menu can no longer place most single growables; use Find It for those.",
+          "When a search finds nothing in a menu, its count of matches elsewhere no longer includes growables. If growables were its only matches, it no longer offers Search everything.",
+          "Assets a milestone or the development tree has just unlocked carry the green corner mark the game's own menus use for new unlocks, in Grid, List, Cards and Table, and so does their category's tab. Before, the menu cleared these marks without showing them. A mark lasts until you leave that menu. The game's Highlight Unlocked option, under Interface in the Options, turns them on or off.",
+          "Group by Asset type is gone. Where a menu opened grouped by it, as Search everything did, it now opens grouped by Type. Menus whose tabs follow the development tree still open grouped by it."
+        ]
+      },
+      {
+        "Name": "Fixed",
+        "Changes": [
+          "The two pickers beside Group by cut a longer choice to fit, with \"…\", as soon as you pick it. Before, it could be cut off with no \"…\" until something on screen changed size."
+        ]
+      }
+    ]
+  },
+  {
+    "Stable": true,
     "Version": "0.2.9",
     "Date": "2026-12-02",
     "ChangeGroups": [
