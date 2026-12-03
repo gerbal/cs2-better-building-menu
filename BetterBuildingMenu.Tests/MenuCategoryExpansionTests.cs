@@ -138,6 +138,33 @@ namespace BetterBuildingMenu.Tests
 		}
 
 		[Fact]
+		public void ATranslatedTabMatchesTheSameBuildingsAsTheEnglishOne()
+		{
+			// The tab shows the player's language but matches on a key that does not
+			// change with it. Were the translated label the key, the German tab would
+			// stop matching the tier it names and show an empty grid.
+			var residentialLow = Zone(1, "ZonesResidential", ZoneTypeFilter.Low);
+			var commercialLow = Zone(2, "ZonesCommercial", ZoneTypeFilter.Low);
+			var entries = new[] { residentialLow, Zone(3, "ZonesResidential", ZoneTypeFilter.High), commercialLow };
+			Func<string, string?> german = key => key == "Tooltip.LABEL[BetterBuildingMenu.ZoneLow]" ? "Einfamilienhäuser" : null;
+
+			MenuBranchCount ResidentialLow(Func<string, string?> translate) =>
+				CatalogStripTabs.BuildDensityTabs(entries, "Zones", translate)
+					.Single(group => group.CategoryId == "ZonesResidential")
+					.Tabs
+					.First();
+
+			var english = ResidentialLow(_ => null);
+			var translated = ResidentialLow(german);
+
+			Assert.Equal("Low Density", english.DisplayLabel);
+			Assert.Equal("Einfamilienhäuser", translated.DisplayLabel);
+			Assert.Equal(english.Id, translated.Id);
+			Assert.True(BuildingCatalogQueryEngine.StripMatches(residentialLow, translated.Id));
+			Assert.False(BuildingCatalogQueryEngine.StripMatches(commercialLow, translated.Id));
+		}
+
+		[Fact]
 		public void UsesTheGamesOwnZoningIconForTheFamilyAndTier()
 		{
 			// Vanilla ships one icon per family and tier, in the colours the zoning

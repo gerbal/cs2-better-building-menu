@@ -1,5 +1,6 @@
 using BetterBuildingMenu.Domain;
 using BetterBuildingMenu.Domain.Enums;
+using BetterBuildingMenu.Utilities;
 
 using System;
 using System.Collections.Generic;
@@ -19,10 +20,14 @@ namespace BetterBuildingMenu.Services
 		/// with fewer than two tiers, or holding any untiered entry, keeps a plain tab
 		/// rather than a tab row that hides part of its own category.
 		/// </remarks>
+		/// <param name="translate">Dictionary lookup for the tab labels; the game's own when null.</param>
 		public static IReadOnlyList<MenuCategoryTabs> BuildDensityTabs(
 			IEnumerable<BuildingCatalogEntry> entries,
-			string uiMenu)
+			string uiMenu,
+			Func<string, string?>? translate = null)
 		{
+			translate ??= LocaleHelper.TryTranslate;
+
 			return (entries ?? Array.Empty<BuildingCatalogEntry>())
 				.GroupBy(entry => NetworkMenuExtension.EffectiveCategory(entry, uiMenu) ?? string.Empty)
 				.Where(category => category.Key.Length > 0
@@ -34,16 +39,18 @@ namespace BetterBuildingMenu.Services
 					category
 						.GroupBy(entry => entry.ZoneType)
 						.OrderBy(tier => Array.IndexOf(BuildingCatalogGrouping.DensityOrder, tier.Key))
+						// The id is the language-independent key the query engine matches on;
+						// only the label is translated.
 						.Select(tier => new MenuBranchCount(
 							StripAxes.DensityTab.Format(
 								category.Key,
-								BuildingCatalogLabels.DensityTier(tier.Key)),
+								BuildingCatalogLabels.DensityTierKey(tier.Key)),
 							tier.Count(),
 						// Vanilla's own zoning icon for this family AND tier, falling
 						// back to the category's icon in the strip when the game ships
 						// none rather than deriving a mark it never authored.
 							ZoneDensityIcons.For(category.Key, tier.Key),
-							BuildingCatalogLabels.DensityTier(tier.Key)))
+							BuildingCatalogLabels.DensityTier(tier.Key, translate)))
 						.ToArray()))
 				.ToArray();
 		}

@@ -321,8 +321,11 @@ is the fallback, and a modded theme, which has no key, keeps its prefab name.
 - **Density tiers keep ours.** The game has no word for a tier alone. Its zone names are whole
   phrases, the zone type, the tier and, for residential and commercial zones, the region, and the
   region sits somewhere different in each language, so cutting it out leaves fragments behind. A tier
-  also spans residential, commercial and office zones, which no one zone name does. The tiers are
-  to be translated as the mod's own strings instead; see [issue #99](https://github.com/gerbal/cs2-better-building-menu/issues/99).
+  also spans residential, commercial and office zones, which no one zone name does. So the tiers
+  are the mod's own strings, `Tooltip.LABEL[BetterBuildingMenu.Zone<Tier>]` in `Locale.json`
+  ([issue #99](https://github.com/gerbal/cs2-better-building-menu/issues/99)). Only the heading
+  and the tab's label are translated: a density tab and the query match on
+  `BuildingCatalogLabels.DensityTierKey`, which is the English and the same in every language.
 
 ## Transit tiers
 

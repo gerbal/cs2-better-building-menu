@@ -1,4 +1,5 @@
 using BetterBuildingMenu.Domain.Enums;
+using BetterBuildingMenu.Utilities;
 
 using System;
 using System.Collections.Generic;
@@ -872,7 +873,7 @@ namespace BetterBuildingMenu.Domain
 		{
 			if (entry.ZoneType != ZoneTypeFilter.Any
 				&& entry.ZoneType != ZoneTypeFilter.Signature
-				&& DensityTierLabel(entry.ZoneType) != Other)
+				&& BuildingCatalogLabels.DensityTierKey(entry.ZoneType).Length > 0)
 			{
 				return Density;
 			}
@@ -885,10 +886,16 @@ namespace BetterBuildingMenu.Domain
 			return Text(entry.DevTreeBranch) is not null ? Development : Progression;
 		}
 
-		/// <summary>The density tier's heading; "Other" for a zone with no tier.</summary>
-		public static string DensityTierLabel(ZoneTypeFilter density)
+		/// <summary>The density tier's heading in the player's language; "Other" for a zone with no tier.</summary>
+		/// <remarks>Display only. The group it heads is keyed by <see cref="DensityRank"/>.</remarks>
+		public static string DensityTierLabel(ZoneTypeFilter density) =>
+			DensityTierLabel(density, LocaleHelper.TryTranslate);
+
+		/// <inheritdoc cref="DensityTierLabel(ZoneTypeFilter)"/>
+		/// <param name="translate">Dictionary lookup; returns null when the key is absent.</param>
+		public static string DensityTierLabel(ZoneTypeFilter density, Func<string, string?> translate)
 		{
-			var label = BuildingCatalogLabels.DensityTier(density);
+			var label = BuildingCatalogLabels.DensityTier(density, translate);
 
 			return label.Length == 0 ? Other : label;
 		}

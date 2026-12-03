@@ -73,8 +73,8 @@ function builtByCode(key: string): boolean {
     // BuildingCatalogLabels asks for a category or subcategory by its enum name.
     if (enumMembers("PrefabCategory.cs").includes(label) || enumMembers("PrefabSubCategory.cs").includes(label)) return true;
     if (GROUP_DIMENSIONS.some((dimension) => label === `GroupBy_${dimension.id}`)) return true;
-    // One per density tier, held by GameLocaleKeyTests and translated in every
-    // language, though BuildingCatalogLabels.DensityTier still draws English.
+    // One per density tier, held by GameLocaleKeyTests; BuildingCatalogLabels.DensityTier
+    // asks for each by the tier's enum name.
     if (label.startsWith("Zone") && enumMembers("ZoneTypeFilter.cs").includes(label.slice(4))) return true;
     if (LOCALIZABLE_STRINGS.some((entry) => entry.key === key)) return true;
   }
