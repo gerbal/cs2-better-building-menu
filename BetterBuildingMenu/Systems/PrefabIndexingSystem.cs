@@ -729,14 +729,6 @@ namespace BetterBuildingMenu.Systems
 							continue;
 						}
 
-						// The blacklist is a list of names written for a flat asset browser. It
-						// cannot outrank the build menu: Extractor Lot and Landfill Site Lot are
-						// on it and are also tools the Areas and Garbage menus hand the player.
-						if (_blackList.Contains(prefab.name) && !target.Menus.IsPlaced(entity.Index))
-						{
-							continue;
-						}
-
 						if (full && Mod.Log.isLevelEnabled(Level.Debug))
 						{
 							Mod.Log.Debug($"\tProcessing: {prefab.name}");
@@ -749,70 +741,63 @@ namespace BetterBuildingMenu.Systems
 
 						try
 						{
-							// A recreated prefab's old entries: every namesake the game has
-							// replaced. A namesake of another type is live, and so is the entry
-							// an earlier processor just filed for this entity.
-							// An entity the game has already replaced, as when it creates and
-							// recreates a prefab in one frame, is stale whatever its tags.
-							if (!full && !IsCurrent(prefab, entity.Index))
-							{
-								target.Remove(entity.Index);
+							var placed = target.Menus.IsPlaced(entity.Index);
 
+							// Asked before the processor, which only the system can run. The entity
+							// reads are made only where a rule asks them: a full pass never does.
+							var admission = PrefabAdmission.BeforeProcessor(new PrefabAdmission.Facts(
+								FullPass: full,
+								Blacklisted: _blackList.Contains(prefab.name),
+								PlacedInAMenu: placed,
+								IsCurrent: full || IsCurrent(prefab, entity.Index),
+								Created: !full && EntityManager.HasComponent<Created>(entity),
+								RoadBuilderDiscarded: _roadBuilderDiscarded.HasValue && EntityManager.HasComponent(entity, _roadBuilderDiscarded.Value)));
+
+							if (admission.Verdict == AdmissionVerdict.Skip)
+							{
 								continue;
 							}
 
-							if (!full && EntityManager.HasComponent<Created>(entity))
+							if (admission.RemoveReplacedNamesakes)
 							{
 								target.RemoveNamesakes(prefab.name, IsReplaced);
 							}
 
-							if (_roadBuilderDiscarded.HasValue && EntityManager.HasComponent(entity, _roadBuilderDiscarded.Value))
+							if (admission.Verdict == AdmissionVerdict.Remove)
 							{
 								target.Remove(entity.Index);
 
 								continue;
 							}
 
-							if (processor.TryCreatePrefabIndex(prefab, entity, target, out prefabIndex))
+							var made = processor.TryCreatePrefabIndex(prefab, entity, target, out prefabIndex);
+							var authorOverride = made && prefab.TryGet<EditorAssetCategoryOverride>(out var overrides) && overrides is not null
+								? FindItCategoryOverride.Read(overrides.m_IncludeCategories, overrides.m_ExcludeCategories)
+								: (FindItCategoryOverride?)null;
+							var verdict = PrefabAdmission.AfterProcessor(made, authorOverride, placed);
+
+							if (verdict == AdmissionVerdict.Remove)
+							{
+								target.Remove(entity.Index);
+
+								continue;
+							}
+
+							if (verdict == AdmissionVerdict.Admit)
 							{
 								// One line per bridge-type net, so BridgeNets' split can be checked against
 								// the game's own build style and UI category.
 								if (processor is BridgesPrefabCategoryProcessor)
 								{
-									Mod.Log.Debug($"[BRIDGE-NET] {prefab.name} type={prefab.GetType().Name} style={(prefab.TryGet<Bridge>(out var bridge) ? bridge.m_BuildStyle.ToString() : "none")} uiCategory={(prefab.TryGet<UIObject>(out var bridgeUi) ? bridgeUi.m_Group?.name : null) ?? "none"} -> {prefabIndex.SubCategory}");
+									Mod.Log.Debug($"[BRIDGE-NET] {prefab.name} type={prefab.GetType().Name} style={(prefab.TryGet<Bridge>(out var bridge) ? bridge.m_BuildStyle.ToString() : "none")} uiCategory={(prefab.TryGet<UIObject>(out var bridgeUi) ? bridgeUi.m_Group?.name : null) ?? "none"} -> {prefabIndex!.SubCategory}");
 								}
 
-								if (prefab.TryGet<EditorAssetCategoryOverride>(out var overrides) && overrides is not null)
-								{
-									var categoryOverride = FindItCategoryOverride.Read(overrides.m_IncludeCategories, overrides.m_ExcludeCategories);
-
-									// An author's exclusion is honoured only for assets the game does
-									// not itself place in a menu. Removed as well as skipped, so a
-									// partial pass drops what an earlier pass indexed.
-									if (categoryOverride.Excluded && !target.Menus.IsPlaced(entity.Index))
-									{
-										target.Remove(entity.Index);
-
-										continue;
-									}
-
-									if (categoryOverride is { Category: { } category, SubCategory: { } subCategory })
-									{
-										prefabIndex.Category = category;
-										prefabIndex.SubCategory = subCategory;
-									}
-
-									if (categoryOverride.PdxModsId is not null)
-									{
-										prefabIndex.PdxModsId = categoryOverride.PdxModsId;
-									}
-								}
-
-								AddPrefab(prefab, entity, prefabIndex, target);
+								PrefabAdmission.ApplyOverride(prefabIndex!, authorOverride);
+								AddPrefab(prefab, entity, prefabIndex!, target);
 
 								if (full)
 								{
-									census.GetOrAdd(processor.GetType().Name, static () => new List<int>()).Add(prefabIndex.Id);
+									census.GetOrAdd(processor.GetType().Name, static () => new List<int>()).Add(prefabIndex!.Id);
 								}
 							}
 							else if (Mod.Log.isLevelEnabled(Level.Debug))
@@ -839,31 +824,15 @@ namespace BetterBuildingMenu.Systems
 
 		private void AddPrefab(PrefabBase prefab, Entity entity, PrefabIndex prefabIndex, CatalogIndex target)
 		{
-			prefabIndex.Id = entity.Index;
-			prefabIndex.PrefabName = prefab.name;
-			prefabIndex.AssetName = GetAssetName(prefab);
-			prefabIndex.Name = prefabIndex.AssetName;
-			prefabIndex.Thumbnail = prefabIndex.Thumbnail ?? GameIcons.Thumbnail(prefab);
-			prefabIndex.FallbackThumbnail ??= CategoryIconAttribute.GetAttribute(prefabIndex.SubCategory).Icon;
-			prefabIndex.CategoryThumbnail ??= CategoryIconAttribute.GetAttribute(prefabIndex.SubCategory).Icon;
-			prefabIndex.Theme ??= prefab.GetComponent<ThemeObject>()?.m_Theme;
-			// Service upgrades are marked by ServiceUpgrade on the prefab and/or
-			// ServiceUpgradeData on the entity, and some game versions expose only
-			// one; vanilla's "Additional ..." entries are not BuildingExtensionPrefab.
-			bool isBuildingExtension = prefabIndex.Category is PrefabCategory.Buildings or PrefabCategory.ServiceBuildings
-				&& (prefab is BuildingExtensionPrefab
-					|| EntityManager.HasComponent<BuildingExtensionData>(entity)
-					|| EntityManager.HasComponent<ServiceUpgradeData>(entity)
-					|| prefab.TryGet<ServiceUpgrade>(out _));
-			prefabIndex.ExtensionIds ??= isBuildingExtension ? new[] { prefab.name } : Array.Empty<string>();
+			var uIObject = prefab.TryGet<UIObject>(out var ui) ? ui : null;
+
+			EntryBuilder.Apply(prefabIndex, entity.Index, ReadPrefab(prefab, entity, uIObject), target.Menus);
+
 			if (prefabIndex.SupportedUpgradeIds is null)
 			{
 				(prefabIndex.SupportedUpgradeIds, prefabIndex.SupportedUpgradePrefabNames) = GetSupportedUpgrades(entity);
 			}
-			// Narrower than isBuildingExtension above, deliberately: this is
-			// vanilla's exact test in FilterOutUpgrades, so what we hide from the
-			// list is precisely what the game hides from its grid.
-			prefabIndex.IsServiceUpgrade = EntityManager.HasComponent<ServiceUpgradeData>(entity);
+
 			// The theme, pack and mod facts vanilla's own toolbar row filters on,
 			// captured here because they are ECS reads. Identity-free by design:
 			// entity indices rather than names, so a modded theme needs no change.
@@ -872,29 +841,6 @@ namespace BetterBuildingMenu.Systems
 			// second opinion: IsUniqueAsset reads PlaceableObjectData's Unique
 			// flag, which is what ToolbarUISystem.BindAssets asks too.
 			prefabIndex.IsUnique = _uniqueAssets is not null && _uniqueAssets.IsUniqueAsset(entity);
-			prefabIndex.UIOrder = prefab.TryGet<UIObject>(out var uIObject) ? uIObject.m_Priority : int.MaxValue;
-			// The menu placement the game itself uses. m_Group is
-			// the asset's UI category; a category that is a UIAssetCategoryPrefab
-			// names its menu. Two managed references, no ECS lookup.
-			var groupCategory = uIObject?.m_Group?.name;
-			var groupMenu = (uIObject?.m_Group as UIAssetCategoryPrefab)?.m_Menu?.name;
-			// The category's own priority, so a group of assets can be ordered the
-			// way the tab strip above it is. Guarded on UIAssetCategoryPrefab rather
-			// than on m_Group: a menu's priority ranks menus, a different space.
-			var groupPriority =
-				uIObject?.m_Group is UIAssetCategoryPrefab category
-				&& category.TryGet<UIObject>(out var categoryUi)
-					? categoryUi.m_Priority
-					: 0;
-			// The entity world's placement wins: mods that regroup the menu at
-			// runtime edit it there and leave the managed group on the stock tab.
-			// One assignment of all three, so the priority cannot drift from its category.
-			(prefabIndex.UiCategoryName, prefabIndex.UiMenuName, prefabIndex.UiCategoryPriority) =
-				target.Menus.Placements.TryGetValue(entity.Index, out var placed)
-					? MenuPlacementOverride.Resolve(
-						groupCategory, groupMenu, groupPriority, placed.Category, placed.Menu, placed.CategoryPriority)
-					: (groupCategory, groupMenu, groupPriority);
-			prefabIndex.IsVanilla = prefab.isBuiltin;
 			// Every category, not only buildings: a parking lot reached through the
 			// Roads menu is a network, and parking is the whole point of one.
 			prefabIndex.ParkingSlots = GetParkingSlots(prefab);
@@ -905,17 +851,11 @@ namespace BetterBuildingMenu.Systems
 			(prefabIndex.IsLocked, prefabIndex.UnlockMilestone, prefabIndex.UnlockRequirements) = ReadLock(entity, required);
 
 			// The other half of the progression, and the half that splits a service
-			// menu. After UiMenuName above: an asset the tree never gated falls into
+			// menu. After EntryBuilder: an asset the tree never gated falls into
 			// its service's root bucket, and the menu is what names the service.
 			(prefabIndex.DevTreeBranch, prefabIndex.DevTreeBranchIcon, prefabIndex.DevTreeBranchDepth) =
 				DevTreeBranchOf(entity, required, prefabIndex.UiMenuName, target.Progression, out var foreignBranch);
 			prefabIndex.DevTreeBranchIsForeign = foreignBranch;
-			prefabIndex.IsRandom = prefabIndex.SubCategory is not PrefabSubCategory.Networks_Pillars && EntityManager.HasComponent<PlaceholderObjectData>(entity);
-
-			if (prefab.asset?.database == AssetDatabase<ParadoxMods>.instance)
-			{
-				prefabIndex.PdxModsId = prefab.asset.GetMeta().platformID;
-			}
 
 #if DEBUG
 			if (prefabIndex.SubCategory != PrefabSubCategory.Props_Branding && !prefabIndex.IsRandom && GameIcons.Icon(prefab) is null or "" && !prefab.Has<ServiceUpgrade>())
@@ -935,40 +875,6 @@ namespace BetterBuildingMenu.Systems
 			}
 #endif
 
-			// Asset packs come off the prefab's own AssetPackItem and are
-			// independent of DLC ownership, so they are read for every prefab.
-			if (prefab.TryGet<AssetPackItem>(out var assetPackItem) && assetPackItem.m_Packs is not null)
-			{
-				prefabIndex.AssetPacks = assetPackItem.m_Packs.Where(pack => pack is not null).ToArray();
-			}
-			else
-			{
-				prefabIndex.AssetPacks = new AssetPackPrefab[0];
-			}
-
-			if (prefab.TryGet<ContentPrerequisite>(out var contentPrerequisites)
-				&& contentPrerequisites.m_ContentPrerequisite.TryGet<DlcRequirement>(out var dlcRequirements))
-			{
-				prefabIndex.DlcId = dlcRequirements.m_Dlc;
-			}
-			else if (prefabIndex.IsVanilla)
-			{
-				prefabIndex.DlcId = DlcId.BaseGame;
-			}
-			else
-			{
-				prefabIndex.DlcId = DlcId.Invalid;
-			}
-
-			if (EntityManager.TryGetComponent<BuildingData>(entity, out var buildingData))
-			{
-				prefabIndex.LotSize = buildingData.m_LotSize;
-			}
-			else if (EntityManager.TryGetComponent<BuildingExtensionData>(entity, out var extensionData))
-			{
-				prefabIndex.LotSize = extensionData.m_LotSize;
-			}
-
 			PopulateAnalyticalData(entity, prefabIndex, target.Zones);
 
 			// A parking stop with no facility (the bicycle stands) parks what its lanes park.
@@ -979,6 +885,43 @@ namespace BetterBuildingMenu.Systems
 			}
 
 			target.File(prefabIndex);
+		}
+
+		/// <summary>What <see cref="EntryBuilder"/> reads, off the prefab, its entity and its components.</summary>
+		private PrefabReading ReadPrefab(PrefabBase prefab, Entity entity, UIObject? uIObject)
+		{
+			// The menu placement the game itself uses. m_Group is the asset's UI category; a
+			// category that is a UIAssetCategoryPrefab names its menu, and its own priority orders
+			// a group of assets the way the tab strip above it is. Guarded on UIAssetCategoryPrefab
+			// rather than on m_Group: a menu's priority ranks menus, a different space.
+			var category = uIObject?.m_Group as UIAssetCategoryPrefab;
+			int2? lotSize =
+				EntityManager.TryGetComponent<BuildingData>(entity, out var buildingData) ? buildingData.m_LotSize
+				: EntityManager.TryGetComponent<BuildingExtensionData>(entity, out var extensionData) ? extensionData.m_LotSize
+				: null;
+
+			return new PrefabReading(
+				PrefabName: prefab.name,
+				AssetName: GetAssetName(prefab),
+				Thumbnail: GameIcons.Thumbnail(prefab),
+				Theme: prefab.GetComponent<ThemeObject>()?.m_Theme,
+				IsBuiltin: prefab.isBuiltin,
+				IsExtensionPrefab: prefab is BuildingExtensionPrefab,
+				HasBuildingExtensionData: EntityManager.HasComponent<BuildingExtensionData>(entity),
+				HasServiceUpgradeData: EntityManager.HasComponent<ServiceUpgradeData>(entity),
+				HasServiceUpgrade: prefab.TryGet<ServiceUpgrade>(out _),
+				UiPriority: uIObject?.m_Priority,
+				GroupCategory: uIObject?.m_Group?.name,
+				GroupMenu: category?.m_Menu?.name,
+				GroupPriority: category is not null && category.TryGet<UIObject>(out var categoryUi) ? categoryUi.m_Priority : 0,
+				HasPlaceholderObjectData: EntityManager.HasComponent<PlaceholderObjectData>(entity),
+				ParadoxModsId: prefab.asset?.database == AssetDatabase<ParadoxMods>.instance ? prefab.asset.GetMeta().platformID : null,
+				AssetPacks: prefab.TryGet<AssetPackItem>(out var assetPackItem) ? assetPackItem.m_Packs : null,
+				RequiredDlc: prefab.TryGet<ContentPrerequisite>(out var contentPrerequisites)
+					&& contentPrerequisites.m_ContentPrerequisite.TryGet<DlcRequirement>(out var dlcRequirements)
+						? dlcRequirements.m_Dlc
+						: null,
+				LotSize: lotSize);
 		}
 
 		/// <summary>Whether the game has moved the entry's prefab to another entity.</summary>

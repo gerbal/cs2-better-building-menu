@@ -249,9 +249,9 @@ placements (see "Partial passes"). The placements are read by:
 - the coverage report and the menu audit;
 - the zone catalog, which inherits the Zones menu (below);
 - the index itself, which treats placement as an override: the blacklist and Find It checks in
-  `BuildIndex`, the menu-placed, terraforming and misc-building processors, and `AddPrefab`'s
-  placement override, which takes the menu, category and category priority the entity world
-  gives;
+  `PrefabAdmission`, the menu-placed, terraforming and misc-building processors, and
+  `EntryBuilder`'s placement override, which takes the menu, category and category priority the
+  entity world gives;
 - the adapter, which scopes a menu's view by them and gathers networks into Roads only when some
   menu places them.
 
