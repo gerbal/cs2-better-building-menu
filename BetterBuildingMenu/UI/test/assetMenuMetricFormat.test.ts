@@ -517,6 +517,29 @@ describe("width and speed follow the same setting", () => {
     assert.match(formatSpeedLimit(56, imperial), /35 mph$/);
     assert.match(formatSpeedLimit(56), /56 km\/h$/);
   });
+
+  it("states a signed speed as the game's US sign says it, not by conversion", () => {
+    // The game ships seven speed signs per region and pairs them by the speed
+    // they stand for: EU_Speedlimit40 and NA_Speedlimit30 both carry 80. So a
+    // Two-Lane Road, 40 km/h, is signed 30 mph where arithmetic gives 25.
+    const signed: Array<[number, number]> = [[30, 25], [40, 30], [50, 35], [60, 45], [80, 55], [100, 65], [120, 70]];
+
+    for (const [kmh, mph] of signed) {
+      assert.equal(formatSpeedLimit(kmh, imperial), `${mph} mph`, `${kmh} km/h`);
+    }
+  });
+
+  it("finds the sign through the float the catalog carries", () => {
+    // 22.22222 m/s * 3.6 / 2 reaches the UI as 39.99999, not 40.
+    assert.equal(formatSpeedLimit(39.99999, imperial), "30 mph");
+    assert.equal(formatSpeedLimit(120.00001, imperial), "70 mph");
+  });
+
+  it("converts a speed no sign stands for", () => {
+    // A pedestrian street's 20 km/h and a train's 160 have no sign to copy.
+    assert.equal(formatSpeedLimit(20, imperial), "12 mph");
+    assert.equal(formatSpeedLimit(160, imperial), "99 mph");
+  });
 });
 
 describe("per-distance money under Freedom units", () => {

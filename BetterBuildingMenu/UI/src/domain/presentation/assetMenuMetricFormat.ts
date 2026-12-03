@@ -464,15 +464,33 @@ export const formatServiceRange = ladder(
 );
 
 /**
- * A network's speed limit, e.g. "100 km/h". The game keeps this per network
- * type and states it in km/h, so the metric figure passes through unconverted.
+ * The US sign the game puts up for each of its km/h signs. It ships seven of
+ * each and pairs them by the speed they stand for (TrafficSignData: both
+ * EU_Speedlimit40 and NA_Speedlimit30 carry 80), not by converting units, so
+ * 40 km/h is signed 30 mph where arithmetic says 25. Read live on 1.7.
+ */
+const MPH_SIGN_FOR_KMH_SIGN: ReadonlyMap<number, number> = new Map([
+  [30, 25],
+  [40, 30],
+  [50, 35],
+  [60, 45],
+  [80, 55],
+  [100, 65],
+  [120, 70],
+]);
+
+/**
+ * A network's speed limit, e.g. "100 km/h". The catalog states it as the
+ * game's signs do (see SpeedLimit.cs), so the metric figure passes through
+ * unconverted, and under Freedom a speed the game signs reads as its US sign.
  */
 export const formatSpeedLimit = measure((value, separators) => {
   // The game ships no speed template in either system — no VALUE_KMH and no
-  // VALUE_MPH — so both suffixes are ours. The conversion reuses the mile
-  // divisor above so the two never disagree.
+  // VALUE_MPH — so both suffixes are ours. A speed no sign stands for (a
+  // train, a pedestrian street) is converted, reusing the mile divisor above
+  // so the two never disagree.
   if (separators.unitSystem === UnitSystem.Freedom) {
-    const mph = Math.round(value / KILOMETRES_PER_MILE);
+    const mph = MPH_SIGN_FOR_KMH_SIGN.get(Math.round(value)) ?? Math.round(value / KILOMETRES_PER_MILE);
 
     return `${formatBuildingMetric(mph, "capacity", separators)} mph`;
   }
