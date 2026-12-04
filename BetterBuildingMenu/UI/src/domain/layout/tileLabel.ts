@@ -95,7 +95,7 @@ export const stripRedundantNamePrefix = (
 const ELLIPSIS_CHARS = 3;
 
 /**
- * The tail of a name, preferring a whole word: a boundary within reach of the
+ * The tail of a name, preferring whole words: a boundary within reach of the
  * cut wins over the exact character count, because half a word costs the same
  * and distinguishes nothing.
  */
@@ -112,6 +112,14 @@ const tailOf = (name: string, tailLength: number): string => {
     }
   }
 
+  // No whole word ends within reach, so the cut lands inside a word. If that is
+  // not the last word, start at the next boundary instead: "…r Road" keeps the
+  // end of a word that distinguishes nothing, and the head gets the characters.
+  const next = name.indexOf(" ", cut);
+  if (next >= 0) return name.slice(next + 1).trimStart();
+
+  // Inside the last word, which is where the game puts what tells buildings
+  // apart, so its end is kept even as a fragment.
   return name.slice(cut).trimStart();
 };
 
@@ -169,8 +177,8 @@ const fitLastLine = (rest: string, perLine: number): string => {
   }
 
   // No whole word fits before the tail, so the first is cut, at its end. Not
-  // shortenTileLabel, whose character tail can split the word before the last
-  // ("Perpen…r Road").
+  // shortenTileLabel, which sizes its tail in characters and so can keep only
+  // the end of a long last word, where this line keeps the last word whole.
   const headChars = perLine - ELLIPSIS_CHARS - tail.length;
   if (words.length > 1 && headChars >= 0) return `${words[0].slice(0, headChars)}…${tail}`;
 
