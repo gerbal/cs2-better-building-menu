@@ -28,7 +28,7 @@ namespace BetterBuildingMenu.Services
 		private string[]? _dimensions;
 		private string? _effectiveThenBy;
 
-		private BuildingCatalogEntry[]? _menuSet, _viewSet, _tabSet, _tierSet, _wholeMenu;
+		private BuildingCatalogEntry[]? _menuSet, _viewSet, _rangeFreeSet, _tabSet, _tierSet, _wholeMenu;
 		private BuildingCatalogPage? _page;
 		private BuildingCatalogMetricRangeState? _bounds;
 		private string[]? _tableColumns;
@@ -116,6 +116,18 @@ namespace BetterBuildingMenu.Services
 		/// <summary>What the page is drawn from: menu, category, tab and tier, facets cleared.</summary>
 		public BuildingCatalogEntry[] ViewSet => _viewSet ??= BuildingCatalogQueryEngine.InScope(MenuSet, _query).ToArray();
 
+		/// <summary>The view set with the metric ranges off too: what the ranges are typed against.</summary>
+		/// <remarks>
+		/// From the snapshot, not <see cref="MenuSet"/>: InScope clears the facets but not the
+		/// ranges, so every set here is ranged already. Bounds taken over a ranged set
+		/// narrow with every range, and an untouched field shows its bound and sends it
+		/// back as a real limit once the other end is typed (cm-gdyw).
+		/// </remarks>
+		private BuildingCatalogEntry[] RangeFreeSet => _rangeFreeSet ??=
+			BuildingCatalogMetricRangeState.FromQuery(_query).HasSelection
+				? BuildingCatalogQueryEngine.InScope(_snapshot, BuildingCatalogMetricRange.Clear(_query)).ToArray()
+				: ViewSet;
+
 		/// <summary>Menu, category and tier, but no strip tab — what the strip counts.</summary>
 		public BuildingCatalogEntry[] TabSet => _tabSet ??= BuildingCatalogQueryEngine.InScope(MenuSet, _query with { StripTabs = null }).ToArray();
 
@@ -164,15 +176,15 @@ namespace BetterBuildingMenu.Services
 			};
 		}
 
-		public BuildingCatalogMetricRangeState MetricBounds => _bounds ??= CatalogFacets.MetricBoundsOf(ViewSet);
+		public BuildingCatalogMetricRangeState MetricBounds => _bounds ??= CatalogFacets.MetricBoundsOf(RangeFreeSet);
 
 		/// <summary>The table's metric columns some entry in view has a figure for (cm-fc7x).</summary>
 		/// <remarks>
-		/// Over <see cref="ViewSet"/>, as the bounds are: every row the menu, tab and search
-		/// hold, not the page, so Load more never brings a column in; and with the facets
-		/// cleared, so ticking one does not redraw the header the list is read by.
+		/// Over the bounds' set: every row the menu, tab and search hold, not the page, so
+		/// Load more never brings a column in; and with the facets and ranges cleared, so
+		/// ticking one or typing one does not redraw the header the list is read by.
 		/// </remarks>
-		public string[] TableColumns => _tableColumns ??= BuildingCatalogTableColumns.FilledBy(ViewSet);
+		public string[] TableColumns => _tableColumns ??= BuildingCatalogTableColumns.FilledBy(RangeFreeSet);
 
 		// Packs alone are counted before the pack filter runs, because that
 		// filter is upstream of InScope and InScope cannot undo it. Without a
