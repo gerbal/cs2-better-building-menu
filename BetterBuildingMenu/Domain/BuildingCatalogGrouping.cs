@@ -185,6 +185,29 @@ namespace BetterBuildingMenu.Domain
 			return candidates.FirstOrDefault(offered.Contains) ?? None;
 		}
 
+		/// <summary>
+		/// The grouping a page is keyed and labelled by: <paramref name="grouping"/>, except in one of
+		/// the Transportation menu's mode tabs under its own grouping, By tab, where the tab is one group
+		/// and the mode's tiers take the outer level, so they are labelled.
+		/// </summary>
+		/// <remarks>
+		/// Role, because in Transportation Role is the tiers: the same key (TransitKey) and the same
+		/// words (TransitTierLabel) as By tab's second level, so the rows keep the order By tab gave them.
+		/// Only the page's: the Group by control still reads the menu's own grouping, and All, a pick of
+		/// the player's, a search and every other menu are left as they are. The maintainer's call, for
+		/// parity with 0.2.x, which headed each mode's tiers. See docs/design-notes.md, "Transit tiers".
+		/// </remarks>
+		/// <param name="grouping">The grouping the page is ordered by, as the control reads it.</param>
+		/// <param name="menu">The query's menu.</param>
+		/// <param name="tab">The query's tab, empty for All.</param>
+		public static string ForPage(string? grouping, string? menu, string? tab) =>
+			grouping?.Trim() is { Length: > 0 } trimmed
+			&& Is(trimmed, MenuCategory)
+			&& IsTransitMenu(menu)
+			&& !string.IsNullOrWhiteSpace(tab)
+				? Role
+				: grouping ?? string.Empty;
+
 		/// <summary>The grouping a page is ordered by: none while a query is typed, so the whole menu ranks as one list.</summary>
 		/// <remarks>The player's choice is kept in the query, and applies again when the search clears.</remarks>
 		public static string WhileSearching(string effective, string? searchText) =>
