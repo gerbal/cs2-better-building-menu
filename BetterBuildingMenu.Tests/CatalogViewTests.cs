@@ -263,15 +263,19 @@ namespace BetterBuildingMenu.Tests
 			Assert.Equal(new[] { ("2", 1) }, education.SchoolTierCounts.Select(t => (t.Id, t.Count)));
 		}
 
-		[Fact]
-		public void EveryPropertyWalksTheSnapshotOnce()
+		[Theory]
+		[InlineData(false)]
+		[InlineData(true)]
+		public void EveryPropertyWalksTheSnapshotOnce(bool ranged)
 		{
 			// The point of the view: one pass over the snapshot per refresh, plus
-			// cheap passes over the much smaller menu set.
+			// cheap passes over the much smaller menu set. A range too: the bounds'
+			// range-free set is taken from the same pass (cm-gdyw).
 			var counting = new CountingList(Fixture);
-			var view = new CatalogView(counting, new BuildingCatalogQuery(UiMenu: "Electricity"));
+			var query = new BuildingCatalogQuery(UiMenu: "Electricity", MinCapacity: ranged ? 15 : null);
+			var view = new CatalogView(counting, query);
 
-			_ = view.Page; _ = view.MetricBounds; _ = view.FacetState; _ = view.MenuCategoryCounts;
+			_ = view.Page; _ = view.MetricBounds; _ = view.TableColumns; _ = view.FacetState; _ = view.MenuCategoryCounts;
 			_ = view.StripAxis; _ = view.StripTabs; _ = view.ExpandedCategories; _ = view.SchoolTierCounts;
 			_ = view.StripAxis; _ = view.MenuCategoryCounts; _ = view.Page;
 

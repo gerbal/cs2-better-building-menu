@@ -192,7 +192,10 @@ columns some row in view has a figure for (`BuildingCatalogTableColumns`, publis
 as `BuildingCatalogTableColumns`): Roads fills Cost and Upkeep, and drew five more
 columns of dashes and dots. Counted in C# over the whole view, as the metric bounds
 are, not over the page the UI holds, so Load more never brings a column in, and with
-the facets cleared, so ticking one does not redraw the header. A listing that mixes
+the facets and metric ranges cleared, so ticking a facet or typing a range does not
+redraw the header. The bounds are taken the same way: over a ranged set they narrowed
+with every range, and an untouched field sends its bound back as a real limit once
+the other end is typed (cm-gdyw). A listing that mixes
 networks and buildings keeps every column any of its rows fills. An empty column goes
 even when sorted by: a sort carried over from another menu ties every row there, and
 the pane's sort picker still names it.
