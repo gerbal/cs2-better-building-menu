@@ -1467,7 +1467,8 @@ are collapsed). Two kinds:
 - **A group**, one per group of the grouping the page is ordered by, where the result holds two or
   more; one group names nothing the tab does not. Only the outer level: a tab's tiers (its milestones,
   branches or densities) keep their order under it with no label of their own. So All, grouped by tab,
-  names each tab with its count, and a tab names nothing but its locked rows.
+  names each tab with its count, and a tab names nothing but its locked rows. Transportation's tiers
+  are labelled where Role is the grouping, which takes them as its groups (see "Transit tiers").
 - **The locked rows.** In a tab (not All), in the game's own order with no search, where half the
   rows or more are locked and the tab has no groups to split, the buildable rows come first, then a
   "Locked N" label, then the locked rows by milestone, each milestone in the game's order
@@ -1513,7 +1514,8 @@ labels knob are one hook (`useBodyCells`). A label is no building: it carries `d
 **This changes 0.2.x:** a half-locked tab listed its rows in the game's order, locked among buildable;
 its buildable rows now come first. 0.2.x's List and Grid drew a heading over each group and each tier
 of a group; the list and the tiles now label the outer groups only, in a slot of the body, and a tab's
-tiers keep their order without a label.
+tiers keep their order without a label. Transportation's tiers, which 0.2.x headed under each mode, are
+headed by Group by: Role instead.
 
 ## Numbers said once
 
@@ -2128,16 +2130,27 @@ is the fallback, and a modded theme, which has no key, keeps its prefab name.
 ## Transit tiers
 
 The Transportation menu files every mode's assets under one service, so a mode's tab holds its
-track, its stations, its stops, the depot that runs its vehicles and its freight terminal. Under
-each tab they are split by what each one is for, in the order a mode is built: the way it runs on,
-Stations, Stops, Depots, Cargo Stations, then the lines and anything else by subcategory
-(`BuildingCatalogGrouping.SecondaryKey`, `TransitTierLabel`).
+track, its stations, its stops, the depot that runs its vehicles and its freight terminal. They are
+split by what each one is for, in the order a mode is built: the way it runs on, stations, stops,
+depots, cargo stations, then the lines and anything else by subcategory (`TransitTier`).
 
+- **Group by: Role labels the split.** In Transportation, Role's groups are these tiers
+  (`BuildingCatalogGrouping.PrimaryKey`, `RoleLabel`): a way under its subcategory's name (Tracks,
+  the bus lanes' Roads, Seaways), each transit role under its role's name, as the Role filter names
+  it, then the lines and the rest under their subcategory's. By role id alone the tracks would read
+  as Other and the depots come before the stations. Every other menu's Role groups run by role id,
+  Other last, as the Role filter's options do.
+- **The menu's own grouping keeps the order, unlabelled.** Transportation opens grouped by tab, as a
+  menu with categories does: All names each mode, and under it, and in a mode's tab, the tiers keep
+  their order (`SecondaryKey`) with no label of their own (see "Label plates"). Role is not its
+  default: the default is read over the whole menu, so it would also be All's, and All would trade
+  its modes, the tab row's own answer, for every mode's stations in one group.
 - **The split reads the game's components, not names.** `TransitRole` files a station by
   `TransportStationData`, a depot by `TransportDepotData` and a stop by `TransportStopData`, and the
   role is offered in the Role filter and grouping. A mode's way is a network, filed by its own
   subcategory: Train, Tram and Subway's tracks, Road's public transport lanes, Ship's seaways. It
-  takes no role, so the Roads menu, which gathers every track, gains no Role grouping.
+  takes no role, so the Roads menu, which gathers every track, gains no Role grouping; only
+  Transportation's Role grouping gives it a group.
 - **Passengers before freight, a station before a depot.** A cargo station carries
   `CargoTransportStationData`; one that also carries `PublicTransportStationData` takes passengers
   and files with the stations. A building that is both station and depot is found where passengers
@@ -2151,6 +2164,6 @@ Stations, Stops, Depots, Cargo Stations, then the lines and anything else by sub
   and has no figure of its own, so Capacity is unchanged; a depot's vehicles stay a fact.
 - **One heading per key.** The key is the tier, never the entry, so two entries under one key read
   one heading; a way's key also carries its subcategory, so lanes and tracks never share one. A Transportation building with no transit component files with the stations, and a
-  stop with no role with the stops. Stations, Depots and Cargo Stations are our English, as the
-  density tiers are (see "Labels in the game's words"); a way and Stops read the subcategory's
-  label.
+  stop with no role with the stops, each reading its tier's heading. The transit roles have no
+  game key, so outside English they read our English, in the Role filter too (see "Labels
+  in the game's words"); a way and a line read the subcategory's label.
