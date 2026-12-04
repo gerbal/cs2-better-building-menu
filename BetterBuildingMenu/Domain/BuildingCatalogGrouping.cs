@@ -211,7 +211,10 @@ namespace BetterBuildingMenu.Domain
 			if (Is(dimension, Category)) return Normalize(entry.Category);
 			if (Is(dimension, MenuCategory)) return MenuCategoryRank(entry.UiCategory, entry.UiCategoryPriority, entry.UiCategoryTab);
 			if (Is(dimension, SubCategory)) return Normalize(entry.SubCategory);
-			if (Is(dimension, Role)) return Normalize(entry.BuildingType);
+			// By role id, Transportation would file its tracks under Other and its depots before
+			// its stations, so there Role takes the tiers its tabs are ordered by. A track keeps
+			// no role, so no other menu gains one. See docs/design-notes.md, "Transit tiers".
+			if (Is(dimension, Role)) return IsTransitMenu(entry.UiMenu) ? TransitKey(entry) : Normalize(entry.BuildingType);
 			if (Is(dimension, SchoolTier)) return SchoolTierRank(entry.EducationLevel);
 			if (Is(dimension, Theme)) return Normalize(entry.Theme);
 			// The DLC name is the more specific answer where there is one.
@@ -272,16 +275,7 @@ namespace BetterBuildingMenu.Domain
 				// See docs/design-notes.md, "Transit tiers".
 				if (IsTransitMenu(entry.UiMenu))
 				{
-					var tier = TransitTier(entry);
-
-					// The ways keep their subcategory in the key: lanes, seaways and tracks are
-					// each their own heading, all ahead of the stations.
-					return tier switch
-					{
-						0 => "s0" + Normalize(entry.SubCategory),
-						> 0 => "s" + tier.ToString(CultureInfo.InvariantCulture),
-						_ => "s9" + Normalize(entry.SubCategory),
-					};
+					return "s" + TransitKey(entry);
 				}
 
 				// Depth first, so the branches read in the order the game's own
@@ -434,7 +428,7 @@ namespace BetterBuildingMenu.Domain
 			if (Is(dimension, SubCategory)) return new GroupLabels(new[] { Text(entry.SubCategoryLabel) ?? Text(entry.SubCategory) ?? Other }, null);
 			if (Is(dimension, Role))
 			{
-				return new GroupLabels(new[] { entry.BuildingType?.Trim() is { Length: > 0 } role ? BuildingCatalogLabels.ForRole(role) : Other }, null);
+				return new GroupLabels(new[] { RoleLabel(entry) }, null);
 			}
 			if (Is(dimension, Progression)) return new GroupLabels(new[] { MilestoneLabel(entry.UnlockMilestone, milestoneNames) }, null);
 			if (Is(dimension, Development)) return new GroupLabels(new[] { Text(entry.DevTreeBranch) ?? Other }, null);
@@ -524,6 +518,23 @@ namespace BetterBuildingMenu.Domain
 			return SplitWords(withoutMenu.Length == 0 ? raw : withoutMenu);
 		}
 
+		/// <summary>A Role group's heading: the role's name, or in Transportation its tier's.</summary>
+		/// <remarks>
+		/// Chosen by the tier, as the key is: a station or stop with no role reads its tier's role, and
+		/// a way or a line, which has none, reads its subcategory as the tab's tiers do.
+		/// </remarks>
+		private static string RoleLabel(BuildingCatalogEntry entry)
+		{
+			if (IsTransitMenu(entry.UiMenu))
+			{
+				return TransitTier(entry) is var tier && tier > 0
+					? BuildingCatalogLabels.ForRole(TransitTiers[tier])
+					: TransitTierLabel(entry);
+			}
+
+			return entry.BuildingType?.Trim() is { Length: > 0 } role ? BuildingCatalogLabels.ForRole(role) : Other;
+		}
+
 		private static string TransitTierLabel(BuildingCatalogEntry entry)
 		{
 			// Chosen by the tier, not the entry: the key is the tier, and two entries
@@ -589,6 +600,18 @@ namespace BetterBuildingMenu.Domain
 		private static readonly string[] TransitTiers =
 		{
 			TracksTier, TransitRole.Station, TransitRole.Stop, TransitRole.Depot, TransitRole.CargoStation,
+		};
+
+		/// <summary>
+		/// A transit asset's tier as a key that sorts in <see cref="TransitTiers"/>' order, the lines
+		/// and anything else last. The ways keep their subcategory in it: lanes, seaways and tracks
+		/// are each their own heading, all ahead of the stations.
+		/// </summary>
+		private static string TransitKey(BuildingCatalogEntry entry) => TransitTier(entry) switch
+		{
+			0 => "0" + Normalize(entry.SubCategory),
+			> 0 and var tier => tier.ToString(CultureInfo.InvariantCulture),
+			_ => "9" + Normalize(entry.SubCategory),
 		};
 
 		/// <summary>
