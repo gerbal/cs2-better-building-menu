@@ -206,7 +206,7 @@ namespace BetterBuildingMenu.Tests
 				Entry() with { Id = 1, DevTreeBranch = "Basic" },
 				Entry() with { Id = 2, DevTreeBranch = "Basic" },
 			};
-			var offered = BuildingCatalogGrouping.OfferedDimensions(ungated, educationMenu: false);
+			var offered = BuildingCatalogGrouping.OfferedDimensions(ungated, educationMenu: false, menu: null);
 
 			Assert.DoesNotContain("development", offered);
 			Assert.DoesNotContain("theme", offered);
@@ -214,10 +214,10 @@ namespace BetterBuildingMenu.Tests
 			Assert.Contains("none", offered);
 
 			var split = new[] { ungated[0], ungated[1] with { DevTreeBranch = "Nuclear Power Plant" } };
-			Assert.Contains("development", BuildingCatalogGrouping.OfferedDimensions(split, educationMenu: false));
+			Assert.Contains("development", BuildingCatalogGrouping.OfferedDimensions(split, educationMenu: false, menu: null));
 			// Everything before any entries have arrived, and school tier only where schools are.
-			Assert.Equal(BuildingCatalogGrouping.Dimensions, BuildingCatalogGrouping.OfferedDimensions(System.Array.Empty<BuildingCatalogEntry>(), educationMenu: true));
-			Assert.DoesNotContain("schoolTier", BuildingCatalogGrouping.OfferedDimensions(System.Array.Empty<BuildingCatalogEntry>(), educationMenu: false));
+			Assert.Equal(BuildingCatalogGrouping.Dimensions, BuildingCatalogGrouping.OfferedDimensions(System.Array.Empty<BuildingCatalogEntry>(), educationMenu: true, menu: null));
+			Assert.DoesNotContain("schoolTier", BuildingCatalogGrouping.OfferedDimensions(System.Array.Empty<BuildingCatalogEntry>(), educationMenu: false, menu: null));
 		}
 	}
 }

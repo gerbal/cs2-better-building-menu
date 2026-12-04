@@ -98,21 +98,47 @@ namespace BetterBuildingMenu.Tests
 			Assert.Equal(new[] { "Transport Stop" }, BuildingCatalogGrouping.Labels(untypedStop, BuildingCatalogGrouping.Role).Path);
 		}
 
+		private static BuildingCatalogEntry Network(int id, string menu, string subCategory, string subCategoryLabel, string tab) =>
+			Entry(id, menu, subCategory, subCategoryLabel, null, id) with { Category = "Networks", UiCategory = tab };
+
+		/// <summary>
+		/// The Roads menu as the snapshot holds it: its own roads, and the tracks and bus lanes it
+		/// gathers still filed under Transportation, as they arrive before the page reframes them.
+		/// </summary>
+		private static readonly BuildingCatalogEntry[] RoadsMenu =
+		{
+			Network(1, "Roads", "Networks_Roads", "Roads", "RoadsSmallRoads"),
+			Network(2, "Roads", "Networks_Highways", "Highways", "RoadsHighways"),
+			Network(3, "Transportation", "Networks_Tracks", "Tracks", "TransportationTrain"),
+			Network(4, "Transportation", "Networks_Roads", "Roads", "TransportationRoad"),
+		};
+
 		[Fact]
 		public void ATrackOutsideTheTransportationMenuHasNoRole()
 		{
-			// The Roads menu gathers tracks with the roads; none has a role there, so Role is not offered.
-			var roads = new[]
-			{
-				Entry(1, "Roads", "Networks_Roads", "Roads", null, 1),
-				Entry(2, "Roads", "Networks_Tracks", "Tracks", null, 2),
-				Entry(3, "Roads", "Networks_Highways", "Highways", null, 3),
-			};
+			// The Roads menu gathers tracks and bus lanes with the roads; none has a role there, so
+			// Role is not offered. Judged on the menu as the page shows it: a gathered track still
+			// names Transportation until the page reframes it.
+			var view = new CatalogView(RoadsMenu, new BuildingCatalogQuery(UiMenu: "Roads"));
 
-			Assert.DoesNotContain(BuildingCatalogGrouping.Role, BuildingCatalogGrouping.OfferedDimensions(roads, educationMenu: false));
-			Assert.Single(roads.Select(entry => BuildingCatalogGrouping.PrimaryKey(entry, BuildingCatalogGrouping.Role)).Distinct());
-			Assert.Equal(new[] { "Other" }, BuildingCatalogGrouping.Labels(roads[1], BuildingCatalogGrouping.Role).Path);
-			Assert.Empty(ByRole(roads, "Roads").Sections);
+			Assert.Equal(new[] { 1, 2, 3, 4 }, view.MenuSet.Select(entry => entry.Id));
+			Assert.DoesNotContain(BuildingCatalogGrouping.Role, view.GroupDimensions);
+			Assert.DoesNotContain(BuildingCatalogGrouping.Role, BuildingCatalogGrouping.OfferedDimensions(RoadsMenu, educationMenu: false, menu: "Roads"));
+			Assert.Empty(new CatalogView(RoadsMenu, new BuildingCatalogQuery(UiMenu: "Roads", GroupBy: BuildingCatalogGrouping.Role)).Page.Sections);
+
+			var shown = RoadsMenu.Select(entry => NetworkMenuExtension.Reframe(entry, "Roads")).ToArray();
+			Assert.Single(shown.Select(entry => BuildingCatalogGrouping.PrimaryKey(entry, BuildingCatalogGrouping.Role)).Distinct());
+			Assert.Equal(new[] { "Other" }, BuildingCatalogGrouping.Labels(shown[2], BuildingCatalogGrouping.Role).Path);
+		}
+
+		[Fact]
+		public void TheTransportationMenuStillOffersRoleOverItsOwnTracks()
+		{
+			// The same tracks in their own menu are a tier of their own, so Role can act there.
+			var transportation = TrainTab.Concat(new[] { RoadsMenu[2] with { Id = 9 } }).ToArray();
+			var view = new CatalogView(transportation, new BuildingCatalogQuery(UiMenu: "Transportation"));
+
+			Assert.Contains(BuildingCatalogGrouping.Role, view.GroupDimensions);
 		}
 
 		[Fact]

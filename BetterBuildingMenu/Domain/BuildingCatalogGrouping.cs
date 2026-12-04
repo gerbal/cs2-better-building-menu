@@ -213,7 +213,8 @@ namespace BetterBuildingMenu.Domain
 			if (Is(dimension, SubCategory)) return Normalize(entry.SubCategory);
 			// By role id, Transportation would file its tracks under Other and its depots before
 			// its stations, so there Role takes the tiers its tabs are ordered by. A track keeps
-			// no role, so no other menu gains one. See docs/design-notes.md, "Transit tiers".
+			// no role, so no other menu gains one: Roads' gathered tracks key here as reframed to
+			// Roads, which OfferedDimensions does too. See docs/design-notes.md, "Transit tiers".
 			if (Is(dimension, Role)) return IsTransitMenu(entry.UiMenu) ? TransitKey(entry) : Normalize(entry.BuildingType);
 			if (Is(dimension, SchoolTier)) return SchoolTierRank(entry.EducationLevel);
 			if (Is(dimension, Theme)) return Normalize(entry.Theme);
@@ -462,10 +463,15 @@ namespace BetterBuildingMenu.Domain
 		/// A dimension that would put the whole menu in one bucket is a control that cannot act;
 		/// schoolTier only where schools are; none always, because it is how grouping is turned
 		/// off; everything before any entries arrive, since an empty page judges nothing.
+		/// Each entry is judged as <paramref name="menu"/> shows it, reframed as the page reframes
+		/// it: the tracks and bus lanes Roads gathers still name Transportation in the set, and
+		/// would key as Transportation's tiers there and offer Role in a menu whose page then
+		/// draws it as one group.
 		/// </remarks>
-		public static string[] OfferedDimensions(IEnumerable<BuildingCatalogEntry> entries, bool educationMenu)
+		/// <param name="menu">The menu the set is viewed in, the query's UiMenu.</param>
+		public static string[] OfferedDimensions(IEnumerable<BuildingCatalogEntry> entries, bool educationMenu, string? menu)
 		{
-			var sample = entries as IReadOnlyList<BuildingCatalogEntry> ?? entries.ToList();
+			var sample = entries.Select(entry => NetworkMenuExtension.Reframe(entry, menu)).ToList();
 
 			return Dimensions
 				.Where(dimension => educationMenu || !Is(dimension, SchoolTier))

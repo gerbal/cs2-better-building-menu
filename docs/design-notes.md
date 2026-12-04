@@ -2150,7 +2150,10 @@ depots, cargo stations, then the lines and anything else by subcategory (`Transi
   role is offered in the Role filter and grouping. A mode's way is a network, filed by its own
   subcategory: Train, Tram and Subway's tracks, Road's public transport lanes, Ship's seaways. It
   takes no role, so the Roads menu, which gathers every track, gains no Role grouping; only
-  Transportation's Role grouping gives it a group.
+  Transportation's Role grouping gives it a group. Which groupings a menu offers is judged on its
+  rows as its page shows them (`OfferedDimensions`): the tracks and lanes Roads gathers still name
+  Transportation until the page reframes them, and judged as they are stored they offered Role in
+  Roads over a page that drew it as one group.
 - **Passengers before freight, a station before a depot.** A cargo station carries
   `CargoTransportStationData`; one that also carries `PublicTransportStationData` takes passengers
   and files with the stations. A building that is both station and depot is found where passengers

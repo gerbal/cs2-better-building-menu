@@ -66,7 +66,7 @@ namespace BetterBuildingMenu.Services
 		}
 
 		/// <summary>The dimension ids the picker should offer for this menu set.</summary>
-		public string[] GroupDimensions => _dimensions ??= BuildingCatalogGrouping.OfferedDimensions(MenuSet, _educationMenu);
+		public string[] GroupDimensions => _dimensions ??= BuildingCatalogGrouping.OfferedDimensions(MenuSet, _educationMenu, _query.UiMenu);
 
 		/// <summary>The grouping the page is ordered by: the player's choice, or the menu's default.</summary>
 		/// <remarks>
