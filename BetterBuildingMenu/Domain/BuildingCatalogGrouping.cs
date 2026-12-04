@@ -526,16 +526,16 @@ namespace BetterBuildingMenu.Domain
 
 		/// <summary>A Role group's heading: the role's name, or in Transportation its tier's.</summary>
 		/// <remarks>
-		/// Chosen by the tier, as the key is: a station or stop with no role reads its tier's role, and
-		/// a way or a line, which has none, reads its subcategory as the tab's tiers do.
+		/// In Transportation the tier's own short word, as the tab's tiers read it ("Stations", not
+		/// "Transport Station"): a label plate at a tile's width cut the role's name to
+		/// "TR…ORT STATION". The Role filter keeps the role's name. See docs/design-notes.md,
+		/// "Transit tiers".
 		/// </remarks>
 		private static string RoleLabel(BuildingCatalogEntry entry)
 		{
 			if (IsTransitMenu(entry.UiMenu))
 			{
-				return TransitTier(entry) is var tier && tier > 0
-					? BuildingCatalogLabels.ForRole(TransitTiers[tier])
-					: TransitTierLabel(entry);
+				return TransitTierLabel(entry);
 			}
 
 			return entry.BuildingType?.Trim() is { Length: > 0 } role ? BuildingCatalogLabels.ForRole(role) : Other;

@@ -2135,11 +2135,14 @@ split by what each one is for, in the order a mode is built: the way it runs on,
 depots, cargo stations, then the lines and anything else by subcategory (`TransitTier`).
 
 - **Group by: Role labels the split.** In Transportation, Role's groups are these tiers
-  (`BuildingCatalogGrouping.PrimaryKey`, `RoleLabel`): a way under its subcategory's name (Tracks,
-  the bus lanes' Roads, Seaways), each transit role under its role's name, as the Role filter names
-  it, then the lines and the rest under their subcategory's. By role id alone the tracks would read
-  as Other and the depots come before the stations. Every other menu's Role groups run by role id,
-  Other last, as the Role filter's options do.
+  (`BuildingCatalogGrouping.PrimaryKey`, `RoleLabel`), under the tiers' own short words
+  (`TransitTierLabel`), as a mode's tab heads them: a way under its subcategory's name (Tracks, the
+  bus lanes' Roads, Seaways), then Stations, the stops' subcategory (Transit Stops), Depots and Cargo
+  Stations, then the lines and the rest under their subcategory's. By role id alone the tracks would
+  read as Other and the depots come before the stations. Not the roles' own names: a label plate at
+  a tile's width cut "Transport Station" to "TR…ORT STATION" in the game. The Role filter keeps
+  them, since its options name a role, not a tier. Every other menu's Role groups run by role id,
+  under the role's name, Other last, as the Role filter's options do.
 - **The menu's own grouping keeps the order, unlabelled.** Transportation opens grouped by tab, as a
   menu with categories does: All names each mode, and under it, and in a mode's tab, the tiers keep
   their order (`SecondaryKey`) with no label of their own (see "Label plates"). Role is not its

@@ -11,8 +11,8 @@ namespace BetterBuildingMenu.Tests
 {
 	/// <summary>
 	/// Group by: Role in the Transportation menu splits each mode as its tiers do: the way it runs
-	/// on, then stations, stops, depots and cargo stations, then the lines. Every other menu's Role
-	/// grouping keeps its role ids, their order and its Other.
+	/// on, then stations, stops, depots and cargo stations, then the lines, under the tiers' own short
+	/// words. Every other menu's Role grouping keeps its role ids, their order and its Other.
 	/// </summary>
 	public sealed class TransitRoleGroupingTests
 	{
@@ -48,8 +48,10 @@ namespace BetterBuildingMenu.Tests
 		{
 			var page = ByRole(TrainTab, "Transportation");
 
+			// The tiers' short words, which a label plate holds whole at a tile's width: the role's
+			// own name ("Transport Station") was cut to "TR…ORT STATION" there.
 			Assert.Equal(
-				new[] { "Tracks", "Transport Station", "Transport Stop", "Transport Depot", "Cargo Station", "Transit Lines" },
+				new[] { "Tracks", "Stations", "Transit Stops", "Depots", "Cargo Stations", "Transit Lines" },
 				page.Sections.Select(section => section.Label));
 			Assert.Equal(new[] { 6, 5, 4, 1, 3, 2 }, page.Items.Select(entry => entry.Id));
 		}
@@ -79,7 +81,7 @@ namespace BetterBuildingMenu.Tests
 			}, "Transportation");
 
 			Assert.Equal(4, page.Sections.Count);
-			Assert.Equal("Transport Station", page.Sections.Last().Label);
+			Assert.Equal("Stations", page.Sections.Last().Label);
 			Assert.Equal(new[] { "Roads", "Seaways", "Tracks" }, page.Sections.Take(3).Select(section => section.Label).OrderBy(label => label, StringComparer.Ordinal));
 		}
 
@@ -94,8 +96,34 @@ namespace BetterBuildingMenu.Tests
 
 			Assert.Equal(BuildingCatalogGrouping.PrimaryKey(station, BuildingCatalogGrouping.Role), BuildingCatalogGrouping.PrimaryKey(untypedStation, BuildingCatalogGrouping.Role));
 			Assert.Equal(BuildingCatalogGrouping.PrimaryKey(stop, BuildingCatalogGrouping.Role), BuildingCatalogGrouping.PrimaryKey(untypedStop, BuildingCatalogGrouping.Role));
-			Assert.Equal(new[] { "Transport Station" }, BuildingCatalogGrouping.Labels(untypedStation, BuildingCatalogGrouping.Role).Path);
-			Assert.Equal(new[] { "Transport Stop" }, BuildingCatalogGrouping.Labels(untypedStop, BuildingCatalogGrouping.Role).Path);
+			Assert.Equal(new[] { "Stations" }, BuildingCatalogGrouping.Labels(untypedStation, BuildingCatalogGrouping.Role).Path);
+			Assert.Equal(new[] { "Transit Stops" }, BuildingCatalogGrouping.Labels(untypedStop, BuildingCatalogGrouping.Role).Path);
+		}
+
+		[Fact]
+		public void RoleReadsTheSameHeadingsAsTheTabsOwnTiers()
+		{
+			// One wording: a tier reads the same under Role as under the tab grouping's second level.
+			foreach (var entry in TrainTab)
+			{
+				Assert.Equal(
+					BuildingCatalogGrouping.CategoryTierLabel(entry),
+					Assert.Single(BuildingCatalogGrouping.Labels(entry, BuildingCatalogGrouping.Role).Path));
+			}
+		}
+
+		[Fact]
+		public void TheRoleFilterKeepsTheRolesOwnNames()
+		{
+			// Only the headings take the short words: the filter's options still name each role.
+			var role = BuildingCatalogAdapter
+				.BuildFacetState(TrainTab, new BuildingCatalogQuery(UiMenu: "Transportation"))
+				.Groups
+				.Single(group => group.Id == FacetIds.BuildingType);
+
+			Assert.Contains(BuildingCatalogLabels.ForRole(TransitRole.Station), role.Options.Select(option => option.Label));
+			Assert.Equal("Transport Station", BuildingCatalogLabels.ForRole(TransitRole.Station));
+			Assert.DoesNotContain("Stations", role.Options.Select(option => option.Label));
 		}
 
 		private static BuildingCatalogEntry Network(int id, string menu, string subCategory, string subCategoryLabel, string tab) =>
