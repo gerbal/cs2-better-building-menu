@@ -1328,8 +1328,8 @@ one hook each (`useStateWords`, `useNumberSeparators`), for every body that plac
 slots.
 
 **Labels.** The list and the tiles draw a label plate in a slot of its own before each section's
-first building, and the cards a plate in the rows among them: the groups' names in All, and "Locked
-N" in a half-locked tab (see "Label plates").
+first building, and the cards a plate in the rows among them: the groups' names in All, a
+Transportation mode's tiers in its tab, and "Locked N" in a half-locked tab (see "Label plates").
 
 **Markers.** The live check and the render tests count what a body shows through these markers:
 `data-bbm-view` on the visible region, and on each building `data-bbm-item`, with `data-bbm-pic`,
@@ -1467,9 +1467,12 @@ are collapsed). Two kinds:
 - **A group**, one per group of the grouping the page is ordered by, where the result holds two or
   more; one group names nothing the tab does not. Only the outer level: a tab's tiers (its milestones,
   branches or densities) keep their order under it with no label of their own. So All, grouped by tab,
-  names each tab with its count, and a tab names nothing but its locked rows.
+  names each tab with its count, and a tab names nothing but its locked rows. Transportation is the
+  exception: a mode's tab, by tab, names its tiers (Tracks, Stations, Transit Stops, Depots...), as
+  0.2.x did, and so does Role, which takes them as its groups (see "Transit tiers").
 - **The locked rows.** In a tab (not All), in the game's own order with no search, where half the
-  rows or more are locked and the tab has no groups to split, the buildable rows come first, then a
+  rows or more are locked and the tab has no groups to split (a Transportation mode's tiers are such
+  groups, so a half-locked mode keeps them), the buildable rows come first, then a
   "Locked N" label, then the locked rows by milestone, each milestone in the game's order
   (`BuildingCatalogQueryEngine.ListsLockedLast`). A row the development tree alone holds, its
   milestone reached or none, sorts first among them, as the nearest to opening. Elsewhere locked rows keep their place, dimmed: a sort
@@ -1513,7 +1516,8 @@ labels knob are one hook (`useBodyCells`). A label is no building: it carries `d
 **This changes 0.2.x:** a half-locked tab listed its rows in the game's order, locked among buildable;
 its buildable rows now come first. 0.2.x's List and Grid drew a heading over each group and each tier
 of a group; the list and the tiles now label the outer groups only, in a slot of the body, and a tab's
-tiers keep their order without a label.
+tiers keep their order without a label. Transportation's tiers, which 0.2.x headed under each mode, are
+still headed in a mode's tab, and across the menu by Group by: Role.
 
 ## Numbers said once
 
@@ -2124,3 +2128,61 @@ is the fallback, and a modded theme, which has no key, keeps its prefab name.
   also spans residential, commercial and office zones, which no one zone name does. The tiers are
   to be translated as the mod's own strings instead; see
   [issue #99](https://github.com/gerbal/cs2-better-building-menu/issues/99).
+
+## Transit tiers
+
+The Transportation menu files every mode's assets under one service, so a mode's tab holds its
+track, its stations, its stops, the depot that runs its vehicles and its freight terminal. They are
+split by what each one is for, in the order a mode is built: the way it runs on, stations, stops,
+depots, cargo stations, then the lines and anything else by subcategory (`TransitTier`).
+
+- **Group by: Role labels the split.** In Transportation, Role's groups are these tiers
+  (`BuildingCatalogGrouping.PrimaryKey`, `RoleLabel`), under the tiers' own short words
+  (`TransitTierLabel`), as a mode's tab heads them: a way under its subcategory's name (Tracks, the
+  bus lanes' Roads, Seaways), then Stations, the stops' subcategory (Transit Stops), Depots and Cargo
+  Stations, then the lines and the rest under their subcategory's. By role id alone the tracks would
+  read as Other and the depots come before the stations. Not the roles' own names: a label plate at
+  a tile's width cut "Transport Station" to "TR…ORT STATION" in the game. The Role filter keeps
+  them, since its options name a role, not a tier. Every other menu's Role groups run by role id,
+  under the role's name, Other last, as the Role filter's options do.
+- **The menu's own grouping heads a mode's tiers in its tab.** Transportation opens grouped by tab,
+  as a menu with categories does, and the Group by control says so ("By tab", no dot). All names each
+  mode, and under it the tiers keep their order (`SecondaryKey`) with no label of their own, as every
+  menu's do (see "Label plates"). A mode's tab, though, is one group of that grouping, so it would name
+  nothing; there its page is keyed and labelled by the tiers instead (`BuildingCatalogGrouping.ForPage`,
+  read by `CatalogView.Page`): Tracks, Stations, Transit Stops, Depots, Cargo Stations, Transit Lines,
+  in that order, in the tiers' short words, since a plate at a tile's width cannot hold the roles'
+  names. It is Role's key and label, which in Transportation are the tiers, so the rows keep the order
+  By tab gave them. Only the page's: the control still reads By tab, and a pick of the player's, a
+  search (which leaves the tab for the whole menu) and every other menu are untouched. The
+  maintainer's call, for parity with 0.2.x, which headed each mode's tiers. A tab of one tier draws no
+  lone heading, and a mode's tab where half the rows or more are locked keeps its tiers, its locked
+  rows in place, dimmed, with no Locked label: the tiers are its groups, and a run of locked rows by
+  milestone would cut across them. Role is not the menu's default: the default is read over the
+  whole menu, so it would also be All's, and All would trade its modes, the tab row's own answer, for
+  every mode's stations in one group.
+- **The split reads the game's components, not names.** `TransitRole` files a station by
+  `TransportStationData`, a depot by `TransportDepotData` and a stop by `TransportStopData`, and the
+  role is offered in the Role filter and grouping. A mode's way is a network, filed by its own
+  subcategory: Train, Tram and Subway's tracks, Road's public transport lanes, Ship's seaways. It
+  takes no role, so the Roads menu, which gathers every track, gains no Role grouping; only
+  Transportation's Role grouping gives it a group. Which groupings a menu offers is judged on its
+  rows as its page shows them (`OfferedDimensions`): the tracks and lanes Roads gathers still name
+  Transportation until the page reframes them, and judged as they are stored they offered Role in
+  Roads over a page that drew it as one group.
+- **Passengers before freight, a station before a depot.** A cargo station carries
+  `CargoTransportStationData`; one that also carries `PublicTransportStationData` takes passengers
+  and files with the stations. A building that is both station and depot is found where passengers
+  board.
+- **Only a passenger line's stop is a stop.** The game authors mailboxes, parking spaces and an
+  industry's work stops with `TransportStopData` too, for post, cars and freight; a stop counts only
+  for a passenger mode a line runs on (bus, train, taxi, tram, ship, ferry, helicopter, airplane,
+  subway). A depot is held to the same modes: the space center's depot launches rockets, so it keeps
+  the stations' place rather than reading as a depot.
+- **A service role wins.** Transit is resolved only when no service component names the building,
+  and has no figure of its own, so Capacity is unchanged; a depot's vehicles stay a fact.
+- **One heading per key.** The key is the tier, never the entry, so two entries under one key read
+  one heading; a way's key also carries its subcategory, so lanes and tracks never share one. A Transportation building with no transit component files with the stations, and a
+  stop with no role with the stops, each reading its tier's heading. The transit roles have no
+  game key, so outside English they read our English, in the Role filter too (see "Labels
+  in the game's words"); a way and a line read the subcategory's label.

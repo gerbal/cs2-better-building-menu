@@ -66,7 +66,7 @@ namespace BetterBuildingMenu.Services
 		}
 
 		/// <summary>The dimension ids the picker should offer for this menu set.</summary>
-		public string[] GroupDimensions => _dimensions ??= BuildingCatalogGrouping.OfferedDimensions(MenuSet, _educationMenu);
+		public string[] GroupDimensions => _dimensions ??= BuildingCatalogGrouping.OfferedDimensions(MenuSet, _educationMenu, _query.UiMenu);
 
 		/// <summary>The grouping the page is ordered by: the player's choice, or the menu's default.</summary>
 		/// <remarks>
@@ -195,15 +195,22 @@ namespace BetterBuildingMenu.Services
 			.Matching(MenuSet, _query with { StripTabs = null })
 			.ToArray();
 
+		/// <summary>
+		/// The grouping the page is keyed and labelled by: <see cref="EffectiveGroupBy"/>, but in one of
+		/// Transportation's mode tabs under By tab, the mode's tiers (BuildingCatalogGrouping.ForPage).
+		/// </summary>
+		/// <remarks>Never published: the Group by control reads EffectiveGroupBy, the menu's own grouping.</remarks>
+		private string PageGroupBy => BuildingCatalogGrouping.ForPage(EffectiveGroupBy, _query.UiMenu, _query.UiCategory);
+
 		public BuildingCatalogPage Page => _page ??= WithGroupLabels(BuildingCatalogQueryEngine.Query(
 			MenuSet,
-			_query with { GroupBy = EffectiveGroupBy },
-			entry => BuildingCatalogGrouping.Labels(entry, EffectiveGroupBy, _milestoneNames, _schoolTierNames)));
+			_query with { GroupBy = PageGroupBy },
+			entry => BuildingCatalogGrouping.Labels(entry, PageGroupBy, _milestoneNames, _schoolTierNames)));
 
 		/// <summary>Stamps the page's items with their headings. The page only — a hundred entries, not the set.</summary>
 		private BuildingCatalogPage WithGroupLabels(BuildingCatalogPage page)
 		{
-			var dimension = EffectiveGroupBy;
+			var dimension = PageGroupBy;
 
 			if (!BuildingCatalogGrouping.IsGrouped(dimension))
 			{

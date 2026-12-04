@@ -185,6 +185,29 @@ namespace BetterBuildingMenu.Domain
 			return candidates.FirstOrDefault(offered.Contains) ?? None;
 		}
 
+		/// <summary>
+		/// The grouping a page is keyed and labelled by: <paramref name="grouping"/>, except in one of
+		/// the Transportation menu's mode tabs under its own grouping, By tab, where the tab is one group
+		/// and the mode's tiers take the outer level, so they are labelled.
+		/// </summary>
+		/// <remarks>
+		/// Role, because in Transportation Role is the tiers: the same key (TransitKey) and the same
+		/// words (TransitTierLabel) as By tab's second level, so the rows keep the order By tab gave them.
+		/// Only the page's: the Group by control still reads the menu's own grouping, and All, a pick of
+		/// the player's, a search and every other menu are left as they are. The maintainer's call, for
+		/// parity with 0.2.x, which headed each mode's tiers. See docs/design-notes.md, "Transit tiers".
+		/// </remarks>
+		/// <param name="grouping">The grouping the page is ordered by, as the control reads it.</param>
+		/// <param name="menu">The query's menu.</param>
+		/// <param name="tab">The query's tab, empty for All.</param>
+		public static string ForPage(string? grouping, string? menu, string? tab) =>
+			grouping?.Trim() is { Length: > 0 } trimmed
+			&& Is(trimmed, MenuCategory)
+			&& IsTransitMenu(menu)
+			&& !string.IsNullOrWhiteSpace(tab)
+				? Role
+				: grouping ?? string.Empty;
+
 		/// <summary>The grouping a page is ordered by: none while a query is typed, so the whole menu ranks as one list.</summary>
 		/// <remarks>The player's choice is kept in the query, and applies again when the search clears.</remarks>
 		public static string WhileSearching(string effective, string? searchText) =>
@@ -211,7 +234,11 @@ namespace BetterBuildingMenu.Domain
 			if (Is(dimension, Category)) return Normalize(entry.Category);
 			if (Is(dimension, MenuCategory)) return MenuCategoryRank(entry.UiCategory, entry.UiCategoryPriority, entry.UiCategoryTab);
 			if (Is(dimension, SubCategory)) return Normalize(entry.SubCategory);
-			if (Is(dimension, Role)) return Normalize(entry.BuildingType);
+			// By role id, Transportation would file its tracks under Other and its depots before
+			// its stations, so there Role takes the tiers its tabs are ordered by. A track keeps
+			// no role, so no other menu gains one: Roads' gathered tracks key here as reframed to
+			// Roads, which OfferedDimensions does too. See docs/design-notes.md, "Transit tiers".
+			if (Is(dimension, Role)) return IsTransitMenu(entry.UiMenu) ? TransitKey(entry) : Normalize(entry.BuildingType);
 			if (Is(dimension, SchoolTier)) return SchoolTierRank(entry.EducationLevel);
 			if (Is(dimension, Theme)) return Normalize(entry.Theme);
 			// The DLC name is the more specific answer where there is one.
@@ -268,11 +295,11 @@ namespace BetterBuildingMenu.Domain
 				}
 
 				// Transit before the branch, because its branches divide nothing: they run
-				// one to one with its categories. Its subcategory is the real split —
-				// tracks, stops, lines, and the stations themselves.
+				// one to one with its categories. What each asset is for is the real split.
+				// See docs/design-notes.md, "Transit tiers".
 				if (IsTransitMenu(entry.UiMenu))
 				{
-					return "s" + Normalize(entry.SubCategory);
+					return "s" + TransitKey(entry);
 				}
 
 				// Depth first, so the branches read in the order the game's own
@@ -425,7 +452,7 @@ namespace BetterBuildingMenu.Domain
 			if (Is(dimension, SubCategory)) return new GroupLabels(new[] { Text(entry.SubCategoryLabel) ?? Text(entry.SubCategory) ?? Other }, null);
 			if (Is(dimension, Role))
 			{
-				return new GroupLabels(new[] { entry.BuildingType?.Trim() is { Length: > 0 } role ? BuildingCatalogLabels.ForRole(role) : Other }, null);
+				return new GroupLabels(new[] { RoleLabel(entry) }, null);
 			}
 			if (Is(dimension, Progression)) return new GroupLabels(new[] { MilestoneLabel(entry.UnlockMilestone, milestoneNames) }, null);
 			if (Is(dimension, Development)) return new GroupLabels(new[] { Text(entry.DevTreeBranch) ?? Other }, null);
@@ -459,10 +486,15 @@ namespace BetterBuildingMenu.Domain
 		/// A dimension that would put the whole menu in one bucket is a control that cannot act;
 		/// schoolTier only where schools are; none always, because it is how grouping is turned
 		/// off; everything before any entries arrive, since an empty page judges nothing.
+		/// Each entry is judged as <paramref name="menu"/> shows it, reframed as the page reframes
+		/// it: the tracks and bus lanes Roads gathers still name Transportation in the set, and
+		/// would key as Transportation's tiers there and offer Role in a menu whose page then
+		/// draws it as one group.
 		/// </remarks>
-		public static string[] OfferedDimensions(IEnumerable<BuildingCatalogEntry> entries, bool educationMenu)
+		/// <param name="menu">The menu the set is viewed in, the query's UiMenu.</param>
+		public static string[] OfferedDimensions(IEnumerable<BuildingCatalogEntry> entries, bool educationMenu, string? menu)
 		{
-			var sample = entries as IReadOnlyList<BuildingCatalogEntry> ?? entries.ToList();
+			var sample = entries.Select(entry => NetworkMenuExtension.Reframe(entry, menu)).ToList();
 
 			return Dimensions
 				.Where(dimension => educationMenu || !Is(dimension, SchoolTier))
@@ -515,16 +547,137 @@ namespace BetterBuildingMenu.Domain
 			return SplitWords(withoutMenu.Length == 0 ? raw : withoutMenu);
 		}
 
+		/// <summary>A Role group's heading: the role's name, or in Transportation its tier's.</summary>
+		/// <remarks>
+		/// In Transportation the tier's own short word, as the tab's tiers read it ("Stations", not
+		/// "Transport Station"): a label plate at a tile's width cut the role's name to
+		/// "TR…ORT STATION". The Role filter keeps the role's name. See docs/design-notes.md,
+		/// "Transit tiers".
+		/// </remarks>
+		private static string RoleLabel(BuildingCatalogEntry entry)
+		{
+			if (IsTransitMenu(entry.UiMenu))
+			{
+				return TransitTierLabel(entry);
+			}
+
+			return entry.BuildingType?.Trim() is { Length: > 0 } role ? BuildingCatalogLabels.ForRole(role) : Other;
+		}
+
 		private static string TransitTierLabel(BuildingCatalogEntry entry)
 		{
-			var sub = entry.SubCategory ?? string.Empty;
+			// Chosen by the tier, not the entry: the key is the tier, and two entries
+			// under one key must read one heading.
+			switch (TransitTier(entry) is int tier && tier >= 0 ? TransitTiers[tier] : null)
+			{
+				case TracksTier:
+					return SubCategoryHeading(entry, TransitWay(entry) ?? PrefabSubCategory.Networks_Tracks);
+				case TransitRole.Stop:
+					return SubCategoryHeading(entry, PrefabSubCategory.Networks_Stops);
+				case TransitRole.Station:
+					return "Stations";
+				case TransitRole.Depot:
+					return "Depots";
+				case TransitRole.CargoStation:
+					return "Cargo Stations";
+				default:
+					return Text(entry.SubCategoryLabel) ?? Text(entry.SubCategory) ?? Other;
+			}
+		}
+
+		/// <summary>A subcategory's heading: the entry's own label where it is filed there, else the
+		/// label the adapter would have given it.</summary>
+		private static string SubCategoryHeading(BuildingCatalogEntry entry, PrefabSubCategory subCategory) =>
+			(string.Equals(entry.SubCategory?.Trim(), subCategory.ToString(), StringComparison.Ordinal)
+				? Text(entry.SubCategoryLabel)
+				: null)
+			?? Text(BuildingCatalogLabels.ForSubCategory(subCategory, subCategory.ToString()))
+			?? Other;
+
+		/// <summary>The tier a mode's way files under: a network, so it has no transit role.</summary>
+		private const string TracksTier = nameof(PrefabSubCategory.Networks_Tracks);
+
+		/// <summary>
+		/// What a mode runs on: Train, Tram and Subway their tracks, Road its public transport
+		/// lanes, Ship its seaways.
+		/// </summary>
+		private static readonly PrefabSubCategory[] TransitWays =
+		{
+			PrefabSubCategory.Networks_Tracks, PrefabSubCategory.Networks_Roads, PrefabSubCategory.Networks_Waterways,
+		};
+
+		/// <summary>The way an entry is filed under, or null when it is none.</summary>
+		private static PrefabSubCategory? TransitWay(BuildingCatalogEntry entry)
+		{
+			var sub = (entry.SubCategory ?? string.Empty).Trim();
+
+			foreach (var way in TransitWays)
+			{
+				if (string.Equals(sub, way.ToString(), StringComparison.Ordinal))
+				{
+					return way;
+				}
+			}
+
+			return null;
+		}
+
+		/// <summary>
+		/// A transit mode's tiers in the order it is built: the track, then where passengers
+		/// board, then the depot that runs the vehicles, then freight.
+		/// </summary>
+		private static readonly string[] TransitTiers =
+		{
+			TracksTier, TransitRole.Station, TransitRole.Stop, TransitRole.Depot, TransitRole.CargoStation,
+		};
+
+		/// <summary>
+		/// A transit asset's tier as a key that sorts in <see cref="TransitTiers"/>' order, the lines
+		/// and anything else last. The ways keep their subcategory in it: lanes, seaways and tracks
+		/// are each their own heading, all ahead of the stations.
+		/// </summary>
+		private static string TransitKey(BuildingCatalogEntry entry) => TransitTier(entry) switch
+		{
+			0 => "0" + Normalize(entry.SubCategory),
+			> 0 and var tier => tier.ToString(CultureInfo.InvariantCulture),
+			_ => "9" + Normalize(entry.SubCategory),
+		};
+
+		/// <summary>
+		/// A transit asset's place within its mode, as its index in <see cref="TransitTiers"/>;
+		/// -1 for one that has none, such as a line.
+		/// </summary>
+		/// <remarks>
+		/// The role where the indexer found one. Otherwise its subcategory stands in: a way (a
+		/// track, a lane, a seaway) by its own, a building with no transit component with the stations, the transit building
+		/// a player looks for first, and a stop with no role still with the stops.
+		/// </remarks>
+		private static int TransitTier(BuildingCatalogEntry entry)
+		{
+			var role = entry.BuildingType?.Trim();
+			var sub = (entry.SubCategory ?? string.Empty).Trim();
+
+			if (role is { Length: > 0 } && Array.IndexOf(TransitTiers, role) is var rank && rank > 0)
+			{
+				return rank;
+			}
+
+			if (TransitWay(entry) is not null)
+			{
+				return Array.IndexOf(TransitTiers, TracksTier);
+			}
 
 			if (sub.StartsWith("ServiceBuildings_", StringComparison.Ordinal))
 			{
-				return "Stations";
+				return Array.IndexOf(TransitTiers, TransitRole.Station);
 			}
 
-			return Text(entry.SubCategoryLabel) ?? Text(entry.SubCategory) ?? Other;
+			if (string.Equals(sub, nameof(PrefabSubCategory.Networks_Stops), StringComparison.Ordinal))
+			{
+				return Array.IndexOf(TransitTiers, TransitRole.Stop);
+			}
+
+			return -1;
 		}
 
 		/// <summary>The second level under a menu category: density tier, transit type, branch, or milestone.</summary>
