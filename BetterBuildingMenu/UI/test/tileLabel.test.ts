@@ -108,6 +108,34 @@ describe("grid tile label shortening", () => {
     assert.ok(shortened.includes("…"), `expected truncation to be marked, got ${shortened}`);
   });
 
+  it("never starts the tail inside a word before the last (cm-m9jp)", () => {
+    // The table shortens with this; "Perpen…r Road" kept the end of a word that
+    // was not the last, a fragment that distinguishes nothing.
+    assert.equal(shortenTileLabel("Perpendicular Road", 15), "Perpendi…Road");
+
+    for (const name of [
+      "Perpendicular Road",
+      "Large Roundabout Road",
+      "Medium Industrial Factory 2x2",
+      "Commercial Gas Station 01 - L1 2x2",
+      "Highway Interchange Cloverleaf",
+      "Elevated Subway Station Large",
+    ]) {
+      const lastWordStart = name.lastIndexOf(" ") + 1;
+      for (let budget = 4; budget < name.length; budget += 1) {
+        const shortened = shortenTileLabel(name, budget);
+        const tail = shortened.slice(shortened.indexOf("…") + 1);
+        const start = name.length - tail.length;
+
+        assert.ok(shortened.length <= budget, `"${name}" at ${budget} overran: ${shortened}`);
+        assert.ok(
+          start >= lastWordStart || start === 0 || name[start - 1] === " ",
+          `"${name}" at ${budget} split a word before the last: ${shortened}`
+        );
+      }
+    }
+  });
+
   it("marks every truncation, so a cut name never reads as the whole name", () => {
     assert.ok(shortenTileLabel("EU Commercial Gas Station 01 - L1 2x2", 20).includes("…"));
     assert.ok(!shortenTileLabel("Auto Center", 20).includes("…"));
