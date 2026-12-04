@@ -73,9 +73,9 @@ namespace BetterBuildingMenu.Systems
 			_AssetMenuGroupDimensions.Value = view.GroupDimensions;
 			_BuildingCatalogThenBy.Value = view.EffectiveThenBy;
 			_BuildingCatalogMetricRanges.Value = _assetMenu.MetricRanges;
-			// Recomputed with the catalog so the bounds follow the menu. They come
-			// from InScope, which drops the metric selections, so narrowing a range
-			// cannot shrink the bounds it was typed against.
+			// Recomputed with the catalog so the bounds follow the menu. They are taken
+			// with the facets and the metric ranges cleared, so narrowing a range
+			// cannot shrink the bounds it was typed against. See CatalogView.MetricBounds.
 			_BuildingCatalogMetricBounds.Value = view.MetricBounds;
 			// Over the same set as the bounds, for the same reason: what the table's header
 			// shows must not move as the player pages or ticks a facet. See CatalogView.TableColumns.

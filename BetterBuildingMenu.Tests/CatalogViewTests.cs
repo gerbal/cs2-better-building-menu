@@ -186,6 +186,44 @@ namespace BetterBuildingMenu.Tests
 			Assert.Equal(new[] { 2 }, view.ViewSet.Select(e => e.Id));
 		}
 
+		private static readonly BuildingCatalogEntry[] RangeFixture =
+		{
+			Entry(1, "Wind Turbine", "ServiceBuildings", "Electricity", "Electricity") with { Capacity = 10, Workers = 5 },
+			Entry(2, "Coal Plant", "ServiceBuildings", "Electricity", "Electricity") with { Capacity = 20, Workers = 50 },
+			Entry(3, "Gas Plant", "ServiceBuildings", "Electricity", "Electricity") with { Capacity = 30, Workers = 100 },
+			Entry(4, "Control Hut", "ServiceBuildings", "Electricity", "Electricity") with { Workers = 2, Upkeep = 7 },
+		};
+
+		[Fact]
+		public void BoundsDescribeTheMenuWhateverRangeIsSet()
+		{
+			// cm-gdyw. An untouched field shows its bound and sends it back as a real limit
+			// when the player types into the other end, so bounds narrowed by ANOTHER
+			// metric's range left a limit the player never typed: Capacity at most 15 showed
+			// Workers 5 to 5, typing a Workers minimum sent a maximum of 5, and clearing
+			// Capacity then still hid every plant with more than five workers.
+			var ranged = new CatalogView(RangeFixture, new BuildingCatalogQuery(UiMenu: "Electricity", MaxCapacity: 15));
+			var open = new CatalogView(RangeFixture, new BuildingCatalogQuery(UiMenu: "Electricity"));
+
+			Assert.Equal(new[] { 1 }, ranged.Page.Items.Select(e => e.Id));
+			Assert.Equal(open.MetricBounds, ranged.MetricBounds);
+			Assert.Equal(2, ranged.MetricBounds.MinWorkers);
+			Assert.Equal(100, ranged.MetricBounds.MaxWorkers);
+			Assert.Equal(30, ranged.MetricBounds.MaxCapacity);
+		}
+
+		[Fact]
+		public void TableColumnsDoNotDropWithARange()
+		{
+			// A range rejects every entry without a figure for its metric, so the columns only
+			// those entries fill went with them; the header is read by, not filtered by.
+			var ranged = new CatalogView(RangeFixture, new BuildingCatalogQuery(UiMenu: "Electricity", MinCapacity: 15));
+			var open = new CatalogView(RangeFixture, new BuildingCatalogQuery(UiMenu: "Electricity"));
+
+			Assert.Contains("upkeep", open.TableColumns);
+			Assert.Equal(open.TableColumns, ranged.TableColumns);
+		}
+
 		[Fact]
 		public void PageBoundsAndFacetsComeFromTheSameSetsTheAdapterUsed()
 		{
@@ -197,7 +235,7 @@ namespace BetterBuildingMenu.Tests
 				view.Page.Items.Select(e => e.Id));
 			Assert.Equal(new[] { 4, 5 }, view.Page.Items.Select(e => e.Id));
 			Assert.Equal(
-				CatalogFacets.MetricBoundsOf(BuildingCatalogQueryEngine.InScope(Fixture, query)),
+				CatalogFacets.MetricBoundsOf(BuildingCatalogQueryEngine.InScope(Fixture, BuildingCatalogMetricRange.Clear(query))),
 				view.MetricBounds);
 			Assert.Equal(
 				CatalogFacets.BuildFacetState(BuildingCatalogQueryEngine.InScope(Fixture, query), query).Groups.Select(g => g.Id),
@@ -225,15 +263,19 @@ namespace BetterBuildingMenu.Tests
 			Assert.Equal(new[] { ("2", 1) }, education.SchoolTierCounts.Select(t => (t.Id, t.Count)));
 		}
 
-		[Fact]
-		public void EveryPropertyWalksTheSnapshotOnce()
+		[Theory]
+		[InlineData(false)]
+		[InlineData(true)]
+		public void EveryPropertyWalksTheSnapshotOnce(bool ranged)
 		{
 			// The point of the view: one pass over the snapshot per refresh, plus
-			// cheap passes over the much smaller menu set.
+			// cheap passes over the much smaller menu set. A range too: the bounds'
+			// range-free set is taken from the same pass (cm-gdyw).
 			var counting = new CountingList(Fixture);
-			var view = new CatalogView(counting, new BuildingCatalogQuery(UiMenu: "Electricity"));
+			var query = new BuildingCatalogQuery(UiMenu: "Electricity", MinCapacity: ranged ? 15 : null);
+			var view = new CatalogView(counting, query);
 
-			_ = view.Page; _ = view.MetricBounds; _ = view.FacetState; _ = view.MenuCategoryCounts;
+			_ = view.Page; _ = view.MetricBounds; _ = view.TableColumns; _ = view.FacetState; _ = view.MenuCategoryCounts;
 			_ = view.StripAxis; _ = view.StripTabs; _ = view.ExpandedCategories; _ = view.SchoolTierCounts;
 			_ = view.StripAxis; _ = view.MenuCategoryCounts; _ = view.Page;
 

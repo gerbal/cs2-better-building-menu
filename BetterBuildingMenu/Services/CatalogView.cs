@@ -9,7 +9,7 @@ namespace BetterBuildingMenu.Services
 	/// Every answer one refresh needs, from one pass over the snapshot.
 	/// </summary>
 	/// <remarks>
-	/// The snapshot is scoped to the menu ONCE (<see cref="MenuSet"/>); every other answer is a
+	/// The snapshot is scoped to the menu ONCE (<see cref="RangeFreeMenu"/>); every other answer is a
 	/// pass over that much smaller array, computed once and kept, so a refresh does not re-derive
 	/// the same scope for each question it asks.
 	/// </remarks>
@@ -28,7 +28,7 @@ namespace BetterBuildingMenu.Services
 		private string[]? _dimensions;
 		private string? _effectiveThenBy;
 
-		private BuildingCatalogEntry[]? _menuSet, _viewSet, _tabSet, _tierSet, _wholeMenu;
+		private BuildingCatalogEntry[]? _rangeFreeMenu, _menuSet, _viewSet, _rangeFreeSet, _tabSet, _tierSet, _wholeMenu;
 		private BuildingCatalogPage? _page;
 		private BuildingCatalogMetricRangeState? _bounds;
 		private string[]? _tableColumns;
@@ -109,12 +109,36 @@ namespace BetterBuildingMenu.Services
 		/// </remarks>
 		public string EffectiveGroupBy => _effectiveGroupBy ??= _groupByResolver?.Invoke(this) ?? _query.GroupBy;
 
-		/// <summary>The menu, with category, strip tab and school tier cleared. The one pass over the snapshot.</summary>
-		public BuildingCatalogEntry[] MenuSet => _menuSet ??=
-			BuildingCatalogQueryEngine.InScope(_snapshot, _query with { UiCategory = string.Empty, StripTabs = null, SchoolTier = -1 }).ToArray();
+		/// <summary>Whether any metric range is set, the one case the range-free sets differ.</summary>
+		private bool HasRanges => BuildingCatalogMetricRangeState.FromQuery(_query).HasSelection;
+
+		/// <summary>The menu with the metric ranges cleared as well. The one pass over the snapshot.</summary>
+		/// <remarks>
+		/// InScope clears the facets but not the ranges, so the bounds need a set taken
+		/// before them, and taking it here keeps the snapshot to one walk (cm-gdyw).
+		/// </remarks>
+		private BuildingCatalogEntry[] RangeFreeMenu => _rangeFreeMenu ??= BuildingCatalogQueryEngine.InScope(
+			_snapshot,
+			BuildingCatalogMetricRange.Clear(_query) with { UiCategory = string.Empty, StripTabs = null, SchoolTier = -1 }).ToArray();
+
+		/// <summary>The menu, with category, strip tab and school tier cleared.</summary>
+		public BuildingCatalogEntry[] MenuSet => _menuSet ??= HasRanges
+			? BuildingCatalogQueryEngine.InScope(RangeFreeMenu, _query with { UiCategory = string.Empty, StripTabs = null, SchoolTier = -1 }).ToArray()
+			: RangeFreeMenu;
 
 		/// <summary>What the page is drawn from: menu, category, tab and tier, facets cleared.</summary>
 		public BuildingCatalogEntry[] ViewSet => _viewSet ??= BuildingCatalogQueryEngine.InScope(MenuSet, _query).ToArray();
+
+		/// <summary>The view set with the metric ranges off too: what the ranges are typed against.</summary>
+		/// <remarks>
+		/// From <see cref="RangeFreeMenu"/>, not <see cref="MenuSet"/>, which is ranged
+		/// already. Bounds taken over a ranged set narrow with every range, and an untouched
+		/// field shows its bound and sends it back as a real limit once the other end is
+		/// typed (cm-gdyw).
+		/// </remarks>
+		private BuildingCatalogEntry[] RangeFreeSet => _rangeFreeSet ??= HasRanges
+			? BuildingCatalogQueryEngine.InScope(RangeFreeMenu, BuildingCatalogMetricRange.Clear(_query)).ToArray()
+			: ViewSet;
 
 		/// <summary>Menu, category and tier, but no strip tab — what the strip counts.</summary>
 		public BuildingCatalogEntry[] TabSet => _tabSet ??= BuildingCatalogQueryEngine.InScope(MenuSet, _query with { StripTabs = null }).ToArray();
@@ -164,15 +188,15 @@ namespace BetterBuildingMenu.Services
 			};
 		}
 
-		public BuildingCatalogMetricRangeState MetricBounds => _bounds ??= CatalogFacets.MetricBoundsOf(ViewSet);
+		public BuildingCatalogMetricRangeState MetricBounds => _bounds ??= CatalogFacets.MetricBoundsOf(RangeFreeSet);
 
 		/// <summary>The table's metric columns some entry in view has a figure for (cm-fc7x).</summary>
 		/// <remarks>
-		/// Over <see cref="ViewSet"/>, as the bounds are: every row the menu, tab and search
-		/// hold, not the page, so Load more never brings a column in; and with the facets
-		/// cleared, so ticking one does not redraw the header the list is read by.
+		/// Over the bounds' set: every row the menu, tab and search hold, not the page, so
+		/// Load more never brings a column in; and with the facets and ranges cleared, so
+		/// ticking one or typing one does not redraw the header the list is read by.
 		/// </remarks>
-		public string[] TableColumns => _tableColumns ??= BuildingCatalogTableColumns.FilledBy(ViewSet);
+		public string[] TableColumns => _tableColumns ??= BuildingCatalogTableColumns.FilledBy(RangeFreeSet);
 
 		// Packs alone are counted before the pack filter runs, because that
 		// filter is upstream of InScope and InScope cannot undo it. Without a
