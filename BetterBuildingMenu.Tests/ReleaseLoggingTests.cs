@@ -46,11 +46,11 @@ namespace BetterBuildingMenu.Tests
 			// 30,000 and more, so a Debug line each was 40,000-66,000 lines a load wherever Debug
 			// was on, and a pass several times slower. Per-prefab traces go to Verbose; the
 			// bridge line is one per bridge net, which is what it checks.
-			var source = Path.Combine(ModSourceRoot(), "Systems", "PrefabIndexingSystem.cs");
-			var perPrefab = File.ReadLines(source)
-				.Where(line => Regex.IsMatch(line, @"\bLog\.(Debug|Info)(Format)?\s*\(.*prefab\.name"))
-				.Where(line => !line.Contains("[BRIDGE-NET]"))
-				.Select(line => line.Trim())
+			// Every part of the system, and a call split over lines up to its closing ");".
+			var perPrefab = Directory.EnumerateFiles(Path.Combine(ModSourceRoot(), "Systems"), "PrefabIndexingSystem*.cs")
+				.SelectMany(path => Regex.Matches(File.ReadAllText(path), @"\bLog\.(Debug|Info)(Format)?\s*\((?:(?!\);).)*?prefab\.name(?:(?!\);).)*\);", RegexOptions.Singleline)
+					.Select(match => $"{Path.GetFileName(path)}: {Regex.Replace(match.Value, @"\s+", " ")}"))
+				.Where(call => !call.Contains("[BRIDGE-NET]"))
 				.ToArray();
 
 			Assert.Empty(perPrefab);
