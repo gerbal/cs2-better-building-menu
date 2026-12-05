@@ -263,16 +263,125 @@ namespace BetterBuildingMenu.Tests
 			Assert.Equal(new[] { ("2", 1) }, education.SchoolTierCounts.Select(t => (t.Id, t.Count)));
 		}
 
+		public static IEnumerable<object?[]> NarrowedElectricity()
+		{
+			// Each leaves the Electricity branch alone, or the Gas one, or nothing in the picked tab.
+			yield return new object?[] { null, null, 15.0, 1, 0 };
+			yield return new object?[] { null, "gas", null, 0, 1 };
+			yield return new object?[] { "Gas Power Plant", null, 25.0, 2, 0 };
+			yield return new object?[] { "Gas Power Plant", "coal", null, 1, 0 };
+		}
+
 		[Theory]
-		[InlineData(false)]
-		[InlineData(true)]
-		public void EveryPropertyWalksTheSnapshotOnce(bool ranged)
+		[MemberData(nameof(NarrowedElectricity))]
+		public void TheStripKeepsItsTabsWhateverTheSearchOrRangesLeave(
+			string? tab, string? search, double? maxCapacity, int electricity, int gas)
+		{
+			// cm-1v2t. Decided over what the search and ranges left, one tab left meant no
+			// strip; with a tab picked, the list went empty and no tab, not even All, was left
+			// to click. The tabs come from the menu, their counts from the narrowed list.
+			var query = new BuildingCatalogQuery(
+				UiMenu: "Electricity",
+				StripTabs: tab is null ? null : new[] { tab },
+				SearchText: search ?? string.Empty,
+				MaxCapacity: maxCapacity);
+			var view = new CatalogView(Fixture, query);
+
+			Assert.Equal(StripAxes.Development, view.StripAxis);
+			Assert.Equal(
+				new[] { ("Electricity", electricity), ("Gas Power Plant", gas) },
+				view.StripTabs.Select(t => (t.Id, t.Count)));
+		}
+
+		[Fact]
+		public void ACategoryTheSearchEmptiesIsListedAtZero()
+		{
+			// The UI draws a vanilla category tab only when the counts list it; one the
+			// search emptied must stay listed, or the picked tab goes as the player types.
+			var view = new CatalogView(Fixture, new BuildingCatalogQuery(UiMenu: "Roads", UiCategory: "RoadsSmallRoads", SearchText: "highway"));
+
+			Assert.Equal(
+				new[] { ("RoadsHighways", 1), ("RoadsSmallRoads", 0) },
+				view.MenuCategoryCounts.Select(c => (c.Id, c.Count)));
+			Assert.Empty(view.Page.Items);
+		}
+
+		[Fact]
+		public void SchoolLevelsStayWhenTheSearchLeavesOne()
+		{
+			var entries = new[]
+			{
+				Entry(1, "Elementary School", "ServiceBuildings", "Education & Research", "Education") with { EducationLevel = 1 },
+				Entry(2, "High School", "ServiceBuildings", "Education & Research", "Education") with { EducationLevel = 2 },
+			};
+			var view = new CatalogView(entries, new BuildingCatalogQuery(UiMenu: "Education & Research", SchoolTier: 1, SearchText: "high"));
+
+			Assert.Equal(new[] { ("1", 0), ("2", 1) }, view.SchoolTierCounts.Select(t => (t.Id, t.Count)));
+		}
+
+		[Fact]
+		public void ACategorysBranchTabsStayWhenTheSearchLeavesOne()
+		{
+			var entries = new[]
+			{
+				Entry(1, "Clinic", "ServiceBuildings", "Health & Deathcare", "Healthcare") with { DevTreeBranch = "Healthcare", DevTreeBranchDepth = 0 },
+				Entry(2, "Hospital", "ServiceBuildings", "Health & Deathcare", "Healthcare") with { DevTreeBranch = "Hospitals", DevTreeBranchDepth = 1 },
+				Entry(3, "Cemetery", "ServiceBuildings", "Health & Deathcare", "Deathcare") with { DevTreeBranch = "Deathcare", DevTreeBranchDepth = 0 },
+			};
+			var view = new CatalogView(entries, new BuildingCatalogQuery(UiMenu: "Health & Deathcare", StripTabs: new[] { "Healthcare" }, SearchText: "hospital"));
+
+			Assert.Equal("Healthcare", view.ExpandedCategoryId);
+			Assert.Equal(
+				new[] { ("Healthcare", 0), ("Hospitals", 1) },
+				view.ExpandedCategories.Single().Tabs.Select(t => (t.Id, t.Count)));
+		}
+
+		[Fact]
+		public void DensityTabsStayWhenTheSearchLeavesOne()
+		{
+			BuildingCatalogEntry Zone(int id, string name, BetterBuildingMenu.Domain.Enums.ZoneTypeFilter density) =>
+				Entry(id, name, "Zones", "Zones", "ZonesResidential") with { ZoneType = density };
+			var entries = new[]
+			{
+				Zone(1, "Row House", BetterBuildingMenu.Domain.Enums.ZoneTypeFilter.Low),
+				Zone(2, "Tower", BetterBuildingMenu.Domain.Enums.ZoneTypeFilter.High),
+			};
+			var open = new CatalogView(entries, new BuildingCatalogQuery(UiMenu: "Zones"));
+			var searched = new CatalogView(entries, new BuildingCatalogQuery(UiMenu: "Zones", SearchText: "tower"));
+
+			Assert.Equal(
+				open.ExpandedCategories.Single().Tabs.Select(t => t.Id),
+				searched.ExpandedCategories.Single().Tabs.Select(t => t.Id));
+			Assert.Equal(new[] { 0, 1 }, searched.ExpandedCategories.Single().Tabs.Select(t => t.Count));
+		}
+
+		[Fact]
+		public void TabIconsDoNotChangeWithARange()
+		{
+			// The icons are chosen from the whole menu so a filter cannot relabel a tab; a range
+			// is a filter too. Wind's icon is the branch's first; a range without Wind left Coal's.
+			var entries = Fixture
+				.Select(e => e.Id == 3 ? e with { DevTreeBranchIcon = "wind.svg" } : e.Id == 4 ? e with { DevTreeBranchIcon = "coal.svg" } : e)
+				.ToArray();
+			var open = new CatalogView(entries, new BuildingCatalogQuery(UiMenu: "Electricity"));
+			var ranged = new CatalogView(entries, new BuildingCatalogQuery(UiMenu: "Electricity", MinCapacity: 15));
+
+			Assert.Equal("wind.svg", open.StripTabs.First().Icon);
+			Assert.Equal(open.StripTabs.Select(t => t.Icon), ranged.StripTabs.Select(t => t.Icon));
+		}
+
+		[Theory]
+		[InlineData(false, false)]
+		[InlineData(true, false)]
+		[InlineData(false, true)]
+		[InlineData(true, true)]
+		public void EveryPropertyWalksTheSnapshotOnce(bool ranged, bool searched)
 		{
 			// The point of the view: one pass over the snapshot per refresh, plus
-			// cheap passes over the much smaller menu set. A range too: the bounds'
-			// range-free set is taken from the same pass (cm-gdyw).
+			// cheap passes over the much smaller menu set. A range or search too: the
+			// open menu the tabs and bounds are taken from is that pass (cm-gdyw, cm-1v2t).
 			var counting = new CountingList(Fixture);
-			var query = new BuildingCatalogQuery(UiMenu: "Electricity", MinCapacity: ranged ? 15 : null);
+			var query = new BuildingCatalogQuery(UiMenu: "Electricity", MinCapacity: ranged ? 15 : null, SearchText: searched ? "plant" : string.Empty);
 			var view = new CatalogView(counting, query);
 
 			_ = view.Page; _ = view.MetricBounds; _ = view.TableColumns; _ = view.FacetState; _ = view.MenuCategoryCounts;

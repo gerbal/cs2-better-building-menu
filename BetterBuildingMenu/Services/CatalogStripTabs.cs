@@ -21,12 +21,21 @@ namespace BetterBuildingMenu.Services
 		/// rather than a tab row that hides part of its own category.
 		/// </remarks>
 		/// <param name="translate">Dictionary lookup for the tab labels; the game's own when null.</param>
+		/// <param name="countedOver">The narrower set the tabs are counted over; the entries themselves when null.</param>
 		public static IReadOnlyList<MenuCategoryTabs> BuildDensityTabs(
 			IEnumerable<BuildingCatalogEntry> entries,
 			string uiMenu,
-			Func<string, string?>? translate = null)
+			Func<string, string?>? translate = null,
+			IEnumerable<BuildingCatalogEntry>? countedOver = null)
 		{
 			translate ??= LocaleHelper.TryTranslate;
+
+			// The tiers come from entries and their counts from countedOver where one is given:
+			// the menu before the search and ranges, and after them, so typing cannot take a
+			// tier's tab away (cm-1v2t).
+			var counts = countedOver?
+				.GroupBy(entry => (Category: NetworkMenuExtension.EffectiveCategory(entry, uiMenu) ?? string.Empty, entry.ZoneType))
+				.ToDictionary(group => group.Key, group => group.Count());
 
 			return (entries ?? Array.Empty<BuildingCatalogEntry>())
 				.GroupBy(entry => NetworkMenuExtension.EffectiveCategory(entry, uiMenu) ?? string.Empty)
@@ -45,7 +54,9 @@ namespace BetterBuildingMenu.Services
 							StripAxes.DensityTab.Format(
 								category.Key,
 								BuildingCatalogLabels.DensityTierKey(tier.Key)),
-							tier.Count(),
+							counts is null
+								? tier.Count()
+								: counts.TryGetValue((category.Key, tier.Key), out var counted) ? counted : 0,
 						// Vanilla's own zoning icon for this family AND tier, falling
 						// back to the category's icon in the strip when the game ships
 						// none rather than deriving a mark it never authored.

@@ -141,14 +141,30 @@ describe("the chip row", () => {
     seedBinding(AssetMenuCategories$, [
       category("Highways", 2), category("SmallRoads", 1), category("Roundabouts", 3),
     ]);
-    // By id, as the backend sends them, so the picker's own order is what is pinned.
+    // By id, as the backend sends them, so the picker's own order is what is pinned. The
+    // backend leaves out a category the menu holds nothing under.
     seedBinding(AssetMenuCategoryCounts$, [
-      { id: "Highways", count: 2 }, { id: "Roundabouts", count: 0 }, { id: "SmallRoads", count: 4 },
+      { id: "Highways", count: 2 }, { id: "SmallRoads", count: 4 },
     ]);
     render();
 
     press("Highways");
     assert.deepEqual(pickerItems(), ["SmallRoads", "Highways"]);
+  });
+
+  it("keeps a category the search or a range emptied (cm-1v2t)", () => {
+    seed({ menuCategory: "Highways" });
+    seedBinding(AssetMenuCategories$, [
+      category("Highways", 2), category("SmallRoads", 1), category("Roundabouts", 3),
+    ]);
+    // Listed at 0: the menu holds it, the search emptied it.
+    seedBinding(AssetMenuCategoryCounts$, [
+      { id: "Highways", count: 0 }, { id: "Roundabouts", count: 0 }, { id: "SmallRoads", count: 4 },
+    ]);
+    render();
+
+    press("Highways");
+    assert.deepEqual(pickerItems(), ["SmallRoads", "Highways", "Roundabouts"]);
   });
 
   it("lists every category until the counts arrive", () => {

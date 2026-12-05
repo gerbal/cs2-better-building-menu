@@ -9,7 +9,7 @@ namespace BetterBuildingMenu.Services
 	/// Every answer one refresh needs, from one pass over the snapshot.
 	/// </summary>
 	/// <remarks>
-	/// The snapshot is scoped to the menu ONCE (<see cref="RangeFreeMenu"/>); every other answer is a
+	/// The snapshot is scoped to the menu ONCE (<see cref="OpenMenu"/>); every other answer is a
 	/// pass over that much smaller array, computed once and kept, so a refresh does not re-derive
 	/// the same scope for each question it asks.
 	/// </remarks>
@@ -28,7 +28,7 @@ namespace BetterBuildingMenu.Services
 		private string[]? _dimensions;
 		private string? _effectiveThenBy;
 
-		private BuildingCatalogEntry[]? _rangeFreeMenu, _menuSet, _viewSet, _rangeFreeSet, _tabSet, _tierSet, _wholeMenu;
+		private BuildingCatalogEntry[]? _openMenu, _rangeFreeMenu, _menuSet, _viewSet, _rangeFreeSet, _tabSet, _tierSet, _openTabSet, _openTierSet, _wholeMenu;
 		private BuildingCatalogPage? _page;
 		private BuildingCatalogMetricRangeState? _bounds;
 		private string[]? _tableColumns;
@@ -112,14 +112,31 @@ namespace BetterBuildingMenu.Services
 		/// <summary>Whether any metric range is set, the one case the range-free sets differ.</summary>
 		private bool HasRanges => BuildingCatalogMetricRangeState.FromQuery(_query).HasSelection;
 
-		/// <summary>The menu with the metric ranges cleared as well. The one pass over the snapshot.</summary>
+		/// <summary>Whether a search is typed, which narrows every set but the open ones.</summary>
+		private bool HasSearch => !string.IsNullOrWhiteSpace(_query.SearchText);
+
+		/// <summary>The query with what the player types cleared: the search and the metric ranges.</summary>
+		private static BuildingCatalogQuery Opened(BuildingCatalogQuery query) =>
+			BuildingCatalogMetricRange.Clear(query) with { SearchText = string.Empty };
+
+		/// <summary>
+		/// The menu before the search and the metric ranges. The one pass over the snapshot.
+		/// </summary>
 		/// <remarks>
-		/// InScope clears the facets but not the ranges, so the bounds need a set taken
-		/// before them, and taking it here keeps the snapshot to one walk (cm-gdyw).
+		/// InScope clears the facets but not the search or the ranges. The bounds need a set taken
+		/// before the ranges (cm-gdyw), and which tabs a row draws needs one taken before both
+		/// (cm-1v2t); every narrower set is taken from this one, so the snapshot is walked once.
 		/// </remarks>
-		private BuildingCatalogEntry[] RangeFreeMenu => _rangeFreeMenu ??= BuildingCatalogQueryEngine.InScope(
+		private BuildingCatalogEntry[] OpenMenu => _openMenu ??= BuildingCatalogQueryEngine.InScope(
 			_snapshot,
-			BuildingCatalogMetricRange.Clear(_query) with { UiCategory = string.Empty, StripTabs = null, SchoolTier = -1 }).ToArray();
+			Opened(_query) with { UiCategory = string.Empty, StripTabs = null, SchoolTier = -1 }).ToArray();
+
+		/// <summary>The menu with the search applied and the metric ranges cleared.</summary>
+		private BuildingCatalogEntry[] RangeFreeMenu => _rangeFreeMenu ??= HasSearch
+			? BuildingCatalogQueryEngine.InScope(
+				OpenMenu,
+				BuildingCatalogMetricRange.Clear(_query) with { UiCategory = string.Empty, StripTabs = null, SchoolTier = -1 }).ToArray()
+			: OpenMenu;
 
 		/// <summary>The menu, with category, strip tab and school tier cleared.</summary>
 		public BuildingCatalogEntry[] MenuSet => _menuSet ??= HasRanges
@@ -145,6 +162,21 @@ namespace BetterBuildingMenu.Services
 
 		/// <summary>Menu and strip tab, no category or tier — what the school tiers count.</summary>
 		public BuildingCatalogEntry[] TierSet => _tierSet ??= BuildingCatalogQueryEngine.InScope(MenuSet, _query with { SchoolTier = -1, UiCategory = string.Empty }).ToArray();
+
+		/// <summary><see cref="TabSet"/> before the search and ranges: which tabs the strip draws.</summary>
+		/// <remarks>
+		/// A row decides its tabs here and counts them over <see cref="TabSet"/>. Decided over the
+		/// narrowed set, a search or range that left one tab hid the row, and with a tab picked
+		/// the list went empty with no tab, not even All, left to click (cm-1v2t).
+		/// </remarks>
+		private BuildingCatalogEntry[] OpenTabSet => _openTabSet ??= HasSearch || HasRanges
+			? BuildingCatalogQueryEngine.InScope(OpenMenu, Opened(_query) with { StripTabs = null }).ToArray()
+			: TabSet;
+
+		/// <summary><see cref="TierSet"/> before the search and ranges: which school levels the row draws.</summary>
+		private BuildingCatalogEntry[] OpenTierSet => _openTierSet ??= HasSearch || HasRanges
+			? BuildingCatalogQueryEngine.InScope(OpenMenu, Opened(_query) with { SchoolTier = -1, UiCategory = string.Empty }).ToArray()
+			: TierSet;
 
 		public BuildingCatalogPage Page => _page ??= WithGroupLabels(BuildingCatalogQueryEngine.Query(GroupedSet, GroupedQuery));
 
@@ -213,15 +245,29 @@ namespace BetterBuildingMenu.Services
 		/// </summary>
 		/// <remarks>
 		/// Over <see cref="MenuSet"/>, so the category's own axis is excluded and choosing
-		/// one tab does not read every other as empty. Search counts; the facet selections do
-		/// not. Counted against the category the entry answers to IN THIS MENU rather than its
-		/// own UiCategory.
+		/// one tab does not read every other as empty. Search and ranges count; the facet
+		/// selections do not. Counted against the category the entry answers to IN THIS MENU
+		/// rather than its own UiCategory. Every category the menu holds before the search and
+		/// ranges is listed, at 0 where they empty it, so its tab stays drawn (cm-1v2t).
 		/// </remarks>
-		public IReadOnlyList<MenuCategoryCount> MenuCategoryCounts => _counts ??= MenuSet
-			.GroupBy(entry => NetworkMenuExtension.EffectiveCategory(entry, _query.UiMenu) ?? string.Empty)
-			.Select(group => new MenuCategoryCount(group.Key, group.Count()))
-			.OrderBy(count => count.Id, StringComparer.Ordinal)
-			.ToArray();
+		public IReadOnlyList<MenuCategoryCount> MenuCategoryCounts => _counts ??= ComputeMenuCategoryCounts();
+
+		private string CategoryOf(BuildingCatalogEntry entry) =>
+			NetworkMenuExtension.EffectiveCategory(entry, _query.UiMenu) ?? string.Empty;
+
+		private IReadOnlyList<MenuCategoryCount> ComputeMenuCategoryCounts()
+		{
+			var counts = MenuSet
+				.GroupBy(CategoryOf)
+				.ToDictionary(group => group.Key, group => group.Count(), StringComparer.Ordinal);
+
+			return OpenMenu
+				.Select(CategoryOf)
+				.Distinct(StringComparer.Ordinal)
+				.Select(id => new MenuCategoryCount(id, counts.TryGetValue(id, out var n) ? n : 0))
+				.OrderBy(count => count.Id, StringComparer.Ordinal)
+				.ToArray();
+		}
 
 		public string ExpandedCategoryId => _expandedId ??= ComputeExpandedCategoryId();
 
@@ -235,8 +281,8 @@ namespace BetterBuildingMenu.Services
 			}
 
 			// The strip's branch, so a building another service's tree unlocks does not split its
-			// category on its own.
-			return MenuSet
+			// category on its own. Over the open menu, so typing does not fold the branches.
+			return OpenMenu
 				.Where(entry => !string.IsNullOrEmpty(entry.DevTreeBranch))
 				.GroupBy(entry => NetworkMenuExtension.EffectiveCategory(entry, _query.UiMenu) ?? string.Empty)
 				.Where(group => group.Key.Length > 0
@@ -258,16 +304,20 @@ namespace BetterBuildingMenu.Services
 				return Array.Empty<MenuBranchCount>();
 			}
 
-			// The menu set narrowed to that category, tier kept, tabs cleared.
+			// The menu set narrowed to that category, tier kept, tabs cleared: the tabs from it
+			// before the search and ranges, their counts after (cm-1v2t).
+			var counts = CountBy(
+				BuildingCatalogQueryEngine.InScope(MenuSet, _query with { UiCategory = category, StripTabs = null }),
+				entry => entry.DevTreeBranch ?? string.Empty);
 			var tabs = BuildingCatalogQueryEngine
-				.InScope(MenuSet, _query with { UiCategory = category, StripTabs = null })
+				.InScope(OpenMenu, Opened(_query) with { UiCategory = category, StripTabs = null })
 				.GroupBy(entry => entry.DevTreeBranch ?? string.Empty)
 				.Where(group => group.Key.Length > 0)
 				.OrderBy(group => group.Min(entry => entry.DevTreeBranchDepth))
 				.ThenBy(group => group.Key, StringComparer.Ordinal)
 				.Select(group => new MenuBranchCount(
 					group.Key,
-					group.Count(),
+					CountOf(counts, group.Key),
 					BranchIcon(category, group.Key) ?? CatalogStripTabs.TabIcon(group, authored: true)))
 				.ToArray();
 
@@ -280,7 +330,7 @@ namespace BetterBuildingMenu.Services
 
 		private IReadOnlyList<MenuCategoryTabs> ComputeExpandedCategories()
 		{
-			var density = CatalogStripTabs.BuildDensityTabs(MenuSet, _query.UiMenu);
+			var density = CatalogStripTabs.BuildDensityTabs(OpenMenu, _query.UiMenu, countedOver: MenuSet);
 
 			if (density.Count > 0)
 			{
@@ -302,6 +352,7 @@ namespace BetterBuildingMenu.Services
 		/// categories expands. A menu vanilla never split takes the axis that cuts most
 		/// evenly — smallest largest bucket — among a short hand-picked list of cuts the
 		/// game itself authored; an axis yielding fewer than two groups is not a choice.
+		/// Judged before the search and ranges, so neither can take the row away (cm-1v2t).
 		/// </remarks>
 		public string StripAxis => _axis ??= ComputeStripAxis();
 
@@ -317,7 +368,8 @@ namespace BetterBuildingMenu.Services
 
 			foreach (var axis in new[] { StripAxes.Development, StripAxes.AssetType })
 			{
-				var tabs = StripTabsFor(TabSet, axis);
+				// Sized over the open set too, so the axis cannot flip while the player types.
+				var tabs = StripTabsFor(OpenTabSet, OpenTabSet, axis);
 
 				if (tabs.Count < 2)
 				{
@@ -347,7 +399,7 @@ namespace BetterBuildingMenu.Services
 				return Array.Empty<MenuBranchCount>();
 			}
 
-			var tabs = StripTabsFor(TabSet, axis);
+			var tabs = StripTabsFor(OpenTabSet, TabSet, axis);
 
 			if (axis != StripAxes.AssetType)
 			{
@@ -356,6 +408,7 @@ namespace BetterBuildingMenu.Services
 
 			// The tab set narrowed to the entries answering to the Buildings tab.
 			var buildingNodes = StripTabsFor(
+				OpenTabSet.Where(entry => BuildingCatalogQueryEngine.StripMatches(entry, StripAxes.BuildingValue)).ToArray(),
 				TabSet.Where(entry => BuildingCatalogQueryEngine.StripMatches(entry, StripAxes.BuildingValue)).ToArray(),
 				StripAxes.Development);
 
@@ -369,27 +422,47 @@ namespace BetterBuildingMenu.Services
 				.ToArray();
 		}
 
-		private IReadOnlyList<MenuBranchCount> StripTabsFor(IEnumerable<BuildingCatalogEntry> set, string axis)
+		/// <summary>The tabs <paramref name="shape"/> splits into on <paramref name="axis"/>, counted over <paramref name="counted"/>.</summary>
+		/// <remarks>
+		/// Ordered by the shape's own sizes, so a tab does not move under the cursor while the
+		/// player types (cm-1v2t).
+		/// </remarks>
+		private IReadOnlyList<MenuBranchCount> StripTabsFor(
+			IEnumerable<BuildingCatalogEntry> shape,
+			IEnumerable<BuildingCatalogEntry> counted,
+			string axis)
 		{
-			var tabs = set
+			var counts = ReferenceEquals(shape, counted)
+				? null
+				: CountBy(counted, entry => BuildingCatalogQueryEngine.StripValue(entry, axis));
+			var tabs = shape
 				.GroupBy(entry => BuildingCatalogQueryEngine.StripValue(entry, axis))
 				.Where(group => group.Key.Length > 0)
 				.Select(group => new
 				{
 					Tab = new MenuBranchCount(
 						group.Key,
-						group.Count(),
+						counts is null ? group.Count() : CountOf(counts, group.Key),
 						StripIcon(axis, group.Key) ?? CatalogStripTabs.TabIcon(group, axis == StripAxes.Development)),
 					Depth = group.Min(entry => entry.DevTreeBranchDepth),
+					Size = group.Count(),
 				})
 				.OrderBy(x => axis == StripAxes.Development ? x.Depth : 0)
-				.ThenByDescending(x => axis == StripAxes.Development ? 0 : x.Tab.Count)
+				.ThenByDescending(x => axis == StripAxes.Development ? 0 : x.Size)
 				.ThenBy(x => x.Tab.Id, StringComparer.Ordinal)
 				.Select(x => x.Tab)
 				.ToArray();
 
 			return Disambiguate(tabs, tab => StripIcon(axis, tab.Id, allowCategoryGlyph: false));
 		}
+
+		private static Dictionary<string, int> CountBy(
+			IEnumerable<BuildingCatalogEntry> entries,
+			Func<BuildingCatalogEntry, string> key) =>
+			entries.GroupBy(key).ToDictionary(group => group.Key, group => group.Count(), StringComparer.Ordinal);
+
+		private static int CountOf(Dictionary<string, int> counts, string key) =>
+			counts.TryGetValue(key, out var n) ? n : 0;
 
 		/// <summary>
 		/// Gives a tab its own picture when the one it chose is already on a
@@ -433,16 +506,17 @@ namespace BetterBuildingMenu.Services
 		}
 
 		/// <summary>
-		/// The menu whatever the player has narrowed: no category, tab, tier, search or facets, and
+		/// The menu whatever the player has narrowed: no category, tab, tier, search, ranges or facets, and
 		/// the pack-ignored projection where the toolbar's packs narrowed it. What a tab's icon is
 		/// chosen from, so it names the same thing in every state.
 		/// </summary>
 		private BuildingCatalogEntry[] WholeMenu => _wholeMenu ??= BuildingCatalogQueryEngine
 			.InScope(
-				// The menu set is the one walk over the snapshot; only a pack
-				// selection makes a second projection worth reading.
-				_packScope?.Invoke() ?? MenuSet,
-				_query with { UiCategory = string.Empty, StripTabs = null, SchoolTier = -1, SearchText = string.Empty })
+				// The open menu is the one walk over the snapshot; only a pack
+				// selection makes a second projection worth reading. Ranges cleared
+				// as well as the search, or a range could swap a tab's picture.
+				_packScope?.Invoke() ?? OpenMenu,
+				Opened(_query) with { UiCategory = string.Empty, StripTabs = null, SchoolTier = -1 })
 			.ToArray();
 
 		/// <summary>
@@ -478,16 +552,24 @@ namespace BetterBuildingMenu.Services
 				: CatalogStripTabs.TabIcon(whole, axis == StripAxes.Development, allowCategoryGlyph);
 		}
 
-		public IReadOnlyList<MenuBranchCount> SchoolTierCounts => _tiers ??= TierSet
-			.Where(entry => SchoolTierId(entry) is not null)
-			.GroupBy(entry => entry.EducationLevel.GetValueOrDefault())
-			.Select(group => new MenuBranchCount(
-				SchoolTierId(group.First())!,
-				group.Count(),
-				CatalogStripTabs.SchoolTierIcon,
-				BuildingCatalogGrouping.SchoolTierLabel(group.Key, _schoolTierNames) ?? string.Empty))
-			.OrderBy(count => count.Id, StringComparer.Ordinal)
-			.ToArray();
+		/// <summary>The school-level tabs: those the menu holds before the search and ranges, counted after (cm-1v2t).</summary>
+		public IReadOnlyList<MenuBranchCount> SchoolTierCounts => _tiers ??= ComputeSchoolTierCounts();
+
+		private IReadOnlyList<MenuBranchCount> ComputeSchoolTierCounts()
+		{
+			var counts = CountBy(TierSet.Where(entry => SchoolTierId(entry) is not null), entry => SchoolTierId(entry)!);
+
+			return OpenTierSet
+				.Where(entry => SchoolTierId(entry) is not null)
+				.GroupBy(entry => entry.EducationLevel.GetValueOrDefault())
+				.Select(group => new MenuBranchCount(
+					SchoolTierId(group.First())!,
+					CountOf(counts, SchoolTierId(group.First())!),
+					CatalogStripTabs.SchoolTierIcon,
+					BuildingCatalogGrouping.SchoolTierLabel(group.Key, _schoolTierNames) ?? string.Empty))
+				.OrderBy(count => count.Id, StringComparer.Ordinal)
+				.ToArray();
+		}
 
 		/// <summary>The school-level tab an entry sits under, or null for none.</summary>
 		private static string? SchoolTierId(BuildingCatalogEntry entry) =>

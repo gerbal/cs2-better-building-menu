@@ -147,14 +147,15 @@ describe("Which category tabs are worth drawing", () => {
     assert.deepEqual(visibleCategories(categories, null).map((c) => c.id), ["SmallRoads", "Ship"]);
   });
 
-  it("keeps a tab the backend counted as zero only when it said nothing", () => {
-    // An explicit 0 is an answer; absence from a populated table is too. Both
-    // mean the tab is a dead end.
-    const categories = [tab("A"), tab("B")];
+  it("keeps a tab the backend listed at zero (cm-1v2t)", () => {
+    // The backend lists every category the menu holds before the search and
+    // ranges, at 0 where they empty it. Hiding those took the picked tab away
+    // while the player typed; only absence means the menu holds nothing there.
+    const categories = [tab("A"), tab("B"), tab("C")];
 
     assert.deepEqual(
       visibleCategories(categories, [{ id: "A", count: 3 }, { id: "B", count: 0 }]).map((c) => c.id),
-      ["A"]
+      ["A", "B"]
     );
   });
 

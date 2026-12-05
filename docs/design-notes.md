@@ -479,6 +479,19 @@ the cards built, and most of a long menu sits below the fold.
   first open pays for it. The cache is keyed on the toolbar's theme and pack selection, and survives
   unlocks and uniques built or bulldozed, whose state is patched into the cached rows.
 
+## The strip's tabs stay while the player types
+
+Which tabs a row draws (vanilla categories, a category's branches, density tiers, school levels,
+the fallback strip and its axis) is decided over the menu before the search and the metric
+ranges (`CatalogView.OpenMenu`). Each tab's count is taken after them, so a tab they empty reads
+0. Decided over the narrowed list, a search or range that left one tab hid the row, as a row of
+one is not a choice. With a tab picked, the list then went empty with no tab left to click, not
+even All, and the empty-state line blamed the search or range for matches that sat one tab over
+(cm-1v2t). The C# lists every category the open menu holds, at 0 where it is emptied, and the UI
+draws a category tab by whether it is listed, not by its count. A category the menu holds nothing
+under is still left out. Tab order and icons come from the open menu too, so a tab does not move
+or change its picture under the cursor.
+
 ## Newly unlocked marks
 
 When a milestone or the development tree unlocks an asset, the game puts `UIHighlight` on the
