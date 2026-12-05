@@ -400,6 +400,87 @@ namespace BetterBuildingMenu.Tests
 			Assert.Equal(new[] { ("Electricity", 1) }, view.MenuCategoryCounts.Select(c => (c.Id, c.Count)));
 		}
 
+		/// <summary>A view resolved as BuildingMenuUISystem resolves it: the choice, held to what the menu offers.</summary>
+		private static CatalogView Resolved(IReadOnlyList<BuildingCatalogEntry> snapshot, BuildingCatalogQuery query) =>
+			new(snapshot, query, groupByResolver: built => BuildingCatalogGrouping.Effective(
+				query.GroupBy, false, built.StripAxis, false, built.GroupDimensions));
+
+		public static IEnumerable<object?[]> NarrowedElectricityGrouping()
+		{
+			// Each leaves one branch, so Development no longer splits what is left.
+			foreach (var groupBy in new[] { "", BuildingCatalogGrouping.Development })
+			{
+				yield return new object?[] { groupBy, null, 15.0 };
+				yield return new object?[] { groupBy, "gas", null };
+			}
+		}
+
+		[Theory]
+		[MemberData(nameof(NarrowedElectricityGrouping))]
+		public void TheGroupingStaysWhateverTheSearchOrRangesLeave(string groupBy, string? search, double? maxCapacity)
+		{
+			// cm-smhy. The picker's choices were judged over what the search and ranges left:
+			// one branch left and Development was no longer offered, so the page fell to None
+			// and lost its headings, and the picker read None, until the range was cleared.
+			var open = Resolved(Fixture, new BuildingCatalogQuery(UiMenu: "Electricity", GroupBy: groupBy));
+			var narrowed = Resolved(Fixture, new BuildingCatalogQuery(
+				UiMenu: "Electricity", GroupBy: groupBy, SearchText: search ?? string.Empty, MaxCapacity: maxCapacity));
+
+			Assert.Equal(BuildingCatalogGrouping.Development, open.EffectiveGroupBy);
+			Assert.Equal(open.GroupDimensions, narrowed.GroupDimensions);
+			Assert.Equal(BuildingCatalogGrouping.Development, narrowed.EffectiveGroupBy);
+			Assert.All(narrowed.Page.Items, entry => Assert.NotEmpty(entry.GroupPath ?? System.Array.Empty<string>()));
+		}
+
+		private static readonly BuildingCatalogEntry[] RoadsTypes =
+		{
+			TestEntries.Make(30, "Avenue", category: "Networks", subCategory: "Networks_Roads") with
+			{
+				UiMenu = "Roads", UiCategory = "RoadsMediumRoads", DevTreeBranch = "Basic",
+			},
+			TestEntries.Make(31, "Avenue Bridge", category: "Networks", subCategory: "Networks_Bridges") with
+			{
+				UiMenu = "Roads", UiCategory = "RoadsMediumRoads", DevTreeBranch = "Grand Bridge",
+			},
+		};
+
+		[Theory]
+		[InlineData("", BuildingCatalogGrouping.SubCategory)]
+		[InlineData(BuildingCatalogGrouping.Development, BuildingCatalogGrouping.Development)]
+		public void TheSecondLevelStaysWhateverTheSearchLeaves(string thenBy, string expected)
+		{
+			// cm-smhy. Roads reads by Type where Type splits the menu; judged over the search's
+			// matches, "bridge" left one type and the second level changed as the player typed.
+			// A second level the player picked went the same way, no longer offered.
+			var query = new BuildingCatalogQuery(UiMenu: "Roads", GroupBy: BuildingCatalogGrouping.MenuCategory, ThenBy: thenBy);
+			var open = new CatalogView(RoadsTypes, query);
+			var searched = new CatalogView(RoadsTypes, query with { SearchText = "bridge" });
+
+			Assert.Equal(expected, open.EffectiveThenBy);
+			Assert.Equal(new[] { 31 }, searched.Page.Items.Select(e => e.Id));
+			Assert.Equal(expected, searched.EffectiveThenBy);
+		}
+
+		[Fact]
+		public void TheGroupingStillFollowsTheTabPicked()
+		{
+			// Only the search and ranges are set aside: the tab is the player choosing a smaller
+			// menu, and Parking's default second level is what its buildings park.
+			var lot = TestEntries.Make(40, "Small Parking Lot", category: "Networks", subCategory: "Networks_Roads") with
+			{
+				UiMenu = "Roads", UiCategory = "RoadsParking", ParkingVehicles = new[] { "Vehicles" },
+			};
+			var set = RoadsTypes.Concat(new[]
+			{
+				lot,
+				lot with { Id = 41, Name = "Bicycle Parking Hall", ParkingVehicles = new[] { "Bicycles" } },
+			}).ToArray();
+			var query = new BuildingCatalogQuery(UiMenu: "Roads", UiCategory: "RoadsParking", GroupBy: BuildingCatalogGrouping.MenuCategory);
+
+			Assert.Equal(BuildingCatalogGrouping.Vehicle, new CatalogView(set, query).EffectiveThenBy);
+			Assert.Equal(BuildingCatalogGrouping.Vehicle, new CatalogView(set, query with { SearchText = "hall" }).EffectiveThenBy);
+		}
+
 		[Theory]
 		[InlineData(false, false)]
 		[InlineData(true, false)]
@@ -413,7 +494,14 @@ namespace BetterBuildingMenu.Tests
 			var counting = new CountingList(Fixture);
 			var query = new BuildingCatalogQuery(UiMenu: "Electricity", MinCapacity: ranged ? 15 : null, SearchText: searched ? "plant" : string.Empty);
 			var view = new CatalogView(counting, query);
+			// Category grouping too, so the second level's default is judged over its fold (cm-smhy).
+			var groupedCounting = new CountingList(Fixture);
+			var grouped = new CatalogView(groupedCounting, query with { GroupBy = BuildingCatalogGrouping.MenuCategory });
 
+			_ = grouped.GroupDimensions; _ = grouped.EffectiveThenBy; _ = grouped.Page;
+			Assert.Equal(1, groupedCounting.Walks);
+
+			_ = view.GroupDimensions; _ = view.EffectiveThenBy;
 			_ = view.Page; _ = view.MetricBounds; _ = view.TableColumns; _ = view.FacetState; _ = view.MenuCategoryCounts;
 			_ = view.StripAxis; _ = view.StripTabs; _ = view.ExpandedCategories; _ = view.SchoolTierCounts;
 			_ = view.StripAxis; _ = view.MenuCategoryCounts; _ = view.Page;

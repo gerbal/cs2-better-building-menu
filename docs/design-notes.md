@@ -494,6 +494,15 @@ or change its picture under the cursor. With no menu open the strip draws nothin
 menu is the whole catalog, so there the tabs still come from the narrowed list: keeping the
 shape there grouped every branch in the game on each keystroke of a search.
 
+The Group by picker follows the same rule. Which dimensions it offers is judged over the open
+menu (`CatalogView.GroupDimensions`), and the menu's default second level over the tab picked
+before the search and ranges (`MenuDefaultThenBy`). Judged over the narrowed list, Electricity
+with Capacity at most 5,000 left three solar plants in one branch, so Development was no longer
+offered, the page fell to None and lost its headings, and the picker read None until the range
+was cleared (cm-smhy). Now a narrowed page keeps its grouping, with fewer headings where fewer
+groups are left. Search everything keeps judging its picker over its matches, for the reason
+above.
+
 ## Newly unlocked marks
 
 When a milestone or the development tree unlocks an asset, the game puts `UIHighlight` on the

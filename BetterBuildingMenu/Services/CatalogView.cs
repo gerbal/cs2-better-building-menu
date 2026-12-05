@@ -60,12 +60,18 @@ namespace BetterBuildingMenu.Services
 			_schoolTierNames = schoolTierNames;
 		}
 
-		/// <summary>The dimension ids the picker should offer for this menu set.</summary>
-		public string[] GroupDimensions => _dimensions ??= BuildingCatalogGrouping.OfferedDimensions(MenuSet, _educationMenu);
+		/// <summary>The dimension ids the picker should offer for this menu.</summary>
+		/// <remarks>
+		/// Judged over <see cref="ShapeMenu"/>: in a menu, the menu before the search and ranges;
+		/// in Search everything, its matches. Judged over what the search and ranges left, one branch left took Development off the picker, and the page fell to
+		/// None and lost its headings until the range was cleared (cm-smhy).
+		/// </remarks>
+		public string[] GroupDimensions => _dimensions ??= BuildingCatalogGrouping.OfferedDimensions(ShapeMenu, _educationMenu);
 
 		/// <summary>The level under the first grouping's groups: this menu's pick where it can act here,
 		/// else the menu's default (<see cref="BuildingCatalogGrouping.DefaultThenBy"/>), judged on this
-		/// view's scope folded as a branch level groups it (Parking's lone branches).</summary>
+		/// view's scope before the search and ranges (see <see cref="MenuDefaultThenBy"/>), folded as a
+		/// branch level groups it (Parking's lone branches).</summary>
 		public string EffectiveThenBy => _effectiveThenBy ??= BuildingCatalogGrouping.EffectiveThenBy(
 			_query.ThenBy,
 			EffectiveGroupBy,
@@ -75,11 +81,28 @@ namespace BetterBuildingMenu.Services
 		/// <summary>The menu's own second level. Roads reads by Type (roads, then bridges, quays, paths
 		/// and the rest it gathers) wherever that splits anything, and by Vehicle in a tab Vehicle
 		/// splits (Parking); every other menu by the kind most of its buildings draw under.</summary>
+		/// <remarks>
+		/// Judged on the tab the player picked, but before the search and ranges where
+		/// <see cref="KeepsShape"/>, so the second level does not change as they type (cm-smhy).
+		/// </remarks>
 		private string MenuDefaultThenBy()
 		{
-			var scope = string.Equals(EffectiveGroupBy, BuildingCatalogGrouping.MenuCategory, StringComparison.OrdinalIgnoreCase)
-				? BuildingCatalogQueryEngine.InScope(RoadsLoneBranches.Fold(MenuSet, _query.UiMenu), _query).ToArray()
-				: ViewSet;
+			var byCategory = string.Equals(EffectiveGroupBy, BuildingCatalogGrouping.MenuCategory, StringComparison.OrdinalIgnoreCase);
+
+			// Only Roads and Category grouping read the scope: DefaultThenBy answers None for any
+			// other first level without looking. Taking it anyway cost a pass over the open menu
+			// on every keystroke of a search.
+			if (!byCategory && !VanillaMenus.IsRoads(_query.UiMenu))
+			{
+				return BuildingCatalogGrouping.None;
+			}
+
+			var shapeQuery = KeepsShape ? Opened(_query) : _query;
+			var scope = byCategory
+				? BuildingCatalogQueryEngine.InScope(RoadsLoneBranches.Fold(ShapeMenu, _query.UiMenu), shapeQuery).ToArray()
+				: KeepsShape
+					? BuildingCatalogQueryEngine.InScope(OpenMenu, shapeQuery).ToArray()
+					: ViewSet;
 
 			if (VanillaMenus.IsRoads(_query.UiMenu))
 			{
@@ -132,16 +155,19 @@ namespace BetterBuildingMenu.Services
 			Opened(_query) with { UiCategory = string.Empty, StripTabs = null, SchoolTier = -1 }).ToArray();
 
 		/// <summary>
-		/// Whether the tabs are decided before the search and ranges: in a menu, with either set.
+		/// Whether the tabs and the grouping are decided before the search and ranges: in a menu,
+		/// with either set.
 		/// </summary>
 		/// <remarks>
 		/// With no menu open the strip draws nothing, and the open menu is the whole catalog, so
 		/// deciding tabs over it would group every branch in the game on each keystroke of a
-		/// search for a strip no one sees. There the narrowed sets stand in, as they always did.
+		/// search for a strip no one sees. There the narrowed sets stand in, as they always did,
+		/// and Search everything's grouping follows its matches: there is no menu to keep the
+		/// shape of.
 		/// </remarks>
 		private bool KeepsShape => !string.IsNullOrWhiteSpace(_query.UiMenu) && (HasSearch || HasRanges);
 
-		/// <summary>What the tab rows are decided over: <see cref="OpenMenu"/> where <see cref="KeepsShape"/>, else the menu set.</summary>
+		/// <summary>What the tab rows and the grouping choices are decided over: <see cref="OpenMenu"/> where <see cref="KeepsShape"/>, else the menu set.</summary>
 		private BuildingCatalogEntry[] ShapeMenu => KeepsShape ? OpenMenu : MenuSet;
 
 		/// <summary>The menu with the search applied and the metric ranges cleared.</summary>
@@ -205,8 +231,10 @@ namespace BetterBuildingMenu.Services
 
 		/// <summary>
 		/// The menu set the page is grouped from: Parking's lone branches folded where the category
-		/// heads the branches (RoadsLoneBranches), the menu set itself everywhere else. Whatever level
-		/// is beneath: the default is judged on the folded set, so it must be the set the page shows.
+		/// heads the branches (RoadsLoneBranches), the menu set itself everywhere else. The second
+		/// level's default is judged on the same fold, of the menu before the search and ranges where
+		/// <see cref="KeepsShape"/> (cm-smhy); the fold of what they leave can differ, as a branch
+		/// they cut to one building folds, but that moves headings, not which level is drawn.
 		/// </summary>
 		private IReadOnlyList<BuildingCatalogEntry> GroupedSet =>
 			string.Equals(EffectiveGroupBy, BuildingCatalogGrouping.MenuCategory, StringComparison.OrdinalIgnoreCase)
