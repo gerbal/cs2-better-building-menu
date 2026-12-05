@@ -62,15 +62,16 @@ namespace BetterBuildingMenu.Services
 
 		/// <summary>The dimension ids the picker should offer for this menu.</summary>
 		/// <remarks>
-		/// Judged over <see cref="ShapeMenu"/>, the menu before the search and ranges. Judged over
-		/// what they left, one branch left took Development off the picker, and the page fell to
+		/// Judged over <see cref="ShapeMenu"/>: in a menu, the menu before the search and ranges;
+		/// in Search everything, its matches. Judged over what the search and ranges left, one branch left took Development off the picker, and the page fell to
 		/// None and lost its headings until the range was cleared (cm-smhy).
 		/// </remarks>
 		public string[] GroupDimensions => _dimensions ??= BuildingCatalogGrouping.OfferedDimensions(ShapeMenu, _educationMenu);
 
 		/// <summary>The level under the first grouping's groups: this menu's pick where it can act here,
 		/// else the menu's default (<see cref="BuildingCatalogGrouping.DefaultThenBy"/>), judged on this
-		/// view's scope folded as a branch level groups it (Parking's lone branches).</summary>
+		/// view's scope before the search and ranges (see <see cref="MenuDefaultThenBy"/>), folded as a
+		/// branch level groups it (Parking's lone branches).</summary>
 		public string EffectiveThenBy => _effectiveThenBy ??= BuildingCatalogGrouping.EffectiveThenBy(
 			_query.ThenBy,
 			EffectiveGroupBy,
@@ -86,8 +87,18 @@ namespace BetterBuildingMenu.Services
 		/// </remarks>
 		private string MenuDefaultThenBy()
 		{
+			var byCategory = string.Equals(EffectiveGroupBy, BuildingCatalogGrouping.MenuCategory, StringComparison.OrdinalIgnoreCase);
+
+			// Only Roads and Category grouping read the scope: DefaultThenBy answers None for any
+			// other first level without looking. Taking it anyway cost a pass over the open menu
+			// on every keystroke of a search.
+			if (!byCategory && !VanillaMenus.IsRoads(_query.UiMenu))
+			{
+				return BuildingCatalogGrouping.None;
+			}
+
 			var shapeQuery = KeepsShape ? Opened(_query) : _query;
-			var scope = string.Equals(EffectiveGroupBy, BuildingCatalogGrouping.MenuCategory, StringComparison.OrdinalIgnoreCase)
+			var scope = byCategory
 				? BuildingCatalogQueryEngine.InScope(RoadsLoneBranches.Fold(ShapeMenu, _query.UiMenu), shapeQuery).ToArray()
 				: KeepsShape
 					? BuildingCatalogQueryEngine.InScope(OpenMenu, shapeQuery).ToArray()
@@ -220,8 +231,10 @@ namespace BetterBuildingMenu.Services
 
 		/// <summary>
 		/// The menu set the page is grouped from: Parking's lone branches folded where the category
-		/// heads the branches (RoadsLoneBranches), the menu set itself everywhere else. Whatever level
-		/// is beneath: the default is judged on the folded set, so it must be the set the page shows.
+		/// heads the branches (RoadsLoneBranches), the menu set itself everywhere else. The second
+		/// level's default is judged on the same fold, of the menu before the search and ranges where
+		/// <see cref="KeepsShape"/> (cm-smhy); the fold of what they leave can differ, as a branch
+		/// they cut to one building folds, but that moves headings, not which level is drawn.
 		/// </summary>
 		private IReadOnlyList<BuildingCatalogEntry> GroupedSet =>
 			string.Equals(EffectiveGroupBy, BuildingCatalogGrouping.MenuCategory, StringComparison.OrdinalIgnoreCase)
