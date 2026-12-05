@@ -60,8 +60,13 @@ namespace BetterBuildingMenu.Services
 			_schoolTierNames = schoolTierNames;
 		}
 
-		/// <summary>The dimension ids the picker should offer for this menu set.</summary>
-		public string[] GroupDimensions => _dimensions ??= BuildingCatalogGrouping.OfferedDimensions(MenuSet, _educationMenu);
+		/// <summary>The dimension ids the picker should offer for this menu.</summary>
+		/// <remarks>
+		/// Judged over <see cref="ShapeMenu"/>, the menu before the search and ranges. Judged over
+		/// what they left, one branch left took Development off the picker, and the page fell to
+		/// None and lost its headings until the range was cleared (cm-smhy).
+		/// </remarks>
+		public string[] GroupDimensions => _dimensions ??= BuildingCatalogGrouping.OfferedDimensions(ShapeMenu, _educationMenu);
 
 		/// <summary>The level under the first grouping's groups: this menu's pick where it can act here,
 		/// else the menu's default (<see cref="BuildingCatalogGrouping.DefaultThenBy"/>), judged on this
@@ -75,11 +80,18 @@ namespace BetterBuildingMenu.Services
 		/// <summary>The menu's own second level. Roads reads by Type (roads, then bridges, quays, paths
 		/// and the rest it gathers) wherever that splits anything, and by Vehicle in a tab Vehicle
 		/// splits (Parking); every other menu by the kind most of its buildings draw under.</summary>
+		/// <remarks>
+		/// Judged on the tab the player picked, but before the search and ranges where
+		/// <see cref="KeepsShape"/>, so the second level does not change as they type (cm-smhy).
+		/// </remarks>
 		private string MenuDefaultThenBy()
 		{
+			var shapeQuery = KeepsShape ? Opened(_query) : _query;
 			var scope = string.Equals(EffectiveGroupBy, BuildingCatalogGrouping.MenuCategory, StringComparison.OrdinalIgnoreCase)
-				? BuildingCatalogQueryEngine.InScope(RoadsLoneBranches.Fold(MenuSet, _query.UiMenu), _query).ToArray()
-				: ViewSet;
+				? BuildingCatalogQueryEngine.InScope(RoadsLoneBranches.Fold(ShapeMenu, _query.UiMenu), shapeQuery).ToArray()
+				: KeepsShape
+					? BuildingCatalogQueryEngine.InScope(OpenMenu, shapeQuery).ToArray()
+					: ViewSet;
 
 			if (VanillaMenus.IsRoads(_query.UiMenu))
 			{
@@ -132,16 +144,19 @@ namespace BetterBuildingMenu.Services
 			Opened(_query) with { UiCategory = string.Empty, StripTabs = null, SchoolTier = -1 }).ToArray();
 
 		/// <summary>
-		/// Whether the tabs are decided before the search and ranges: in a menu, with either set.
+		/// Whether the tabs and the grouping are decided before the search and ranges: in a menu,
+		/// with either set.
 		/// </summary>
 		/// <remarks>
 		/// With no menu open the strip draws nothing, and the open menu is the whole catalog, so
 		/// deciding tabs over it would group every branch in the game on each keystroke of a
-		/// search for a strip no one sees. There the narrowed sets stand in, as they always did.
+		/// search for a strip no one sees. There the narrowed sets stand in, as they always did,
+		/// and Search everything's grouping follows its matches: there is no menu to keep the
+		/// shape of.
 		/// </remarks>
 		private bool KeepsShape => !string.IsNullOrWhiteSpace(_query.UiMenu) && (HasSearch || HasRanges);
 
-		/// <summary>What the tab rows are decided over: <see cref="OpenMenu"/> where <see cref="KeepsShape"/>, else the menu set.</summary>
+		/// <summary>What the tab rows and the grouping choices are decided over: <see cref="OpenMenu"/> where <see cref="KeepsShape"/>, else the menu set.</summary>
 		private BuildingCatalogEntry[] ShapeMenu => KeepsShape ? OpenMenu : MenuSet;
 
 		/// <summary>The menu with the search applied and the metric ranges cleared.</summary>
