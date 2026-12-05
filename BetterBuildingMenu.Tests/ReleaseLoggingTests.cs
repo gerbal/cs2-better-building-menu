@@ -38,5 +38,22 @@ namespace BetterBuildingMenu.Tests
 
 			Assert.Equal(Allowed.OrderBy(call => call), calls);
 		}
+
+		[Fact]
+		public void TheIndexPassLogsNoLinePerPrefabAtDebug()
+		{
+			// cm-7bcu. A full pass visits every prefab once per processor whose query takes it,
+			// 30,000 and more, so a Debug line each was 40,000-66,000 lines a load wherever Debug
+			// was on, and a pass several times slower. Per-prefab traces go to Verbose; the
+			// bridge line is one per bridge net, which is what it checks.
+			var source = Path.Combine(ModSourceRoot(), "Systems", "PrefabIndexingSystem.cs");
+			var perPrefab = File.ReadLines(source)
+				.Where(line => Regex.IsMatch(line, @"\bLog\.(Debug|Info)(Format)?\s*\(.*prefab\.name"))
+				.Where(line => !line.Contains("[BRIDGE-NET]"))
+				.Select(line => line.Trim())
+				.ToArray();
+
+			Assert.Empty(perPrefab);
+		}
 	}
 }
