@@ -94,13 +94,6 @@ namespace BetterBuildingMenu.Systems
 				return;
 			}
 
-			// Opening the asset menu makes the game re-assert the armed tool's menu, so one
-			// click arrives as two selections.
-			if (MenuEchoGuard.IsEcho(_appliedMenuFrame, _appliedMenuIndex, UnityEngine.Time.frameCount, menuEntityIndex))
-			{
-				return;
-			}
-
 			// The menu's own name is the whole constraint the query needs: assets carry
 			// the menu the game placed them in, and MenuName resolves the
 			// UIAssetMenuPrefab's name, which is that same untranslated string.
@@ -125,8 +118,6 @@ namespace BetterBuildingMenu.Systems
 			_unlockMarkPublisher.Show(menuName, ClearVanillaMenuHighlights(menuName));
 			PublishScope();
 
-			_appliedMenuIndex = menuEntityIndex;
-			_appliedMenuFrame = UnityEngine.Time.frameCount;
 			_OwnsCurrentMenu.Value = true;
 
 			// Opening a menu never arms a prefab. Arming one makes the game re-assert
@@ -160,11 +151,6 @@ namespace BetterBuildingMenu.Systems
 				return;
 			}
 
-			// The echo guard compares against the menu last applied. Leaving the
-			// old index here would make reopening that same menu look like an echo
-			// of a menu that is no longer on screen.
-			_appliedMenuIndex = 0;
-			_appliedMenuFrame = null;
 			_OwnsCurrentMenu.Value = false;
 
 			// The same release CloseAssetMenu does. A toolbar deselect is a close like any
