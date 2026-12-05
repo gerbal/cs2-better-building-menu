@@ -729,11 +729,14 @@ namespace BetterBuildingMenu.Systems
 							continue;
 						}
 
-						if (full && Mod.Log.isLevelEnabled(Level.Debug))
+						// Per prefab, so at Verbose: a pass visits 30,000 prefabs and more, a line or
+						// two each, and at Debug that buried the log and slowed the pass several fold
+						// (cm-7bcu). The per-processor lines and the census carry the counts.
+						if (full && Mod.Log.isLevelEnabled(Level.Verbose))
 						{
-							Mod.Log.Debug($"\tProcessing: {prefab.name}");
+							Mod.Log.Verbose($"\tProcessing: {prefab.name}");
 #if DEBUG
-							Mod.Log.Debug($"\t\t> {prefab.GetType().Name} - {string.Join(", ", EntityManager.GetComponentTypes(entity).Select(x => x.GetManagedType()?.Name ?? string.Empty))}");
+							Mod.Log.Verbose($"\t\t> {prefab.GetType().Name} - {string.Join(", ", EntityManager.GetComponentTypes(entity).Select(x => x.GetManagedType()?.Name ?? string.Empty))}");
 #endif
 						}
 
@@ -787,7 +790,7 @@ namespace BetterBuildingMenu.Systems
 							{
 								// One line per bridge-type net, so BridgeNets' split can be checked against
 								// the game's own build style and UI category.
-								if (processor is BridgesPrefabCategoryProcessor)
+								if (processor is BridgesPrefabCategoryProcessor && Mod.Log.isLevelEnabled(Level.Debug))
 								{
 									Mod.Log.Debug($"[BRIDGE-NET] {prefab.name} type={prefab.GetType().Name} style={(prefab.TryGet<Bridge>(out var bridge) ? bridge.m_BuildStyle.ToString() : "none")} uiCategory={(prefab.TryGet<UIObject>(out var bridgeUi) ? bridgeUi.m_Group?.name : null) ?? "none"} -> {prefabIndex!.SubCategory}");
 								}
@@ -800,9 +803,9 @@ namespace BetterBuildingMenu.Systems
 									census.GetOrAdd(processor.GetType().Name, static () => new List<int>()).Add(prefabIndex!.Id);
 								}
 							}
-							else if (Mod.Log.isLevelEnabled(Level.Debug))
+							else if (Mod.Log.isLevelEnabled(Level.Verbose))
 							{
-								Mod.Log.Debug($"\t\tSkipped: {prefab.name}");
+								Mod.Log.Verbose($"\t\tSkipped: {prefab.name}");
 							}
 						}
 						catch (Exception ex)
@@ -867,9 +870,9 @@ namespace BetterBuildingMenu.Systems
 				{
 					_missingIcons.Add(prefab.name);
 
-					if (Mod.Log.isLevelEnabled(Level.Debug))
+					if (Mod.Log.isLevelEnabled(Level.Verbose))
 					{
-						Mod.Log.Debug("MISSINGICON: " + prefab.name);
+						Mod.Log.Verbose("MISSINGICON: " + prefab.name);
 					}
 				}
 			}
