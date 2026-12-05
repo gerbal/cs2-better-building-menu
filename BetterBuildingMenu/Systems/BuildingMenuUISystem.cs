@@ -56,10 +56,6 @@ namespace BetterBuildingMenu.Systems
 		private SettingBinding<bool> _ReplaceVanillaBuildMenu = null!;
 		private ValueBindingHelper<int> _BuildingCatalogMatchesElsewhere = null!;
 		private SettingBinding<int> _AssetMenuTileSize = null!;
-		// Set when a toolbar preset is applied, so the game's echo of the armed
-		// tool's menu can be told apart from a real click. See MenuEchoGuard.
-		private int? _appliedMenuFrame;
-		private int _appliedMenuIndex;
 		private ValueBindingHelper<string> _BuildingCatalogGroupBy = null!;
 		private ValueBindingHelper<string> _BuildingCatalogThenBy = null!;
 		// The grouping dimensions that can act on the current menu set; the picker lists these.
@@ -363,10 +359,7 @@ namespace BetterBuildingMenu.Systems
 			if (!Mod.Settings.ReplaceVanillaBuildMenu && _OwnsCurrentMenu.Value)
 			{
 				// With the setting off the watcher sends no deselect, so forget the menu here,
-				// as VanillaMenuDeselected does. A kept scope filters the next open to it, and
-				// a kept index makes switching back on over the same menu read as an echo.
-				_appliedMenuIndex = 0;
-				_appliedMenuFrame = null;
+				// as VanillaMenuDeselected does: a kept scope filters the next open to it.
 				ReleaseMenuScope();
 				YieldMenuToVanilla();
 			}

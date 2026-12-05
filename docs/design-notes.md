@@ -474,6 +474,15 @@ the cards built, and most of a long menu sits below the fold.
   back to a screen when hidden. The table's group headings and counts still come from the whole page
   (`takeRows` cuts the flattened lines), so none appears mid-scroll. Grid, list and cards show most of
   a page and draw all of it.
+- **Every menu the game selects is followed.** `VanillaMenuSelected` applies each selection the
+  watcher sends, however soon after the last; the watcher only filters a repeat of the same menu.
+  A guard once dropped a different menu arriving within two frames of an applied one, taken for
+  the game re-asserting an armed prefab's menu. Opening a menu stopped arming anything (84a2a198),
+  which removed that echo, and the guard then dropped real clicks instead: two toolbar buttons
+  pressed a frame or two apart, easy on a slow frame, left the game on the second menu (its
+  highlight, Theme and Pack rows) and the asset menu on the first, with nothing to put them back
+  together (cm-3h8l). A cross-menu selection is never discarded: even an echo means the game's
+  selection really moved, and following it keeps the toolbar and the asset menu on one menu.
 - **Projections are built during the load.** At `OnGameLoadingComplete` the UI system projects
   every menu into the adapter's snapshot cache (`BuildingCatalogAdapter.Prewarm`), so no menu's
   first open pays for it. The cache is keyed on the toolbar's theme and pack selection, and survives
