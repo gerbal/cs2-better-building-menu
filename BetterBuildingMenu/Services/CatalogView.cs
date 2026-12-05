@@ -131,6 +131,19 @@ namespace BetterBuildingMenu.Services
 			_snapshot,
 			Opened(_query) with { UiCategory = string.Empty, StripTabs = null, SchoolTier = -1 }).ToArray();
 
+		/// <summary>
+		/// Whether the tabs are decided before the search and ranges: in a menu, with either set.
+		/// </summary>
+		/// <remarks>
+		/// With no menu open the strip draws nothing, and the open menu is the whole catalog, so
+		/// deciding tabs over it would group every branch in the game on each keystroke of a
+		/// search for a strip no one sees. There the narrowed sets stand in, as they always did.
+		/// </remarks>
+		private bool KeepsShape => !string.IsNullOrWhiteSpace(_query.UiMenu) && (HasSearch || HasRanges);
+
+		/// <summary>What the tab rows are decided over: <see cref="OpenMenu"/> where <see cref="KeepsShape"/>, else the menu set.</summary>
+		private BuildingCatalogEntry[] ShapeMenu => KeepsShape ? OpenMenu : MenuSet;
+
 		/// <summary>The menu with the search applied and the metric ranges cleared.</summary>
 		private BuildingCatalogEntry[] RangeFreeMenu => _rangeFreeMenu ??= HasSearch
 			? BuildingCatalogQueryEngine.InScope(
@@ -169,12 +182,12 @@ namespace BetterBuildingMenu.Services
 		/// narrowed set, a search or range that left one tab hid the row, and with a tab picked
 		/// the list went empty with no tab, not even All, left to click (cm-1v2t).
 		/// </remarks>
-		private BuildingCatalogEntry[] OpenTabSet => _openTabSet ??= HasSearch || HasRanges
+		private BuildingCatalogEntry[] OpenTabSet => _openTabSet ??= KeepsShape
 			? BuildingCatalogQueryEngine.InScope(OpenMenu, Opened(_query) with { StripTabs = null }).ToArray()
 			: TabSet;
 
 		/// <summary><see cref="TierSet"/> before the search and ranges: which school levels the row draws.</summary>
-		private BuildingCatalogEntry[] OpenTierSet => _openTierSet ??= HasSearch || HasRanges
+		private BuildingCatalogEntry[] OpenTierSet => _openTierSet ??= KeepsShape
 			? BuildingCatalogQueryEngine.InScope(OpenMenu, Opened(_query) with { SchoolTier = -1, UiCategory = string.Empty }).ToArray()
 			: TierSet;
 
@@ -261,7 +274,7 @@ namespace BetterBuildingMenu.Services
 				.GroupBy(CategoryOf)
 				.ToDictionary(group => group.Key, group => group.Count(), StringComparer.Ordinal);
 
-			return OpenMenu
+			return ShapeMenu
 				.Select(CategoryOf)
 				.Distinct(StringComparer.Ordinal)
 				.Select(id => new MenuCategoryCount(id, counts.TryGetValue(id, out var n) ? n : 0))
@@ -282,7 +295,7 @@ namespace BetterBuildingMenu.Services
 
 			// The strip's branch, so a building another service's tree unlocks does not split its
 			// category on its own. Over the open menu, so typing does not fold the branches.
-			return OpenMenu
+			return ShapeMenu
 				.Where(entry => !string.IsNullOrEmpty(entry.DevTreeBranch))
 				.GroupBy(entry => NetworkMenuExtension.EffectiveCategory(entry, _query.UiMenu) ?? string.Empty)
 				.Where(group => group.Key.Length > 0
@@ -310,7 +323,7 @@ namespace BetterBuildingMenu.Services
 				BuildingCatalogQueryEngine.InScope(MenuSet, _query with { UiCategory = category, StripTabs = null }),
 				entry => entry.DevTreeBranch ?? string.Empty);
 			var tabs = BuildingCatalogQueryEngine
-				.InScope(OpenMenu, Opened(_query) with { UiCategory = category, StripTabs = null })
+				.InScope(ShapeMenu, Opened(_query) with { UiCategory = category, StripTabs = null })
 				.GroupBy(entry => entry.DevTreeBranch ?? string.Empty)
 				.Where(group => group.Key.Length > 0)
 				.OrderBy(group => group.Min(entry => entry.DevTreeBranchDepth))
@@ -330,7 +343,7 @@ namespace BetterBuildingMenu.Services
 
 		private IReadOnlyList<MenuCategoryTabs> ComputeExpandedCategories()
 		{
-			var density = CatalogStripTabs.BuildDensityTabs(OpenMenu, _query.UiMenu, countedOver: MenuSet);
+			var density = CatalogStripTabs.BuildDensityTabs(ShapeMenu, _query.UiMenu, countedOver: KeepsShape ? MenuSet : null);
 
 			if (density.Count > 0)
 			{
@@ -515,7 +528,7 @@ namespace BetterBuildingMenu.Services
 				// The open menu is the one walk over the snapshot; only a pack
 				// selection makes a second projection worth reading. Ranges cleared
 				// as well as the search, or a range could swap a tab's picture.
-				_packScope?.Invoke() ?? OpenMenu,
+				_packScope?.Invoke() ?? ShapeMenu,
 				Opened(_query) with { UiCategory = string.Empty, StripTabs = null, SchoolTier = -1 })
 			.ToArray();
 
@@ -530,7 +543,7 @@ namespace BetterBuildingMenu.Services
 		private string? BranchIcon(string category, string branch, bool allowCategoryGlyph = true)
 		{
 			var whole = BuildingCatalogQueryEngine
-				.InScope(WholeMenu, _query with { UiCategory = category, StripTabs = null, SchoolTier = -1, SearchText = string.Empty })
+				.InScope(WholeMenu, Opened(_query) with { UiCategory = category, StripTabs = null, SchoolTier = -1 })
 				.Where(entry => string.Equals(entry.DevTreeBranch, branch, StringComparison.Ordinal))
 				.ToArray();
 

@@ -370,6 +370,36 @@ namespace BetterBuildingMenu.Tests
 			Assert.Equal(open.StripTabs.Select(t => t.Icon), ranged.StripTabs.Select(t => t.Icon));
 		}
 
+		[Fact]
+		public void BranchTabIconsDoNotChangeWithARange()
+		{
+			// The branch tabs of an expanded category pick their icon from the whole category;
+			// BranchIcon put the ranges back, so a range that dropped the first clinic swapped it.
+			var entries = new[]
+			{
+				Entry(1, "Clinic A", "ServiceBuildings", "Health & Deathcare", "Healthcare") with { DevTreeBranch = "Healthcare", Capacity = 10, Thumbnail = "a.png" },
+				Entry(2, "Clinic B", "ServiceBuildings", "Health & Deathcare", "Healthcare") with { DevTreeBranch = "Healthcare", Capacity = 20, Thumbnail = "b.png" },
+				Entry(3, "Hospital", "ServiceBuildings", "Health & Deathcare", "Healthcare") with { DevTreeBranch = "Hospitals", DevTreeBranchDepth = 1, Capacity = 30, Thumbnail = "h.png" },
+				Entry(4, "Cemetery", "ServiceBuildings", "Health & Deathcare", "Deathcare") with { DevTreeBranch = "Deathcare" },
+			};
+			var open = new CatalogView(entries, new BuildingCatalogQuery(UiMenu: "Health & Deathcare"));
+			var ranged = new CatalogView(entries, new BuildingCatalogQuery(UiMenu: "Health & Deathcare", MinCapacity: 15));
+
+			Assert.Equal(
+				open.ExpandedCategories.Single().Tabs.Select(t => t.Icon),
+				ranged.ExpandedCategories.Single().Tabs.Select(t => t.Icon));
+		}
+
+		[Fact]
+		public void WithNoMenuASearchStillNarrowsTheTabs()
+		{
+			// No strip is drawn without a menu, and the open set there is the whole catalog:
+			// keeping its shape would group every branch in the game on each keystroke.
+			var view = new CatalogView(Fixture, new BuildingCatalogQuery(SearchText: "gas"));
+
+			Assert.Equal(new[] { ("Electricity", 1) }, view.MenuCategoryCounts.Select(c => (c.Id, c.Count)));
+		}
+
 		[Theory]
 		[InlineData(false, false)]
 		[InlineData(true, false)]

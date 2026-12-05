@@ -490,7 +490,9 @@ even All, and the empty-state line blamed the search or range for matches that s
 (cm-1v2t). The C# lists every category the open menu holds, at 0 where it is emptied, and the UI
 draws a category tab by whether it is listed, not by its count. A category the menu holds nothing
 under is still left out. Tab order and icons come from the open menu too, so a tab does not move
-or change its picture under the cursor.
+or change its picture under the cursor. With no menu open the strip draws nothing and the open
+menu is the whole catalog, so there the tabs still come from the narrowed list: keeping the
+shape there grouped every branch in the game on each keystroke of a search.
 
 ## Newly unlocked marks
 
