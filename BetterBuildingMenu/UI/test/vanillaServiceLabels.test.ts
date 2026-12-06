@@ -31,7 +31,26 @@ describe("which key family names a menu or a category", () => {
     assert.deepEqual(vanillaCategoryNameKeys("Zones"), [
       "SubServices.NAME[Zones]",
       "Services.NAME[Zones]",
+      "Tooltip.LABEL[BetterBuildingMenu.Networks_Zones]",
     ]);
+  });
+
+  it("names a tab Roads draws for what it gathers in our words, after the game's", () => {
+    // No game key answers for these ids, so without ours each tab read its id
+    // ("PathBridges", "TransitLanes") in every language.
+    assert.equal(vanillaCategoryNameKeys("PathBridges")[2], "Tooltip.LABEL[BetterBuildingMenu.Networks_PathBridges]");
+    assert.equal(vanillaCategoryNameKeys("Tracks")[2], "Tooltip.LABEL[BetterBuildingMenu.Networks_Tracks]");
+    assert.equal(vanillaCategoryNameKeys("Ports")[2], "Tooltip.LABEL[BetterBuildingMenu.Ports]");
+    assert.equal(vanillaCategoryNameKeys("TransitLanes")[2], "Tooltip.LABEL[BetterBuildingMenu.TransitLanes]");
+
+    const answers: Record<string, string> = {
+      "Tooltip.LABEL[BetterBuildingMenu.Networks_PathBridges]": "Path bridges",
+      "SubServices.NAME[ParkInfrastructureUICategoryAsset]": "Park Infrastructure",
+    };
+    const label = (id: string) => resolveVanillaLabel(vanillaCategoryNameKeys(id), (key) => answers[key] ?? null, id);
+
+    assert.equal(label("PathBridges"), "Path bridges");
+    assert.equal(label("ParkInfrastructureUICategoryAsset"), "Park Infrastructure");
   });
 
   it("asks nothing for an absent id", () => {

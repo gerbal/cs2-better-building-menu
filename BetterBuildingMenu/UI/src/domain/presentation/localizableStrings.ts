@@ -61,6 +61,9 @@ export const LOCALIZABLE_STRINGS: readonly LocalizableString[] = [
   // changes: Roads gathers every network, which the game's own word does not
   // describe. Offered ahead of that string rather than instead of it.
   { key: key("MenuRoadsAndNetworks"), english: "Roads & Networks", source: "vanillaServiceLabels", plumbed: true },
+  // The tabs Roads draws for the port networks and the bus category's lanes it gathers.
+  { key: key("Ports"), english: "Ports", source: "vanillaServiceLabels", plumbed: true },
+  { key: key("TransitLanes"), english: "Transit Lanes", source: "vanillaServiceLabels", plumbed: true },
   { key: key("Remove"), english: "Remove", source: "ChipRow", plumbed: true },
   // The end of the feed.
   { key: key("LoadMore"), english: "Load more", source: "BuildingCatalog", plumbed: true },

@@ -48,6 +48,8 @@
   "Tooltip.LABEL[BetterBuildingMenu.Networks_Pillars]": "Bridge Pillars",
   "Tooltip.LABEL[BetterBuildingMenu.Networks_Lanes]": "Net Lanes & Fences",
   "Tooltip.LABEL[BetterBuildingMenu.MenuRoadsAndNetworks]": "Roads & Networks",
+  "Tooltip.LABEL[BetterBuildingMenu.Ports]": "Ports",
+  "Tooltip.LABEL[BetterBuildingMenu.TransitLanes]": "Transit Lanes",
   "Tooltip.LABEL[BetterBuildingMenu.LoadMore]": "Load more",
   "Tooltip.LABEL[BetterBuildingMenu.LoadMoreCount]": "Load {0} more",
   "Tooltip.LABEL[BetterBuildingMenu.ShowingOfTotal]": "Showing {0} of {1}",

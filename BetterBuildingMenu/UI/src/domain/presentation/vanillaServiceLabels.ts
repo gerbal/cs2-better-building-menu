@@ -41,11 +41,35 @@ export function vanillaMenuNameKeys(id: string | null | undefined): string[] {
     : vanilla;
 }
 
-/** Ordered candidate keys for a category within a menu. */
+/**
+ * The tabs Roads draws for what it gathers that are named after no subcategory
+ * (NetworkMenuExtension.Ports, .TransitLanes): ours, since the game has no word
+ * for either.
+ */
+const GATHERED_TAB_KEYS: Readonly<Record<string, string>> = {
+  Ports: "Tooltip.LABEL[BetterBuildingMenu.Ports]",
+  TransitLanes: "Tooltip.LABEL[BetterBuildingMenu.TransitLanes]",
+};
+
+/**
+ * Ordered candidate keys for a category within a menu: the game's two families,
+ * then ours for a tab Roads draws for what it gathers. Those are named after a
+ * subcategory ("Tracks", "Piers", "PathBridges"), whose label the mod ships
+ * translated as `Networks_<name>`, or are one of GATHERED_TAB_KEYS'. Last, so a
+ * game category is always the game's word; without them the tab read its id.
+ */
 export function vanillaCategoryNameKeys(id: string | null | undefined): string[] {
   const trimmed = typeof id === "string" ? id.trim() : "";
 
-  return trimmed === "" ? [] : [`SubServices.NAME[${trimmed}]`, `Services.NAME[${trimmed}]`];
+  if (trimmed === "") {
+    return [];
+  }
+
+  return [
+    `SubServices.NAME[${trimmed}]`,
+    `Services.NAME[${trimmed}]`,
+    GATHERED_TAB_KEYS[trimmed] ?? `Tooltip.LABEL[BetterBuildingMenu.Networks_${trimmed}]`,
+  ];
 }
 
 /**

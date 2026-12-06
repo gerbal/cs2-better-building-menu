@@ -6,7 +6,7 @@ namespace BetterBuildingMenu.Tests
 {
 	/// <summary>
 	/// The game puts its Bridge component on quays and piers too (build style Quay, and the
-	/// Landscaping piers), and on the hydroelectric dam. Roads headed them all "Bridges".
+	/// piers in Roads' Piers And Quays), and on the hydroelectric dam. Roads headed them all "Bridges".
 	/// </summary>
 	public sealed class BridgeNetsTests
 	{
@@ -40,16 +40,15 @@ namespace BetterBuildingMenu.Tests
 		}
 
 		[Fact]
-		public void RoadsGathersQuaysUnderTheirOwnHeadingAndPiersWithThePaths()
+		public void QuaysAndPiersTheGameFilesOutsideRoadsGetTheirOwnTabs()
 		{
+			// Since 1.7.0 the game files its piers and path quays in Roads; a mod's filed elsewhere
+			// is gathered under its own kind's tab.
 			Assert.True(NetworkMenuExtension.IsExtraNetwork("Networks", "Landscaping", "Roads", nameof(PrefabSubCategory.Networks_Quays)));
 			Assert.True(NetworkMenuExtension.IsExtraNetwork("Networks", "Landscaping", "Roads", nameof(PrefabSubCategory.Networks_Piers)));
+			Assert.False(NetworkMenuExtension.IsExtraNetwork("Networks", "Roads", "Roads", nameof(PrefabSubCategory.Networks_Piers)));
 			Assert.Equal("Quays", NetworkMenuExtension.GroupId(nameof(PrefabSubCategory.Networks_Quays)));
-			// A pier is a walkway on stilts: it shares the Paths tab, and keeps its own subcategory.
-			Assert.Equal("Paths", NetworkMenuExtension.GroupId(nameof(PrefabSubCategory.Networks_Piers)));
-			Assert.Equal(
-				NetworkMenuExtension.GroupPriority(nameof(PrefabSubCategory.Networks_Paths)),
-				NetworkMenuExtension.GroupPriority(nameof(PrefabSubCategory.Networks_Piers)));
+			Assert.Equal("Piers", NetworkMenuExtension.GroupId(nameof(PrefabSubCategory.Networks_Piers)));
 		}
 
 		[Fact]
@@ -75,7 +74,7 @@ namespace BetterBuildingMenu.Tests
 		}
 
 		[Fact]
-		public void ABridgeThatIsAPathIsAPathBridgeInThePathsTab()
+		public void ABridgeThatIsAPathIsAPathBridge()
 		{
 			// Bike and pedestrian bridges are pathways the game raises with its Bridge component.
 			Assert.Equal(PrefabSubCategory.Networks_PathBridges, BridgeNets.SubCategoryOf(isQuayStyle: false, uiCategory: "Pathways", prefabName: "Arc Pedestrian Bridge", isPathway: true));
@@ -83,8 +82,6 @@ namespace BetterBuildingMenu.Tests
 			// A quay that is a path (QuaySmall, the ones with bike lanes) files with the paths too.
 			Assert.Equal(PrefabSubCategory.Networks_PathQuays, BridgeNets.SubCategoryOf(isQuayStyle: true, uiCategory: "BikePaths", prefabName: "QuaySmallWithBikeLanes01", isPathway: true));
 			Assert.Equal(PrefabSubCategory.Networks_PathQuays, BridgeNets.SubCategoryOf(isQuayStyle: true, uiCategory: "PiersAndQuays", prefabName: "QuaySmall01", isPathway: true));
-			Assert.Equal("Paths", NetworkMenuExtension.GroupId(nameof(PrefabSubCategory.Networks_PathQuays)));
-			Assert.Equal("Paths", NetworkMenuExtension.GroupId(nameof(PrefabSubCategory.Networks_PathBridges)));
 		}
 	}
 }

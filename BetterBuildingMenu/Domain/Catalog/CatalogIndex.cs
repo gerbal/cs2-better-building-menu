@@ -160,9 +160,9 @@ namespace BetterBuildingMenu.Domain.Catalog
 		/// in it draws no tab. Ids match what NetworkMenuExtension.Reframe writes onto the entries.</remarks>
 		private IEnumerable<VanillaMenuCategory> ExtraNetworkCategories()
 		{
-			// One tab per id, from the members the extension actually gathers, so subcategories
-			// that share a tab (paths, piers, path bridges) or split by the game's category (Ports,
-			// Transit lanes) each draw once, and a net it does not gather (the dam) draws none.
+			// One tab per id, from the members the extension actually gathers, so nets that share a
+			// tab (a game category's, Ports, Transit lanes) each draw once, and a net it does not
+			// gather (the dam) draws none.
 			var tabs = new Dictionary<string, VanillaMenuCategory>(StringComparer.Ordinal);
 
 			// By subcategory in declaration order, each in name order, as All keeps them.
@@ -175,7 +175,11 @@ namespace BetterBuildingMenu.Domain.Catalog
 
 				foreach (var prefab in pair)
 				{
-					if (!NetworkMenuExtension.IsExtraNetwork(nameof(PrefabCategory.Networks), prefab.UiMenuName, NetworkMenuExtension.RoadsMenu, name))
+					// Placed, as BuildingCatalogAdapter.IsGatheredNetwork asks: a net no menu offers is
+					// not in the catalog, so a tab for it would hold nothing (and a road with no
+					// category would draw one named "Roads").
+					if (!NetworkMenuExtension.IsExtraNetwork(nameof(PrefabCategory.Networks), prefab.UiMenuName, NetworkMenuExtension.RoadsMenu, name)
+						|| !Menus.IsPlaced(prefab.Id))
 					{
 						continue;
 					}
@@ -187,7 +191,9 @@ namespace BetterBuildingMenu.Domain.Catalog
 						tabs[id] = new VanillaMenuCategory(
 							Id: id,
 							Name: id,
-							Icon: NetworkMenuExtension.TabIconOf(name, prefab.UiCategoryName),
+							Icon: NetworkMenuExtension.IsGameCategoryTab(name, prefab.UiCategoryName)
+								? Menus.CategoriesOf(prefab.UiMenuName).FirstOrDefault(tab => tab.Id == id)?.Icon ?? string.Empty
+								: NetworkMenuExtension.TabIconOf(name, prefab.UiCategoryName),
 							Priority: NetworkMenuExtension.TabPriorityOf(name, prefab.UiCategoryName));
 					}
 				}
