@@ -27,7 +27,7 @@ A better version of the vanilla building menu, with sorting, grouping, filters a
 **Browse and search**
 * Cards, list, grid or table, with the menu's own category tabs and a count on each.
 * Search the open menu, or every menu in one click when the matches are elsewhere. Words match in any order, accents optional ("cafe" finds Café). Enter picks the top match.
-* Roads also gathers tracks, paths, quays, ports and transit lanes. Power lines, pipes, waterways, stops and routes stay put.
+* Roads also gathers tracks, ports, transit lanes and park paths. Power lines, pipes, waterways, stops and routes stay put.
 
 **Sort and group**
 * Sort by name, cost, upkeep, workers, capacity, lot width, lot depth, level or parking (whichever change the order), and parks by recreation or attractiveness. Tiles show the sorted figure, except for name and park sorts.

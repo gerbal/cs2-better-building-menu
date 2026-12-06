@@ -97,29 +97,12 @@ namespace BetterBuildingMenu.Domain
 		/// </remarks>
 		public static string GroupId(string? subCategory)
 		{
-			var name = TabOf(subCategory);
+			var name = subCategory?.Trim() ?? string.Empty;
 
 			return name.StartsWith(SubCategoryPrefix, StringComparison.OrdinalIgnoreCase)
 				? name.Substring(SubCategoryPrefix.Length)
 				: name;
 		}
-
-		/// <summary>The subcategory whose tab a gathered network shares: its own, except a pier (a
-		/// walkway on stilts), a bike or pedestrian bridge and a quay that is a path, which file with
-		/// the paths. Each keeps its own subcategory, so a Type grouping still tells them apart there.</summary>
-		public static string TabOf(string? subCategory)
-		{
-			var name = subCategory?.Trim() ?? string.Empty;
-
-			return PathsTab.Contains(name) ? nameof(PrefabSubCategory.Networks_Paths) : name;
-		}
-
-		private static readonly HashSet<string> PathsTab = new(StringComparer.OrdinalIgnoreCase)
-		{
-			nameof(PrefabSubCategory.Networks_Piers),
-			nameof(PrefabSubCategory.Networks_PathBridges),
-			nameof(PrefabSubCategory.Networks_PathQuays),
-		};
 
 		/// <summary>
 		/// The rank that keeps the extras in a stable order behind the roads.
@@ -130,7 +113,7 @@ namespace BetterBuildingMenu.Domain
 		/// lines and pipes, which is roughly how often they are reached for.
 		/// </remarks>
 		public static int GroupPriority(string? subCategory) =>
-			Enum.TryParse<PrefabSubCategory>(TabOf(subCategory), out var parsed)
+			Enum.TryParse<PrefabSubCategory>(subCategory?.Trim(), out var parsed)
 				? ExtraGroupPriorityBase + (int)parsed
 				: ExtraGroupPriorityBase;
 
@@ -157,8 +140,9 @@ namespace BetterBuildingMenu.Domain
 
 		/// <summary>
 		/// The tab a gathered network files under: Ports for what the game files under Transportation's
-		/// Ship (port roads, the port quay), Transit lanes for the bus category's roads, else its
-		/// subcategory's tab (<see cref="GroupId"/>).
+		/// Ship (port roads, the port quay), Transit lanes for the bus category's roads, the game's own
+		/// category for any other road (<see cref="IsGameCategoryTab"/>), else its subcategory's tab
+		/// (<see cref="GroupId"/>).
 		/// </summary>
 		/// <remarks>By the game's own category, so the split follows where the game puts them: read in
 		/// game, 2026-10-22, the port roads and the port quay sit in Transportation's Ship tab.</remarks>
@@ -172,13 +156,32 @@ namespace BetterBuildingMenu.Domain
 			}
 
 			if (string.Equals(category, BusCategory, StringComparison.Ordinal)
-				&& string.Equals(subCategory?.Trim(), nameof(PrefabSubCategory.Networks_Roads), StringComparison.OrdinalIgnoreCase))
+				&& IsRoad(subCategory))
 			{
 				return TransitLanes;
 			}
 
-			return GroupId(subCategory);
+			return IsGameCategoryTab(subCategory, uiCategory) ? category : GroupId(subCategory);
 		}
+
+		/// <summary>
+		/// Whether a gathered network takes the tab of the category the game files it under: a road
+		/// filed outside Roads, other than the port roads and transit lanes, which have tabs of ours.
+		/// </summary>
+		/// <remarks>
+		/// Its subcategory's tab would read "Roads", a second Roads inside Roads. The game's category
+		/// says what these are, in the game's words and with its icon: Park Infrastructure for Park
+		/// Adventures' park paths and Service Vehicle Road (Parks &amp; Recreation, 1.7.0), Tram for a
+		/// road with tram tracks filed under Transportation's Tram.
+		/// </remarks>
+		public static bool IsGameCategoryTab(string? subCategory, string? uiCategory) =>
+			IsRoad(subCategory)
+			&& uiCategory?.Trim() is { Length: > 0 } category
+			&& !string.Equals(category, ShipCategory, StringComparison.Ordinal)
+			&& !string.Equals(category, BusCategory, StringComparison.Ordinal);
+
+		private static bool IsRoad(string? subCategory) =>
+			string.Equals(subCategory?.Trim(), nameof(PrefabSubCategory.Networks_Roads), StringComparison.OrdinalIgnoreCase);
 
 		/// <summary>The rank of a gathered network's tab: Ports with the quays, Transit lanes with the lanes.</summary>
 		public static int TabPriorityOf(string? subCategory, string? uiCategory) =>
@@ -189,16 +192,19 @@ namespace BetterBuildingMenu.Domain
 				_ => GroupPriority(subCategory),
 			};
 
-		/// <summary>The icon of a gathered network's tab.</summary>
+		/// <summary>The icon of a gathered network's tab; empty for a game category's tab, whose icon
+		/// is the game's own (<see cref="IsGameCategoryTab"/>), read from the menu index.</summary>
 		public static string TabIconOf(string? subCategory, string? uiCategory) =>
-			TabIdOf(subCategory, uiCategory) switch
-			{
-				Ports => "Media/Game/Icons/HarborRoad01.svg",
-				TransitLanes => "Media/Game/Icons/DoublePublicTransportLane.svg",
-				_ => Enum.TryParse<PrefabSubCategory>(TabOf(subCategory), out var owner)
-					? CategoryIconAttribute.GetAttribute(owner).Icon ?? string.Empty
-					: string.Empty,
-			};
+			IsGameCategoryTab(subCategory, uiCategory)
+				? string.Empty
+				: TabIdOf(subCategory, uiCategory) switch
+				{
+					Ports => "Media/Game/Icons/HarborRoad01.svg",
+					TransitLanes => "Media/Game/Icons/DoublePublicTransportLane.svg",
+					_ => Enum.TryParse<PrefabSubCategory>(subCategory?.Trim(), out var owner)
+						? CategoryIconAttribute.GetAttribute(owner).Icon ?? string.Empty
+						: string.Empty,
+				};
 
 		private const string ShipCategory = "TransportationShip";
 		private const string BusCategory = "TransportationRoad";

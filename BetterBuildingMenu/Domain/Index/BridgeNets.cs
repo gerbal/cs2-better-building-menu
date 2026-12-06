@@ -9,13 +9,13 @@ namespace BetterBuildingMenu.Domain
 	/// </summary>
 	/// <remarks>
 	/// The component is the game's for anything raised over water or ground: its build styles are
-	/// Elevated, Raised and Quay, and the Landscaping piers carry it too. Headed "Bridges" in Roads,
+	/// Elevated, Raised and Quay, and the piers carry it too. Headed "Bridges" in Roads,
 	/// quays and piers read as bridges they are not, so each has its own subcategory.
 	/// </remarks>
 	public static class BridgeNets
 	{
-		/// <summary>The game's UI category for the piers and quays it places from Landscaping, as its
-		/// UIObject.m_Group names it (read from the indexing log, 2026-10-22).</summary>
+		/// <summary>The game's UI category for its piers and path quays, Roads' Piers And Quays tab, as
+		/// their UIObject.m_Group names it (read from the indexing log, 2026-10-22).</summary>
 		public const string PiersAndQuaysCategory = "PiersAndQuays";
 
 		/// <param name="isQuayStyle">Whether its Bridge component's build style is Quay.</param>

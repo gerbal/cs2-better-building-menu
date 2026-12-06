@@ -358,6 +358,26 @@ is the fallback, and a modded theme, which has no key, keeps its prefab name.
   and the tab's label are translated: a density tab and the query match on
   `BuildingCatalogLabels.DensityTierKey`, which is the English and the same in every language.
 
+## What Roads gathers
+
+Roads is the menu for every network you lay (`NetworkMenuExtension`): it also lists the ones the
+game files elsewhere, behind its own tabs, without taking them out of their own menus. Stops,
+routes, waterways, power lines and pipes stay where the game puts them, as does anything in
+Electricity or Water & Sewage (the dam).
+
+1.7.0 moved Pathways, Bicycle Paths & Quays and Piers & Quays from Landscaping into Roads, so the
+game now lists every path itself; the tab BBM drew to gather them (paths, piers, path bridges and
+path quays shared one Paths tab) had nothing left in it and is gone. What Roads still gathers, as
+of 1.7.0, and the tab each gets:
+
+- **Tracks** (Transportation's train, tram and subway): a tab per kind of net, by its subcategory.
+- **Ports**: what the game files under Transportation's Ship, port roads and the port quay.
+- **Transit lanes**: the roads in Transportation's bus category.
+- **Any other road**: the tab of the game category it is filed under, with the game's name and
+  icon. Park Adventures' park paths and Service Vehicle Road read Park Infrastructure, from Parks
+  & Recreation; a mod's tram road reads Tram. By subcategory each was a tab named "Roads" inside
+  Roads (cm-8bh7), which is why no gathered tab takes the roads' own subcategory.
+
 ## Transit tiers
 
 The Transportation menu files every mode's assets under one service, so a mode's tab holds its
