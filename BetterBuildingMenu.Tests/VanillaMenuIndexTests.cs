@@ -526,7 +526,7 @@ namespace BetterBuildingMenu.Tests
 			road.UiMenuName = NetworkMenuExtension.RoadsMenu;
 			var index = ReadyIndex(
 				Menus(
-					System.Array.Empty<(int, string, string)>(),
+					new[] { (31, "Transportation", "TransportationTram") },
 					new()
 					{
 						[NetworkMenuExtension.RoadsMenu] = new() { Tab("RoadsSmall") },
@@ -568,7 +568,7 @@ namespace BetterBuildingMenu.Tests
 			brick.UiCategoryName = woodchip.UiCategoryName = parkInfrastructure;
 			road.UiMenuName = NetworkMenuExtension.RoadsMenu;
 			var menus = Menus(
-				System.Array.Empty<(int, string, string)>(),
+				new[] { (41, "Parks & Recreation", parkInfrastructure), (42, "Parks & Recreation", parkInfrastructure) },
 				new()
 				{
 					[NetworkMenuExtension.RoadsMenu] = new() { Tab("RoadsSmall") },
@@ -579,6 +579,23 @@ namespace BetterBuildingMenu.Tests
 			Assert.Equal(new[] { "RoadsSmall", parkInfrastructure }, tabs.Select(tab => tab.Id));
 			Assert.Equal(parkIcon, tabs.Single(tab => tab.Id == parkInfrastructure).Icon);
 			Assert.DoesNotContain("Roads", tabs.Select(tab => tab.Id));
+		}
+
+		[Fact]
+		public void ANetNoMenuOffersDrawsNoTab()
+		{
+			// Gathering asks whether the game places a net (BuildingCatalogAdapter.IsGatheredNetwork),
+			// so the strip asks too: a road no menu lists, with no category, drew a tab named "Roads".
+			var loose = TestPrefabs.Entry(61, PrefabCategory.Networks, PrefabSubCategory.Networks_Roads);
+			var tram = TestPrefabs.Entry(62, PrefabCategory.Networks, PrefabSubCategory.Networks_Tracks);
+			var road = TestPrefabs.Entry(63, PrefabCategory.Networks, PrefabSubCategory.Networks_Roads);
+			tram.UiMenuName = "Transportation";
+			road.UiMenuName = NetworkMenuExtension.RoadsMenu;
+			var menus = Menus(
+				System.Array.Empty<(int, string, string)>(),
+				new() { [NetworkMenuExtension.RoadsMenu] = new() { Tab("RoadsSmall") } });
+
+			Assert.Equal(new[] { "RoadsSmall" }, ReadyIndex(menus, loose, tram, road).GetMenuCategories(NetworkMenuExtension.RoadsMenu).Select(tab => tab.Id));
 		}
 
 		[Fact]
@@ -593,7 +610,7 @@ namespace BetterBuildingMenu.Tests
 			lane.UiCategoryName = "TransportationRoad";
 			road.UiMenuName = NetworkMenuExtension.RoadsMenu;
 			var menus = Menus(
-				System.Array.Empty<(int, string, string)>(),
+				new[] { (51, "Transportation", "TransportationShip"), (52, "Transportation", "TransportationShip"), (53, "Transportation", "TransportationRoad") },
 				new() { [NetworkMenuExtension.RoadsMenu] = new() { Tab("RoadsSmall") } });
 
 			var tabs = ReadyIndex(menus, portRoad, portQuay, lane, road).GetMenuCategories(NetworkMenuExtension.RoadsMenu).Select(tab => tab.Id).ToArray();

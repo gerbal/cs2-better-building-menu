@@ -175,7 +175,11 @@ namespace BetterBuildingMenu.Domain.Catalog
 
 				foreach (var prefab in pair)
 				{
-					if (!NetworkMenuExtension.IsExtraNetwork(nameof(PrefabCategory.Networks), prefab.UiMenuName, NetworkMenuExtension.RoadsMenu, name))
+					// Placed, as BuildingCatalogAdapter.IsGatheredNetwork asks: a net no menu offers is
+					// not in the catalog, so a tab for it would hold nothing (and a road with no
+					// category would draw one named "Roads").
+					if (!NetworkMenuExtension.IsExtraNetwork(nameof(PrefabCategory.Networks), prefab.UiMenuName, NetworkMenuExtension.RoadsMenu, name)
+						|| !Menus.IsPlaced(prefab.Id))
 					{
 						continue;
 					}
