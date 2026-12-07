@@ -604,7 +604,7 @@ holds them, and that the row "is not so scoped" as `ToolbarUISystem.BindPacks`. 
 the panel row IS `BindPacks`. It reads only the toolbar's selected category (`m_SelectedAssetCategoryBinding`,
 decompile :675), and writes nothing at all when packs plus the Base game and Mods toggles come to
 fewer than two (:714). Read live in Zones with the toolbar on Residential (17028), the row listed
-16 packs; category 17024 lists 7, among them HotelsAndMotels and PDO23 Beach Pack, which
+16 packs; Commercial (`ZonesCommercial`, 17024) lists 7, among them HotelsAndMotels and PDO23 Beach Pack, which
 Residential lacks. The asset menu shows the whole menu, so with the rail offering no packs those
 two were reachable from nowhere. 73afbab0's complaint stands for the packs the row does list: a
 second control for them, a few hundred pixels from the first, is what it removed, and they stay
