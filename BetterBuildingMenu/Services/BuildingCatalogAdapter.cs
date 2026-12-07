@@ -45,7 +45,7 @@ namespace BetterBuildingMenu.Services
 		/// The toolbar selection ORs its two arms itself; DlcIds is applied HERE so it
 		/// unions with them rather than intersecting them in the query engine.
 		/// </remarks>
-		private static bool ContentVisible(
+		internal static bool ContentVisible(
 			PrefabIndex prefab,
 			VanillaToolbarSelection selection,
 			IReadOnlyList<string>? dlcIds)

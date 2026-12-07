@@ -175,6 +175,44 @@ namespace BetterBuildingMenu.Tests
 		}
 
 		[Fact]
+		public void ACardPutBackAfterAContentWriteNeverCostsThePacks()
+		{
+			// cm-tzku: the guard re-arms the card BBM had armed when a Content write swapped it, and
+			// that re-arm runs the game's SelectAsset, marker included where the pin applies.
+			var buffers = new (string Name, PackEntry[]? Entries)[]
+			{
+				("none", null),
+				("empty", System.Array.Empty<PackEntry>()),
+				("other pack", new[] { new PackEntry(Hotels, true, false) }),
+				("ticked pack", new[] { new PackEntry(Chicago, true, false) }),
+			};
+
+			foreach (var packs in new[] { System.Array.Empty<int>(), new[] { Chicago } })
+			foreach (var vanilla in new[] { false, true })
+			foreach (var mods in new[] { false, true })
+			foreach (var modAsset in new[] { false, true })
+			foreach (var (name, entries) in buffers)
+			{
+				var facts = VanillaAssetFacts.From(
+					NoRequirements,
+					entries?.Select(entry => (entry.Pack, entry.HasModPrerequisite)).ToArray(),
+					modAsset);
+				var selection = new VanillaToolbarSelection(null, packs, vanilla, mods);
+
+				if (!ContentToggleGuard.KeepsCard(shownAfter: true, facts, selection))
+				{
+					continue;
+				}
+
+				var marked = ArmedPackPin.Applies(facts, selection) ? new[] { new PackEntry(Self, false, modAsset) } : entries;
+
+				Assert.True(
+					PacksAfterArming(modAsset, marked, packs, vanilla, mods).SequenceEqual(packs),
+					$"packs={packs.Length} vanilla={vanilla} mods={mods} mod={modAsset} buffer={name}");
+			}
+		}
+
+		[Fact]
 		public void ThePinAppliesExactlyWhereItTurnsADropIntoAKeep()
 		{
 			var buffers = new (string Name, PackEntry[]? Entries)[]

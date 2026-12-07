@@ -139,5 +139,21 @@ namespace BetterBuildingMenu.Tests
 			Assert.True(VanillaToolbarFilter.IsVisible(ThemedBy(European), both));
 			Assert.True(VanillaToolbarFilter.IsVisible(ThemedBy(NorthAmerican), both));
 		}
+
+		[Fact]
+		public void ASelectionIsTheSameOnlyWhenEveryPartMatchesInOrder()
+		{
+			// The rail announces a Content write's selection before the game applies it, and the
+			// watcher forwards the same one a frame later: that second one must not cost a rebuild.
+			var selection = new VanillaToolbarSelection(new[] { European }, new[] { 7, 8 }, true, false);
+
+			Assert.True(selection.SameAs(new VanillaToolbarSelection(new[] { European }, new[] { 7, 8 }, true, false)));
+			Assert.True(VanillaToolbarSelection.None.SameAs(new VanillaToolbarSelection(System.Array.Empty<int>(), null, false, false)));
+			Assert.False(selection.SameAs(new VanillaToolbarSelection(new[] { European }, new[] { 8, 7 }, true, false)));
+			Assert.False(selection.SameAs(new VanillaToolbarSelection(new[] { NorthAmerican }, new[] { 7, 8 }, true, false)));
+			Assert.False(selection.SameAs(new VanillaToolbarSelection(new[] { European }, new[] { 7 }, true, false)));
+			Assert.False(selection.SameAs(new VanillaToolbarSelection(new[] { European }, new[] { 7, 8 }, false, false)));
+			Assert.False(selection.SameAs(new VanillaToolbarSelection(new[] { European }, new[] { 7, 8 }, true, true)));
+		}
 	}
 }

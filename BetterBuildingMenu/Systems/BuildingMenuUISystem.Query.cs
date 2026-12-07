@@ -160,16 +160,52 @@ namespace BetterBuildingMenu.Systems
 		/// The rule is <see cref="VanillaToolbarFilter"/>, transcribed from ToolbarUISystem and
 		/// tested against it. All this does is deliver the selection and ask for a redraw.
 		/// </remarks>
-		private void SetVanillaToolbarSelection(string themes, string packs, bool vanillaSelected, bool modsSelected)
-		{
-			_toolbarSelection = new VanillaToolbarSelection(
+		private void SetVanillaToolbarSelection(string themes, string packs, bool vanillaSelected, bool modsSelected) =>
+			SetVanillaToolbarSelection(new VanillaToolbarSelection(
 				ParseEntityIndices(themes),
 				ParseEntityIndices(packs),
 				vanillaSelected,
-				modsSelected);
+				modsSelected));
+
+		/// <remarks>
+		/// The same selection twice is dropped: the rail announces each Content write's selection
+		/// before the game applies it (GuardToolbarContentToggle), and the watcher forwards the same
+		/// one once the game's bindings reach the UI.
+		/// </remarks>
+		private void SetVanillaToolbarSelection(VanillaToolbarSelection selection)
+		{
+			if (selection.SameAs(_toolbarSelection))
+			{
+				return;
+			}
+
+			_toolbarSelection = selection;
 			_toolbarSelectionVersion++;
 
 			RefreshBuildingCatalog();
+		}
+
+		/// <summary>
+		/// Just before a Content write from the rail: takes the selection it will leave, and
+		/// remembers the card BBM had armed so the guard can put it back.
+		/// </summary>
+		/// <remarks>
+		/// The watcher forwards the game's selection only once its bindings reach the UI, a frame or
+		/// more after the write, and until then the pin and the guard would judge the armed card
+		/// against the selection being replaced. The pin is reconciled here rather than dropped, so it
+		/// is right for the new selection before the game's next SelectAsset, which runs before our
+		/// frame stage can, and with the gamepad the card stays armed through it. Themes are not
+		/// Content, so they carry over.
+		/// </remarks>
+		private void GuardToolbarContentToggle(string packs, bool vanillaSelected, bool modsSelected)
+		{
+			_contentToggleGuard.Arm(_toolSystem.activePrefab is not null, ArmedPackPinCardId());
+			SetVanillaToolbarSelection(new VanillaToolbarSelection(
+				_toolbarSelection.SelectedThemes,
+				ParseEntityIndices(packs),
+				vanillaSelected,
+				modsSelected));
+			ReconcilePackPin();
 		}
 
 		/// <summary>

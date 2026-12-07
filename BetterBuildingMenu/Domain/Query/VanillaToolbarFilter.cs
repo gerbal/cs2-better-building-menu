@@ -114,7 +114,8 @@ namespace BetterBuildingMenu.Domain
 	/// <remarks>
 	/// Published by the game as the UI bindings <c>toolbar.selectedThemes</c>,
 	/// <c>selectedAssetPacks</c>, <c>vanillaSelected</c> and <c>modsSelected</c>; the
-	/// equivalent ToolbarUISystem fields are private, so the bindings are the route.
+	/// equivalent ToolbarUISystem fields are private, so the bindings are the route, with one
+	/// shortcut: the rail announces what its own Content writes leave, just before it fires them.
 	/// </remarks>
 	public readonly struct VanillaToolbarSelection
 	{
@@ -145,6 +146,13 @@ namespace BetterBuildingMenu.Domain
 		/// <summary>Nothing is selected, so nothing is filtered.</summary>
 		public bool IsEmpty =>
 			SelectedThemes.Count == 0 && SelectedPacks.Count == 0 && !VanillaSelected && !ModsSelected;
+
+		/// <summary>Every part the same, the lists in the same order.</summary>
+		public bool SameAs(VanillaToolbarSelection other) =>
+			VanillaSelected == other.VanillaSelected
+			&& ModsSelected == other.ModsSelected
+			&& SelectedThemes.SequenceEqual(other.SelectedThemes)
+			&& SelectedPacks.SequenceEqual(other.SelectedPacks);
 	}
 
 	/// <summary>

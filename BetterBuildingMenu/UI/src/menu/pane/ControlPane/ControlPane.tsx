@@ -29,11 +29,12 @@ import {
   type Command,
 } from "domain/commands";
 import {
+  CLEARED_CONTENT,
   CONTENT_FACET_ID,
+  contentAfterToggle,
   contentGroupNarrows,
   contentOptionKind,
   isContentFacetCommand,
-  toggleAssetPack,
 } from "domain/filters/assetPackSelection";
 import { countActiveMetricRanges, metricRangesFromState } from "domain/filters/buildingCatalogRanges";
 import { DEFAULT_VIEW_MODE, ViewModeBar } from "menu/results/GroupedResults/ViewModeBar";
@@ -125,27 +126,27 @@ export const ControlPane = memo(function ControlPane() {
     }
 
     const kind = contentOptionKind(optionId);
-    if (kind === "pack" || kind === "vanilla" || kind === "mods") {
-      // Before the game's trigger, which arms an asset when none is: see the command.
-      fire(guardToolbarContentToggleCommand());
+    if (kind === "dlc") {
+      fire(toggleAssetMenuFacetCommand(groupId, optionId));
+      return;
     }
+
+    // The state the game's trigger leaves, announced just before it in the same
+    // handler: the trigger re-arms an asset, and C# judges the armed card against
+    // this rather than the state being replaced. See the command.
+    const after = contentAfterToggle(kind, optionId, { packs: selectedAssetPacks, vanillaSelected, modsSelected });
+    fire(guardToolbarContentToggleCommand(after));
 
     switch (kind) {
       case "pack":
-        trigger(
-          TOOLBAR_TRIGGER_GROUP,
-          SET_SELECTED_ASSET_PACKS_TRIGGER,
-          toggleAssetPack(selectedAssetPacks, optionId)
-        );
+        trigger(TOOLBAR_TRIGGER_GROUP, SET_SELECTED_ASSET_PACKS_TRIGGER, after.packs);
         return;
       case "vanilla":
-        trigger(TOOLBAR_TRIGGER_GROUP, SET_VANILLA_SELECTED_TRIGGER, !vanillaSelected);
+        trigger(TOOLBAR_TRIGGER_GROUP, SET_VANILLA_SELECTED_TRIGGER, after.vanillaSelected);
         return;
       case "mods":
-        trigger(TOOLBAR_TRIGGER_GROUP, SET_MODS_SELECTED_TRIGGER, !modsSelected);
+        trigger(TOOLBAR_TRIGGER_GROUP, SET_MODS_SELECTED_TRIGGER, after.modsSelected);
         return;
-      default:
-        fire(toggleAssetMenuFacetCommand(groupId, optionId));
     }
   };
 
@@ -171,7 +172,7 @@ export const ControlPane = memo(function ControlPane() {
       return;
     }
 
-    fire(guardToolbarContentToggleCommand());
+    fire(guardToolbarContentToggleCommand(CLEARED_CONTENT));
     if (selectedAssetPacks.length > 0) {
       trigger(TOOLBAR_TRIGGER_GROUP, SET_SELECTED_ASSET_PACKS_TRIGGER, []);
     }

@@ -86,6 +86,42 @@ export function isContentFacetCommand(command: Command | null | undefined): comm
 
 export type ContentOptionKind = "vanilla" | "mods" | "pack" | "dlc";
 
+/** The game's Content state: the ticked packs and the Base game and Mods toggles. */
+export interface ToolbarContentState {
+  packs: ToolbarEntity[];
+  vanillaSelected: boolean;
+  modsSelected: boolean;
+}
+
+/** What Clear filters leaves of the game's Content state. */
+export const CLEARED_CONTENT: Readonly<ToolbarContentState> = Object.freeze({
+  packs: [],
+  vanillaSelected: false,
+  modsSelected: false,
+});
+
+/**
+ * The game's Content state once this option's toggle has run. The rail hands the
+ * same packs to the game's trigger and announces the whole state to C# just before
+ * it, so the two cannot disagree (cm-tzku).
+ */
+export function contentAfterToggle(
+  kind: "pack" | "vanilla" | "mods",
+  optionId: string,
+  state: Readonly<{ packs: readonly ToolbarEntity[] | null | undefined; vanillaSelected: boolean; modsSelected: boolean }>
+): ToolbarContentState {
+  const packs = state.packs ? [...state.packs] : [];
+
+  switch (kind) {
+    case "pack":
+      return { packs: toggleAssetPack(packs, optionId), vanillaSelected: state.vanillaSelected, modsSelected: state.modsSelected };
+    case "vanilla":
+      return { packs, vanillaSelected: !state.vanillaSelected, modsSelected: state.modsSelected };
+    case "mods":
+      return { packs, vanillaSelected: state.vanillaSelected, modsSelected: !state.modsSelected };
+  }
+}
+
 /**
  * Which piece of state owns this option. Content is one axis over four of
  * them, and the prefix is how a click finds its owner without the rail knowing

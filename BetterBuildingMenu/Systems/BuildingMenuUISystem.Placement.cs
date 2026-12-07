@@ -1,4 +1,6 @@
-﻿using BetterBuildingMenu.Utilities;
+﻿using BetterBuildingMenu.Domain;
+using BetterBuildingMenu.Services;
+using BetterBuildingMenu.Utilities;
 using Game.Prefabs;
 using Game.Tools;
 
@@ -67,27 +69,54 @@ namespace BetterBuildingMenu.Systems
 			}
 		}
 
-		/// <summary>Puts the default tool back once a Content toggle has armed an asset where none was.</summary>
+		/// <summary>
+		/// Once a Content toggle has run: puts the default tool back where it armed an asset and none
+		/// was, and the card BBM had armed back where it swapped one the rail still shows (cm-tzku).
+		/// </summary>
 		/// <remarks>Under settingPrefab, so the tool change reads as ours and the menu stays open.</remarks>
 		private void SettleContentToggle()
 		{
-			if (!_contentToggleGuard.Settle(_toolSystem.activePrefab is not null))
-			{
-				return;
-			}
+			var armedNow = _toolSystem.activePrefab is { } prefab && _prefabSystem.TryGetEntity(prefab, out var entity)
+				? entity.Index
+				: 0;
 
-			settingPrefab = true;
+			switch (_contentToggleGuard.Settle(armedNow, KeepsCardAfterContentWrite))
+			{
+				case ContentToggleOutcome.Disarm:
+					settingPrefab = true;
 
-			try
-			{
-				_toolSystem.activeTool = _defaultToolSystem;
-				_ActivePrefabId.Value = 0;
-			}
-			finally
-			{
-				settingPrefab = false;
+					try
+					{
+						_toolSystem.activeTool = _defaultToolSystem;
+						_ActivePrefabId.Value = 0;
+					}
+					finally
+					{
+						settingPrefab = false;
+					}
+
+					return;
+				case ContentToggleOutcome.Rearm:
+					var card = _contentToggleGuard.Card;
+
+					if (_indexer.Index.GetPrefab(card) is { } cardPrefab)
+					{
+						// BBM's own arm: the menu and pack pins go on before the tool, as for a click.
+						ActivatePrefabTool(card, cardPrefab);
+					}
+
+					return;
 			}
 		}
+
+		/// <summary>Whether the card BBM had armed stays under the selection a Content write left.</summary>
+		/// <remarks>The selection is the one the rail announced with the write, so it is current here.</remarks>
+		private bool KeepsCardAfterContentWrite(int id) =>
+			_indexer.Index.Get(id) is { } entry
+			&& ContentToggleGuard.KeepsCard(
+				BuildingCatalogAdapter.ContentVisible(entry, _toolbarSelection, _assetMenu.Query.DlcIds),
+				entry.VanillaFacts,
+				_toolbarSelection);
 
 		private void OnToolChanged(ToolBaseSystem tool)
 		{
