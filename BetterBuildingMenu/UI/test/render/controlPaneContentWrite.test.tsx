@@ -1,0 +1,102 @@
+import assert from "node:assert/strict";
+import { beforeEach, describe, it } from "node:test";
+import { act } from "react-test-renderer";
+import { catalogPage, entry } from "../harness/render";
+import { resetBindings, triggers } from "../harness/stubs/cs2-api";
+import { mountEach } from "../harness/mount";
+import { seed } from "../harness/seed";
+import { resetAssetMenuView } from "../../src/domain/menu/assetMenuViewStore";
+import { ControlPane } from "../../src/menu/pane/ControlPane/ControlPane";
+import { CONTENT_FACET_ID, CONTENT_MODS, CONTENT_PACK_PREFIX, CONTENT_VANILLA } from "../../src/domain/filters/assetPackSelection";
+import {
+  AssetMenu$,
+  AssetMenuFacets$,
+  BuildingCatalog$,
+  ModsSelected$,
+  SelectedAssetPacks$,
+  VanillaSelected$,
+} from "../../src/bindings/bindings";
+
+const HOTELS = { index: 36916, version: 1 };
+const HOTELS_ID = `${CONTENT_PACK_PREFIX}36916:1`;
+
+// Every trigger in the order it was fired, with its group, so the game's own setter is told
+// apart from ours.
+const sent = () => triggers.map((call) => `${call.group}.${call.name}`);
+
+/**
+ * cm-tzku: the game's Content setters re-arm from a stale binding, and C# puts BBM's card back
+ * only if its guard comes just before the setter and its settle just after, in one handler.
+ * Moving either, or dropping the settle, passes every shape test and brings the bug back.
+ */
+describe("a Content write from the control pane", () => {
+  const tree = mountEach();
+
+  beforeEach(() => {
+    resetBindings();
+    resetAssetMenuView();
+    seed(AssetMenu$, "Zones");
+    seed(BuildingCatalog$, catalogPage([entry(1)]));
+    seed(SelectedAssetPacks$, [HOTELS]);
+    seed(VanillaSelected$, true);
+    seed(ModsSelected$, false);
+    seed(AssetMenuFacets$, {
+      groups: [
+        {
+          id: CONTENT_FACET_ID,
+          label: "Content",
+          narrowing: true,
+          options: [
+            { id: CONTENT_VANILLA, label: "Base game", selected: true },
+            { id: CONTENT_MODS, label: "Mods", selected: false },
+            { id: HOTELS_ID, label: "Hotels And Motels", selected: true },
+          ],
+        },
+      ],
+      hasSelection: true,
+    });
+    tree.mount(<ControlPane />);
+    triggers.length = 0;
+  });
+
+  const toggle = (optionId: string) =>
+    act(() => tree.root.find((node) => typeof node.props.onToggleOption === "function").props.onToggleOption(CONTENT_FACET_ID, optionId));
+
+  it("brackets the game's setter with the guard and the settle", () => {
+    for (const [optionId, setter] of [
+      [CONTENT_VANILLA, "toolbar.setVanillaSelected"],
+      [CONTENT_MODS, "toolbar.setModsSelected"],
+      [HOTELS_ID, "toolbar.setSelectedAssetPacks"],
+    ]) {
+      triggers.length = 0;
+      toggle(optionId);
+
+      assert.deepEqual(
+        sent(),
+        ["BetterBuildingMenu.GuardToolbarContentToggle", setter, "BetterBuildingMenu.SettleToolbarContentToggle"],
+        optionId
+      );
+    }
+  });
+
+  it("announces the state it hands the game's setter", () => {
+    toggle(HOTELS_ID);
+
+    const guard = triggers.find((call) => call.name === "GuardToolbarContentToggle")!;
+    const setter = triggers.find((call) => call.name === "setSelectedAssetPacks")!;
+    assert.deepEqual(guard.args, ["", true, false]);
+    assert.deepEqual(setter.args, [[]]);
+  });
+
+  it("brackets Clear filters' setters the same way", () => {
+    act(() => tree.root.find((node) => node.props["aria-label"] === "Clear filters" && typeof node.props.onSelect === "function").props.onSelect());
+
+    assert.deepEqual(sent(), [
+      "BetterBuildingMenu.ClearAssetMenuFilters",
+      "BetterBuildingMenu.GuardToolbarContentToggle",
+      "toolbar.setSelectedAssetPacks",
+      "toolbar.setVanillaSelected",
+      "BetterBuildingMenu.SettleToolbarContentToggle",
+    ]);
+  });
+});

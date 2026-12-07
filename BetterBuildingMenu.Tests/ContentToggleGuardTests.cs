@@ -89,14 +89,26 @@ namespace BetterBuildingMenu.Tests
 		}
 
 		[Fact]
-		public void LeavesTheGamesPickWhenTheCardShouldGo()
+		public void DisarmsTheGamesPickWhenTheCardShouldGo()
 		{
-			// Hidden by the new selection, or the game would rewrite the packs to its own on arming it:
-			// vanilla swaps such a card too.
+			// Hidden by the new selection, or the game would rewrite the packs to its own on arming it.
+			// The game's pick came from its stale selectedAsset binding, which can be anything the
+			// player chose in the vanilla toolbar long before, a road under the building menu.
 			var guard = new ContentToggleGuard();
 			guard.Arm(hadPrefab: true, armedCard: Card);
 
-			Assert.Equal(ContentToggleOutcome.Nothing, guard.Settle(armedNow: Other, Drops));
+			Assert.Equal(ContentToggleOutcome.Disarm, guard.Settle(armedNow: Other, Drops));
+		}
+
+		[Fact]
+		public void DisarmsWhenTheToggleDisarmedACardThatShouldGo()
+		{
+			// The tool is already the default one, but a tool switch raises no prefab event, so the
+			// armed id is cleared only by the Disarm outcome.
+			var guard = new ContentToggleGuard();
+			guard.Arm(hadPrefab: true, armedCard: Card);
+
+			Assert.Equal(ContentToggleOutcome.Disarm, guard.Settle(armedNow: 0, Drops));
 		}
 
 		[Fact]

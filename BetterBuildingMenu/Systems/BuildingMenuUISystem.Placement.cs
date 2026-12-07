@@ -71,7 +71,8 @@ namespace BetterBuildingMenu.Systems
 
 		/// <summary>
 		/// Once a Content toggle has run: puts the default tool back where it armed an asset and none
-		/// was, and the card BBM had armed back where it swapped one the rail still shows (cm-tzku).
+		/// was, or where the card BBM had armed should go, and puts the card back where the rail still
+		/// shows it (cm-tzku).
 		/// </summary>
 		/// <remarks>Under settingPrefab, so the tool change reads as ours and the menu stays open.
 		/// Right after the write (SettleToolbarContentToggle), and at the frame stage for a guard that
@@ -108,15 +109,21 @@ namespace BetterBuildingMenu.Systems
 					}
 
 					return;
+				case ContentToggleOutcome.Nothing when armedNow == 0:
+					// The setters disarm by switching the tool, which raises no prefab event, so the
+					// armed id would otherwise keep lighting a card while nothing is armed.
+					_ActivePrefabId.Value = 0;
+					return;
 			}
 		}
 
 		/// <summary>Whether the card BBM had armed stays under the selection a Content write left.</summary>
-		/// <remarks>The selection is the one the rail announced with the write, so it is current here.</remarks>
+		/// <remarks>The Content part of the selection is the one the rail announced with the write, so
+		/// it is current here. The themes are not judged: see ContentHalfVisible.</remarks>
 		private bool KeepsCardAfterContentWrite(int id) =>
 			_indexer.Index.Get(id) is { } entry
 			&& ContentToggleGuard.KeepsCard(
-				BuildingCatalogAdapter.ContentVisible(entry, _toolbarSelection, _assetMenu.Query.DlcIds),
+				BuildingCatalogAdapter.ContentHalfVisible(entry, _toolbarSelection, _assetMenu.Query.DlcIds),
 				entry.VanillaFacts,
 				_toolbarSelection);
 

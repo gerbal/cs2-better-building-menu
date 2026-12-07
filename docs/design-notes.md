@@ -725,8 +725,9 @@ Residuals:
   stops counting it as base-game, and when an `Apply` that changes the category runs while it is
   marked, a category whose only base-game card it is can lose the Base game button, and with one
   pack the whole row (`BindPacks` :713-714), which BBM reads to decide what the rail offers. It
-  stays so until the next pack or category change. No such category exists in the current game (Game.dll of 2026-12-02) with
-  the free packs (cm-wmpq, 2026-12-07): joining every toolbar category's assets to their packs,
+  stays so until the next pack or category change. No such category exists in the current game
+  (Game.dll of 2026-12-02) with the free packs (cm-wmpq, 2026-12-07): joining every toolbar
+  category's assets to their packs,
   each category that lists a pack holds either no base-game asset or at least two, so the marked
   card is never the one that keeps Base game on the row. The Content writes cannot reach it either,
   since the rail lifts the marker before the game recounts. Not checked with paid DLC loaded
@@ -757,9 +758,18 @@ frame sees the outcome:
   binding's asset, and `GetAssetSourcesInCategory` in `Apply` when the packs change).
 - `SettleToolbarContentToggle`, just after, re-arms the card through BBM's own arm, pins included,
   where the write took it and `ContentToggleGuard.KeepsCard` holds: the Content axis still shows
-  it, and arming it keeps the packs (`IsMatchingPack` passes it, or `ArmedPackPin` marks it).
-  Otherwise the game's pick stands, as in vanilla. Then it puts the pin back on whatever card BBM
-  has armed, before the game's next `SelectAsset`. That also closed a gap: with the gamepad the
+  it, and arming it keeps the packs (`IsMatchingPack` passes it, or `ArmedPackPin` marks it). The
+  Content options alone (`ContentHalfVisible`), not the themes: the write leaves them alone, arming
+  the card makes the game select its theme, and BBM's copy is stale while a themed card is armed,
+  because `FilterThemesByAsset` edits the game's list in place and the binding, comparing by
+  reference, never pushes it. Judged with the themes, EU Residential Low armed under a stale North
+  American theme was dropped by ticking Mods beside Base game.
+  Otherwise it disarms: vanilla would judge the card itself there and arm its category's first
+  asset, but the game's pick here comes from the stale binding, which can be a road the player
+  chose in the vanilla toolbar long before, armed under the building menu. Then it puts the pin
+  back on whatever card BBM has armed, before the game's next `SelectAsset`. Where the setter
+  disarmed and the settle leaves it so, it clears `ActivePrefabId` too: a tool switch raises no
+  prefab event, and the grid would keep lighting the card. That also closed a gap: with the gamepad the
   write leaves the card armed, and the pin used to come back only at our frame stage, which can
   run after that `SelectAsset`.
 
@@ -785,5 +795,5 @@ Residuals:
 
 - Between the game's trigger and our settle, the game's pick is armed, and the tool change it
   makes (an infoview, say) runs before ours undoes it.
-- Where the card goes, the game's pick stands, and it is the toolbar category's, which need not be
-  the tab BBM shows.
+- Where the card goes, nothing stays armed, where vanilla would arm the category's first asset.
+  BBM's grid is the menu the player is looking at, and the game's category need not be its tab.

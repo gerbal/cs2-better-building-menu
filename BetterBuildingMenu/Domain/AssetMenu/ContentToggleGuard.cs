@@ -8,7 +8,8 @@ namespace BetterBuildingMenu.Domain
 		/// <summary>Leave the tool as the toggle left it.</summary>
 		Nothing,
 
-		/// <summary>Put the default tool back: the toggle armed an asset where none was.</summary>
+		/// <summary>Put the default tool back: the toggle armed an asset where none was, or the card
+		/// BBM had armed should go and the toggle armed the binding's stale pick in its place.</summary>
 		Disarm,
 
 		/// <summary>Arm <see cref="ContentToggleGuard.Card"/> again: the toggle swapped or disarmed
@@ -30,7 +31,10 @@ namespace BetterBuildingMenu.Domain
 	/// <para>A BBM arm never updates that binding (<c>Apply</c> writes it only with <c>updateTool</c>,
 	/// :898-901), so with a card BBM armed the setters started from whatever the binding last held and
 	/// swapped or disarmed the card, though vanilla keeps a card the new selection still passes
-	/// (cm-tzku). The guard remembers that card and asks for it back.</para>
+	/// (cm-tzku). The guard remembers that card and asks for it back, or, where the new selection
+	/// should drop it, for nothing armed: vanilla would judge the card itself there and pick from
+	/// its category, while the game's pick here came from the stale binding, which can be anything
+	/// the player chose in the vanilla toolbar long before.</para>
 	/// <para>The UI arms this just before it fires the game's trigger and settles it just after, in
 	/// the same handler, so every handler the write sets off runs while it is armed; the next frame
 	/// settles one that was not.</para>
@@ -58,7 +62,7 @@ namespace BetterBuildingMenu.Domain
 		/// <summary>Ends the guard, once the toggle has run.</summary>
 		/// <param name="armedNow">The prefab entity index armed now; 0 when none.</param>
 		/// <param name="keepsCard">Whether <see cref="Card"/> should stay armed under the selection
-		/// the toggle made; asked only when the toggle took it away.</param>
+		/// the toggle made; asked only when the toggle took it away. If not, nothing stays armed.</param>
 		public ContentToggleOutcome Settle(int armedNow, Func<int, bool> keepsCard)
 		{
 			if (!_armed)
@@ -74,11 +78,15 @@ namespace BetterBuildingMenu.Domain
 				return armedNow != 0 ? ContentToggleOutcome.Disarm : ContentToggleOutcome.Nothing;
 			}
 
-			// The gamepad leaves the tool alone (updateTool is false), and a binding that already
-			// named the card keeps it: either way nothing was taken.
-			return card != 0 && armedNow != card && keepsCard(card)
-				? ContentToggleOutcome.Rearm
-				: ContentToggleOutcome.Nothing;
+			// An asset vanilla's own UI armed: the binding names it, so the game judged it as vanilla
+			// does. The gamepad leaves the tool alone (updateTool is false), and a binding that
+			// already named the card keeps it: either way nothing was taken.
+			if (card == 0 || armedNow == card)
+			{
+				return ContentToggleOutcome.Nothing;
+			}
+
+			return keepsCard(card) ? ContentToggleOutcome.Rearm : ContentToggleOutcome.Disarm;
 		}
 
 		/// <summary>
@@ -89,8 +97,7 @@ namespace BetterBuildingMenu.Domain
 		/// the game's <c>SelectAsset</c>, which cuts the packs to the asset's own unless
 		/// <c>IsMatchingPack</c> passes it or <see cref="ArmedPackPin"/> marks it. A card shown only
 		/// through a DLC tick but sitting in a real pack that is not ticked fails both, and arming it
-		/// would undo the tick the player just made; vanilla swaps such a card too, so the game's pick
-		/// stands.
+		/// would undo the tick the player just made, so it goes and nothing stays armed.
 		/// </remarks>
 		/// <param name="shownAfter">Whether the Content axis shows the card under <paramref name="after"/>.</param>
 		public static bool KeepsCard(bool shownAfter, VanillaAssetFacts card, VanillaToolbarSelection after) =>
