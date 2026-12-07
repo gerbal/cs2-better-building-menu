@@ -18,8 +18,8 @@ namespace BetterBuildingMenu.Systems
 	/// <see cref="ArmedPackPin.Applies"/> holds for the current selection. Set before arming, so the
 	/// game's first SelectAsset already finds it; reconciled every frame, because the selection can
 	/// move while the card stays armed, and a marker left where it no longer applies makes the game's
-	/// rule refuse a card it would keep. A Content write from the rail reconciles it at once, against
-	/// the selection the write is about to leave (GuardToolbarContentToggle).
+	/// rule refuse a card it would keep. The rail's Content writes lift it just before and put it back
+	/// just after, in one handler (GuardToolbarContentToggle, SettleToolbarContentToggle).
 	/// </remarks>
 	internal partial class BuildingMenuUISystem
 	{

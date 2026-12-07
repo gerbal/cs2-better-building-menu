@@ -22,16 +22,18 @@ namespace BetterBuildingMenu.Domain
 	/// <remarks>
 	/// <para><c>ToolbarUISystem.SetVanillaSelected</c>, <c>SetModsSelected</c> and
 	/// <c>SetSelectedAssetPacks</c> (:592-664) re-arm from the toolbar's <c>selectedAsset</c> binding:
-	/// the open category's first unlocked asset when it is empty, the closest one in the packs
-	/// otherwise. Unticking Mods with nothing armed armed Tiny Park and opened the Leisure infoview,
+	/// its asset if the new selection passes it, otherwise the open category's first unlocked asset,
+	/// or for a pack write the category's first asset in the packs (<c>GetClosestAssetInPacks</c>).
+	/// Unticking Mods with nothing armed armed Tiny Park and opened the Leisure infoview,
 	/// and our prefab-changed handler read that as the player picking in vanilla's UI and closed the
 	/// asset menu.</para>
 	/// <para>A BBM arm never updates that binding (<c>Apply</c> writes it only with <c>updateTool</c>,
 	/// :898-901), so with a card BBM armed the setters started from whatever the binding last held and
 	/// swapped or disarmed the card, though vanilla keeps a card the new selection still passes
 	/// (cm-tzku). The guard remembers that card and asks for it back.</para>
-	/// <para>The UI arms this just before it fires the game's trigger, so both handlers run while it
-	/// is armed; the next frame settles it.</para>
+	/// <para>The UI arms this just before it fires the game's trigger and settles it just after, in
+	/// the same handler, so every handler the write sets off runs while it is armed; the next frame
+	/// settles one that was not.</para>
 	/// </remarks>
 	public sealed class ContentToggleGuard
 	{

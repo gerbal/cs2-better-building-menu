@@ -25,6 +25,7 @@ import {
   setAssetMenuViewModeCommand,
   setBuildingCatalogGroupByCommand,
   setBuildingCatalogThenByCommand,
+  settleToolbarContentToggleCommand,
   toggleAssetMenuFacetCommand,
   type Command,
 } from "domain/commands";
@@ -131,23 +132,25 @@ export const ControlPane = memo(function ControlPane() {
       return;
     }
 
-    // The state the game's trigger leaves, announced just before it in the same
-    // handler: the trigger re-arms an asset, and C# judges the armed card against
-    // this rather than the state being replaced. See the command.
+    // The game's trigger re-arms an asset, so it goes between our guard, which
+    // announces the state it leaves, and our settle, all in this one handler so the
+    // game's next frame sees the outcome. See the commands.
     const after = contentAfterToggle(kind, optionId, { packs: selectedAssetPacks, vanillaSelected, modsSelected });
     fire(guardToolbarContentToggleCommand(after));
 
     switch (kind) {
       case "pack":
         trigger(TOOLBAR_TRIGGER_GROUP, SET_SELECTED_ASSET_PACKS_TRIGGER, after.packs);
-        return;
+        break;
       case "vanilla":
         trigger(TOOLBAR_TRIGGER_GROUP, SET_VANILLA_SELECTED_TRIGGER, after.vanillaSelected);
-        return;
+        break;
       case "mods":
         trigger(TOOLBAR_TRIGGER_GROUP, SET_MODS_SELECTED_TRIGGER, after.modsSelected);
-        return;
+        break;
     }
+
+    fire(settleToolbarContentToggleCommand());
   };
 
   // A chip is the same toggle wearing a different hat, so it takes the same
@@ -182,6 +185,7 @@ export const ControlPane = memo(function ControlPane() {
     if (modsSelected) {
       trigger(TOOLBAR_TRIGGER_GROUP, SET_MODS_SELECTED_TRIGGER, false);
     }
+    fire(settleToolbarContentToggleCommand());
   };
 
   const chips = buildFilterChips({

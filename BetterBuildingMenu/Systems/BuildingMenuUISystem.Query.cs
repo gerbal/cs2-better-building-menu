@@ -186,16 +186,16 @@ namespace BetterBuildingMenu.Systems
 		}
 
 		/// <summary>
-		/// Just before a Content write from the rail: takes the selection it will leave, and
-		/// remembers the card BBM had armed so the guard can put it back.
+		/// Just before a Content write from the rail: takes the selection it will leave, remembers
+		/// the card BBM had armed, and lifts the pack pin off it.
 		/// </summary>
 		/// <remarks>
 		/// The watcher forwards the game's selection only once its bindings reach the UI, a frame or
-		/// more after the write, and until then the pin and the guard would judge the armed card
-		/// against the selection being replaced. The pin is reconciled here rather than dropped, so it
-		/// is right for the new selection before the game's next SelectAsset, which runs before our
-		/// frame stage can, and with the gamepad the card stays armed through it. Themes are not
-		/// Content, so they carry over.
+		/// more after the write, so the selection is taken from the rail instead, and is current when
+		/// SettleToolbarContentToggle judges the card right after the write. The pin comes off for the
+		/// write itself: the setters judge the binding's asset by its buffer, and Apply recounts the
+		/// category's base-game assets (GetAssetSourcesInCategory) with whatever is marked. Themes are
+		/// not Content, so they carry over.
 		/// </remarks>
 		private void GuardToolbarContentToggle(string packs, bool vanillaSelected, bool modsSelected)
 		{
@@ -205,6 +205,22 @@ namespace BetterBuildingMenu.Systems
 				ParseEntityIndices(packs),
 				vanillaSelected,
 				modsSelected));
+			ReleasePackPin();
+		}
+
+		/// <summary>
+		/// Right after the rail's Content write, in the same handler: disarms what it armed where
+		/// nothing was, puts back the card BBM had armed where it still shows, and pins the card.
+		/// </summary>
+		/// <remarks>
+		/// Here rather than at our next frame stage, because the game's next SelectAsset can run
+		/// before that: with the gamepad the write leaves the card armed (updateTool is false), and
+		/// SelectAsset would drop the packs from an unmarked card. The frame stage still settles a
+		/// guard this never reached.
+		/// </remarks>
+		private void SettleToolbarContentToggle()
+		{
+			SettleContentToggle();
 			ReconcilePackPin();
 		}
 

@@ -73,7 +73,9 @@ namespace BetterBuildingMenu.Systems
 		/// Once a Content toggle has run: puts the default tool back where it armed an asset and none
 		/// was, and the card BBM had armed back where it swapped one the rail still shows (cm-tzku).
 		/// </summary>
-		/// <remarks>Under settingPrefab, so the tool change reads as ours and the menu stays open.</remarks>
+		/// <remarks>Under settingPrefab, so the tool change reads as ours and the menu stays open.
+		/// Right after the write (SettleToolbarContentToggle), and at the frame stage for a guard that
+		/// never got there.</remarks>
 		private void SettleContentToggle()
 		{
 			var armedNow = _toolSystem.activePrefab is { } prefab && _prefabSystem.TryGetEntity(prefab, out var entity)
@@ -122,6 +124,13 @@ namespace BetterBuildingMenu.Systems
 		{
 			// Escape, a right-click cancel, another tool: whatever disarms the pinned asset.
 			ReleaseMenuPinUnlessArmed(_toolSystem.activePrefab);
+
+			// A Content toggle's setters change the tool too: the default one where they find
+			// nothing to arm, or whatever the category holds. None of that is the player's.
+			if (_contentToggleGuard.KeepsMenuOpen)
+			{
+				return;
+			}
 
 			if (tool.toolID is "RoadBuilderTool" or "MoveItTool" or "Terrain Tool")
 			{

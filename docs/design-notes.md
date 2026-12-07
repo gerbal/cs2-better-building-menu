@@ -692,9 +692,9 @@ resubscribed or replaced: the drop can surface late, but the game's state is wro
 `ArmedPackPin`: before arming, such a card gets an `AssetPackElement` naming itself. It is not a
 pack (no `AssetPackData`), and `IsMatchingPack` passes an asset whose buffer names no real pack
 (`return !flag2`), so the game keeps the packs. The marker is on the card BBM armed exactly while
-it is armed and the pin applies to the current selection: a frame stage reconciles it, and a
-Content write from the rail reconciles it against the selection the write leaves, just before the
-game applies it (see the next section). A marker decided once and kept for the whole arm
+it is armed and the pin applies to the current selection: a frame stage reconciles it, and the
+rail lifts it just before its own Content writes and puts it back just after them, in the same
+handler (see the next section). A marker decided once and kept for the whole arm
 went wrong when the selection moved under it: untick the pack (the game re-arms the same card),
 tick Base game, and the marked card failed `IsMatchingPack` where an unmarked one passes, so the
 game swapped it. Releasing is always safe, since wherever the pin does not apply the unmarked card
@@ -720,8 +720,8 @@ Residuals:
   to its own: a real pack sets `flag2`, and a self entry cannot undo that.
 - While marked, the card is not a base-game asset to the reads that only ask whether a buffer
   exists. `FilterByPacks` (:1592-1636) leaves it out of the setters' re-arm pick
-  (`GetFirstUnlockedItem`, `GetClosestAssetInPacks`); for the rail's own writes the guard puts the
-  card back afterwards, so it matters only for the game's own Pack row. `GetAssetSourcesInCategory` (:1553)
+  (`GetFirstUnlockedItem`, `GetClosestAssetInPacks`), which matters only for the game's own Pack
+  row, since the rail lifts the marker for its writes. `GetAssetSourcesInCategory` (:1553)
   stops counting it as base-game, and when an `Apply` that changes the category runs while it is
   marked, a category whose only base-game card it is can lose the Base game button, and with one
   pack the whole row (`BindPacks` :713-714), which BBM reads to decide what the rail offers. It
@@ -732,34 +732,45 @@ Residuals:
 ## A card kept through a Content write
 
 A Content write from the rail (a pack, Base game, Mods, Clear filters) while a card BBM armed was
-armed swapped it for another card or disarmed it (cm-tzku). Vanilla keeps a card the new
+armed swapped it for another card or disarmed it (cm-tzku), where vanilla keeps a card the new
 selection still passes. The game's setters (:592-664) re-arm from the toolbar's `selectedAsset`
-binding: `GetClosestAssetInPacks` (:1264) returns the asset itself when `IsMatchingPack` passes
-it, the category's first unlocked one otherwise, and `Apply` arms the result (`updateTool` is true
-off the gamepad). A BBM arm never writes that binding (`Apply` does only with `updateTool`,
-:898-901), so the setters judged whatever it last held: nothing, and they armed the category's
-first card, or a card the player picked long before.
+binding. Base game and Mods keep its asset if `IsMatchingPack` passes it and otherwise arm the
+open category's first unlocked asset (`GetFirstUnlockedItem`); a pack write keeps it likewise and
+otherwise arms the category's first asset in the packs (`GetClosestAssetInPacks` :1264). `Apply`
+arms the result (`updateTool` is true off the gamepad). A BBM arm never writes that binding
+(`Apply` does only with `updateTool`, :898-901), so the setters judged whatever it last held:
+nothing, and they armed the category's first card, or a card the player picked long before.
 
-`ContentToggleGuard`, which already put the default tool back where a toggle armed something with
-nothing armed, now remembers the card BBM had armed. On the next frame, if the toggle took it, it
-re-arms it through BBM's own arm, pins included, where `ContentToggleGuard.KeepsCard` holds: the
-Content axis still shows the card, and arming it keeps the packs (`IsMatchingPack` passes it, or
-`ArmedPackPin` marks it). Otherwise the game's pick stands, as in vanilla.
+The rail now wraps the game's trigger in two of ours, all in one handler, so the game's next
+frame sees the outcome:
 
-The rail announces the selection its write leaves: `GuardToolbarContentToggle` carries the packs
-and both toggles, worked out by `contentAfterToggle`, which also builds the trigger's own
-argument, so the two cannot disagree. The watcher forwards the game's selection only once its
-bindings reach the UI, a frame or more later, and until then the guard and the pin would judge
-the card against the selection being replaced. The pin is reconciled at once against the new one,
-so the game's next `SelectAsset`, which can run before our frame stage, finds the right marker.
-That also closed a gap: with the gamepad the write leaves the card armed, and the pin used to be
-dropped before the write and put back only by the frame stage. The forwarded copy that follows is
-the same selection, and `SetVanillaToolbarSelection` drops it rather than rebuild the catalog.
+- `GuardToolbarContentToggle`, just before, carries the packs and both toggles the write leaves,
+  from `contentAfterToggle`, which also builds the trigger's own argument, so the two cannot
+  disagree. BBM takes that selection at once: the watcher forwards the game's only once its
+  bindings reach the UI, a frame or more later. It remembers the card BBM had armed, and lifts the
+  pack pin for the write, which must judge and count the card as it is (`IsMatchingPack` on the
+  binding's asset, and `GetAssetSourcesInCategory` in `Apply` when the packs change).
+- `SettleToolbarContentToggle`, just after, re-arms the card through BBM's own arm, pins included,
+  where the write took it and `ContentToggleGuard.KeepsCard` holds: the Content axis still shows
+  it, and arming it keeps the packs (`IsMatchingPack` passes it, or `ArmedPackPin` marks it).
+  Otherwise the game's pick stands, as in vanilla. Then it puts the pin back on whatever card BBM
+  has armed, before the game's next `SelectAsset`. That also closed a gap: with the gamepad the
+  write leaves the card armed, and the pin used to come back only at our frame stage, which can
+  run after that `SelectAsset`.
+
+The guard keeps the menu open through every tool change the setters make, the default tool where
+they find nothing included: `OnToolChanged` read that one as the player's Escape and closed the
+menu. The watcher's later copy of the selection is the same one, and `SetVanillaToolbarSelection`
+drops it rather than rebuild the catalog. The frame stage still settles a guard the settle never
+reached.
 
 - After the write, not instead of it. Keeping the swap from happening means writing the toolbar's
   private `selectedAsset` binding, game state the vanilla toolbar's own clicks and toggles read
-  too, by reflection. The cost is one frame with the game's pick armed, as the nothing-armed case
-  always had.
+  too, by reflection.
+- The pin lifted for the write, not reconciled against the new selection before it. Reconciled
+  first, a marked card the binding already names passed the setters' `IsMatchingPack` while the
+  rail hid it, so the game kept a card vanilla swaps, and `Apply`'s recount saw the card as packed
+  and could take Base game off the game's Pack row.
 - Only BBM's card. One armed in vanilla's own UI has a current binding, so the setters already
   keep or swap it as vanilla does.
 - `ArmedPackPinTests` checks over every pack, toggle, mod and buffer combination that a card
@@ -767,6 +778,7 @@ the same selection, and `SetVanillaToolbarSelection` drops it rather than rebuil
 
 Residuals:
 
-- The game's pick is armed for one frame, so its infoview and tool can flash.
+- Between the game's trigger and our settle, the game's pick is armed, and the tool change it
+  makes (an infoview, say) runs before ours undoes it.
 - Where the card goes, the game's pick stands, and it is the toolbar category's, which need not be
   the tab BBM shows.

@@ -15,6 +15,7 @@ import {
 import {
   guardToolbarContentToggleCommand,
   setBuildingCatalogMetricRangeCommand,
+  settleToolbarContentToggleCommand,
   toggleAssetMenuFacetCommand,
 } from "../src/domain/commands.ts";
 
@@ -146,6 +147,10 @@ describe("asset pack selection", () => {
         method: "GuardToolbarContentToggle",
         args: ["", false, false],
       });
+    });
+
+    it("settles the toggle with a command of its own, after the game's trigger", () => {
+      assert.deepEqual(settleToolbarContentToggleCommand(), { method: "SettleToolbarContentToggle", args: [] });
     });
   });
 });

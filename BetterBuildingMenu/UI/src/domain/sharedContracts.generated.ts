@@ -103,6 +103,7 @@ export interface TriggerArgs {
   SetCurrentPrefab: [number];
   SetToolbarPackRow: [string];
   SetVanillaToolbarSelection: [string, string, boolean, boolean];
+  SettleToolbarContentToggle: [];
   ToggleAssetMenuFacet: [string, string];
   VanillaMenuDeselected: [];
   VanillaMenuSelected: [number];
