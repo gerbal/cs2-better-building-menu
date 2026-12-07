@@ -99,6 +99,12 @@ export const setVanillaToolbarSelectionCommand = (state: VanillaToolbarState): C
     state.modsSelected,
   );
 
+/**
+ * Hands the backend the packs the game's Pack row lists now, comma-joined. Apart from
+ * the selection: the row decides which packs the rail offers, not what is filtered.
+ */
+export const setToolbarPackRowCommand = (joined: string): Command => createTriggerCommand("SetToolbarPackRow", joined);
+
 // --- The game's own triggers ------------------------------------------------
 // The game registers these, not this mod's C#, so they are named here rather than generated.
 

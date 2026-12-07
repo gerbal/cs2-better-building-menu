@@ -92,6 +92,34 @@ namespace BetterBuildingMenu.Tests
 				FacetOptionIds(new CatalogView(new[] { baseGame, sanFrancisco }, new BuildingCatalogQuery(), modsSelected: true)));
 		}
 
+		[Fact]
+		public void PackOptionsComeFromThePackUnfilteredScope()
+		{
+			// Ticking Pack 4212 narrows the projection itself, upstream of the view; counted over
+			// what it left, the group could offer only the pack already chosen (cm-q7a2).
+			var chosen = Entry(1, "Beach Hotel", "ServiceBuildings", "Zones", "Residential") with { AssetPackIndices = new[] { 4212 } };
+			var other = Entry(2, "Motel", "ServiceBuildings", "Zones", "Commercial") with { AssetPackIndices = new[] { 4213 } };
+			var reach = new AssetPackReach(
+				new Dictionary<int, AssetPackChoice>
+				{
+					[4212] = new(4212, 1, "Beach"),
+					[4213] = new(4213, 2, "Hotels"),
+				},
+				System.Array.Empty<int>());
+
+			var view = new CatalogView(
+				new[] { chosen },
+				new BuildingCatalogQuery(UiMenu: "Zones"),
+				packScope: () => new[] { chosen, other },
+				packs: reach,
+				selectedPacks: new[] { 4212 });
+
+			var ids = FacetOptionIds(view);
+			Assert.Contains("pack:4213:2", ids);
+			Assert.True(view.FacetState.Groups.Single(group => group.Id == FacetIds.Content)
+				.Options.Single(option => option.Id == "pack:4212:1").Selected);
+		}
+
 		private static string[] FacetOptionIds(CatalogView view) =>
 			view.FacetState.Groups.Single(group => group.Id == FacetIds.Content).Options.Select(option => option.Id).ToArray();
 

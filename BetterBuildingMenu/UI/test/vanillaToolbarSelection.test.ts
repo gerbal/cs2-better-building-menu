@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { joinEntityIndices, toolbarSelectionKey } from "../src/domain/filters/vanillaToolbarSelection.ts";
-import { setVanillaToolbarSelectionCommand } from "../src/domain/commands.ts";
+import { joinEntityIndices, packRowKey, toolbarSelectionKey } from "../src/domain/filters/vanillaToolbarSelection.ts";
+import { setToolbarPackRowCommand, setVanillaToolbarSelectionCommand } from "../src/domain/commands.ts";
 
 describe("Carrying the vanilla toolbar row to the backend", () => {
   it("joins entity indices in the order the toolbar gave them", () => {
@@ -67,5 +67,19 @@ describe("Carrying the vanilla toolbar row to the backend", () => {
 
     assert.equal(command.method, "SetVanillaToolbarSelection");
     assert.deepEqual([...command.args], ["11", "7,8", true, false]);
+  });
+
+  it("keys the game's Pack row by its packs' entity indices", () => {
+    // toolbar.assetPacks items are {entity, name, icon, highlight}; only the entities say which
+    // packs the row lists, so an unlock re-sending the binding with a new highlight is no change.
+    assert.equal(packRowKey([{ entity: { index: 4211, version: 1 } }, { entity: "4212:3" }, { entity: 7 }]), "4211,4212,7");
+    assert.equal(packRowKey([]), "");
+  });
+
+  it("sends the Pack row as one comma-joined string", () => {
+    const command = setToolbarPackRowCommand("4211,7");
+
+    assert.equal(command.method, "SetToolbarPackRow");
+    assert.deepEqual([...command.args], ["4211,7"]);
   });
 });

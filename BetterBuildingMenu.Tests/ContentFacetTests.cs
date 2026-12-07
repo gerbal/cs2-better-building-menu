@@ -13,9 +13,11 @@ namespace BetterBuildingMenu.Tests
 	/// The Content facet, which covers only what the game's own row cannot.
 	/// </summary>
 	/// <remarks>
-	/// Vanilla's tool-options panel is on screen while the asset menu is open and already
-	/// holds Theme and Pack, so packs are not offered here. What is left is the part
-	/// it cannot express: a DLC shipping no creator pack, reachable only by DlcId.
+	/// Vanilla's tool-options panel is on screen while the asset menu is open, but its Pack row
+	/// is the toolbar CATEGORY's (ToolbarUISystem.BindPacks, decompile :675), not the menu's:
+	/// a pack only another category uses is unreachable there (cm-q7a2). So the rail offers
+	/// exactly the packs that row does not list, plus a DLC shipping no pack, reachable only by
+	/// DlcId, and never restates the row.
 	/// </remarks>
 	public class ContentFacetTests
 	{
@@ -33,11 +35,179 @@ namespace BetterBuildingMenu.Tests
 				.Groups
 				.FirstOrDefault(group => group.Id == "content");
 
+		private static readonly string BaseGameId = GameDlcIds.BaseGame.ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+		// Two pack-less DLC, so a group has a choice to offer besides whatever a test is about:
+		// one option is not a choice and drops the group, which would pass an "absent" assertion
+		// for the wrong reason.
+		private static readonly BuildingCatalogEntry SanFrancisco = Base with { Id = 101, PrefabName = "SF", DlcId = "1" };
+		private static readonly BuildingCatalogEntry Landmarks = Base with { Id = 102, PrefabName = "LM", DlcId = "2" };
+
+		/// <summary>Packs 4211 (version 1, "Pack A") and 4212 (version 3, "Pack B"), with the game's row
+		/// listing <paramref name="row"/>.</summary>
+		private static AssetPackReach Reach(params int[] row) =>
+			ReachOf(row, (4211, 1, "Pack A"), (4212, 3, "Pack B"));
+
+		private static AssetPackReach ReachOf(int[] row, params (int Index, int Version, string Label)[] packs) =>
+			new(packs.ToDictionary(pack => pack.Index, pack => new AssetPackChoice(pack.Index, pack.Version, pack.Label)), row);
+
+		private static BuildingCatalogFacetGroup? Group(
+			BuildingCatalogEntry[] entries,
+			AssetPackReach? packs = null,
+			int[]? selectedPacks = null,
+			BuildingCatalogQuery? query = null,
+			bool vanillaSelected = false) =>
+			CatalogFacets
+				.BuildFacetState(
+					entries,
+					query ?? new BuildingCatalogQuery(),
+					vanillaSelected: vanillaSelected,
+					packs: packs,
+					selectedPacks: selectedPacks)
+				.Groups
+				.FirstOrDefault(group => group.Id == "content");
+
+		private static string[] Ids(BuildingCatalogFacetGroup? group) =>
+			Assert.IsType<BuildingCatalogFacetGroup>(group).Options.Select(option => option.Id).ToArray();
+
 		[Fact]
-		public void NoPackIsEverOffered()
+		public void APackOnlyAnotherCategoryUsesIsOffered()
 		{
-			// The rule this file exists for: two assets carrying packs and nothing
-			// else describe the control the game already draws.
+			// cm-q7a2: the game's row lists the toolbar category's packs only, so Pack B, which
+			// only another category of the menu uses, is reachable from nowhere but here.
+			var group = Group(new[] { Entry(1, 4211), Entry(2, 4212), SanFrancisco }, Reach(4211));
+
+			var ids = Ids(group);
+			Assert.Contains("pack:4212:3", ids);
+			Assert.Equal("Pack B", group!.Options.Single(option => option.Id == "pack:4212:3").Label);
+			Assert.DoesNotContain(ids, id => id.StartsWith("pack:4211:"));
+		}
+
+		[Fact]
+		public void APackTheGamesRowListsIsLeftToTheRow()
+		{
+			var group = Group(new[] { Entry(1, 4211), Entry(2, 4212), SanFrancisco, Landmarks }, Reach(4211, 4212));
+
+			Assert.DoesNotContain(Ids(group), id => id.StartsWith("pack:"));
+		}
+
+		[Fact]
+		public void EveryKnownPackIsOfferedWhenTheRowIsEmpty()
+		{
+			// An empty row is a Null toolbar category, a menu with none, or BindPacks' rule that
+			// fewer than two choices draw nothing (:714): every pack in view is then the rail's.
+			var ids = Ids(Group(new[] { Entry(1, 4211), Entry(2, 4212) }, Reach()));
+
+			Assert.Equal(new[] { "pack:4211:1", "pack:4212:3" }, ids);
+		}
+
+		[Fact]
+		public void ASelectedPackOutOfViewStaysOfferedTicked()
+		{
+			// Same rule as every other dimension: a selection holds its option open, or the
+			// filter would run with nothing on screen to undo it.
+			var group = Group(new[] { Entry(1, 4211), SanFrancisco }, Reach(), selectedPacks: new[] { 4212 });
+
+			var pack = Assert.IsType<BuildingCatalogFacetGroup>(group).Options.Single(option => option.Id == "pack:4212:3");
+			Assert.True(pack.Selected);
+		}
+
+		[Fact]
+		public void ASelectedPackTheRowListsIsNotDuplicated()
+		{
+			// The row shows it ticked; a second, rail copy would be the same control drawn twice.
+			var group = Group(new[] { Entry(1, 4211), SanFrancisco, Landmarks }, Reach(4211), selectedPacks: new[] { 4211 });
+
+			Assert.DoesNotContain(Ids(group), id => id.StartsWith("pack:4211:"));
+		}
+
+		[Fact]
+		public void APackTheDirectoryDoesNotKnowIsNotOffered()
+		{
+			// An AssetPackElement without AssetPackData is skipped by BindPacks, so it is no
+			// control anywhere and cannot speak for its asset's DLC: that DLC stays offered.
+			var group = Group(new[] { Entry(1, 999) with { DlcId = "77" }, SanFrancisco }, Reach());
+
+			var ids = Ids(group);
+			Assert.DoesNotContain(ids, id => id.StartsWith("pack:999"));
+			Assert.Contains("dlc:77", ids);
+		}
+
+		[Fact]
+		public void ThePackIdCarriesTheEntityVersion()
+		{
+			// The game reads its selection as entities, so the UI mints {index, version} from the id.
+			var ids = Ids(Group(new[] { Entry(1, 4212), SanFrancisco }, Reach()));
+
+			Assert.Contains("pack:4212:3", ids);
+			Assert.DoesNotContain("pack:4212:1", ids);
+		}
+
+		[Fact]
+		public void ADlcWhosePackOnlyAnotherCategoryUsesIsReachableAsThatPack()
+		{
+			// Before cm-q7a2 this DLC was unreachable both ways: its pack spoke for it, so no
+			// dlc: option, and the row did not list the pack.
+			var group = Group(new[] { Entry(1, 4212) with { DlcId = "77" }, SanFrancisco }, Reach(4211));
+
+			var ids = Ids(group);
+			Assert.Contains("pack:4212:3", ids);
+			Assert.DoesNotContain("dlc:77", ids);
+		}
+
+		[Fact]
+		public void ASelectedDlcNothingInViewCarriesIsHeldOpen()
+		{
+			var group = Group(
+				new[] { SanFrancisco, Landmarks },
+				Reach(),
+				query: new BuildingCatalogQuery(DlcIds: new[] { "5" }));
+
+			var dlc = Assert.IsType<BuildingCatalogFacetGroup>(group).Options.Single(option => option.Id == "dlc:5");
+			Assert.True(dlc.Selected);
+		}
+
+		[Fact]
+		public void TheBaseGameOptionIsHeldOpenWhileTicked()
+		{
+			// As Mods is: ticked with nothing base-game in view, it stays so it can be unticked here.
+			var group = Group(new[] { SanFrancisco, Landmarks }, Reach(), vanillaSelected: true);
+
+			var vanilla = Assert.IsType<BuildingCatalogFacetGroup>(group).Options.Single(option => option.Id == "vanilla");
+			Assert.True(vanilla.Selected);
+		}
+
+		[Fact]
+		public void OrderIsBaseGameModsPacksThenDlc()
+		{
+			// Packs by name, as the DLC tail is, so the lower index sorts last here.
+			var reach = ReachOf(System.Array.Empty<int>(), (4211, 1, "Zeta Pack"), (4212, 3, "Alpha Pack"));
+			var entries = new[]
+			{
+				SanFrancisco,
+				Entry(1, 4211),
+				Entry(2, 4212),
+				Base with { Id = 3, PrefabName = "Mod", IsModAsset = true },
+				Base with { Id = 4, PrefabName = "V", DlcId = BaseGameId },
+			};
+
+			Assert.Equal(
+				new[] { "vanilla", "mods", "pack:4212:3", "pack:4211:1", "dlc:1" },
+				Ids(Group(entries, reach)));
+		}
+
+		[Fact]
+		public void ALonePackSplitsNothing()
+		{
+			// One option is not a choice: the group drops itself, as every other dimension does.
+			Assert.Null(Group(new[] { Entry(1, 4212) }, Reach()));
+		}
+
+		[Fact]
+		public void WithoutADirectoryNoPackIsOffered()
+		{
+			// No World, no pack directory: nothing can be minted, so nothing is offered,
+			// and the rule is the one from before the rail knew the packs.
 			var group = ContentGroup(Entry(1, 4211), Entry(2, 4212));
 
 			// Nothing left to say, so the group does not draw at all.
@@ -62,7 +232,7 @@ namespace BetterBuildingMenu.Tests
 		}
 
 		[Fact]
-		public void ADlcAPackSpeaksForIsLeftToTheGamesOwnRow()
+		public void ADlcWhosePackTheRowListsIsLeftToTheRow()
 		{
 			// Bridges & Ports has both a pack and a DLC id. Offering it here would
 			// duplicate the game's Pack row entry for the same content.
@@ -73,7 +243,7 @@ namespace BetterBuildingMenu.Tests
 			// reason, by there being no group to find dlc:77 in.
 			var landmarks = Base with { Id = 3, PrefabName = "LM", DlcId = "2" };
 
-			var group = ContentGroup(bridges, sanFrancisco, landmarks);
+			var group = Group(new[] { bridges, sanFrancisco, landmarks }, Reach(4211));
 
 			Assert.NotNull(group);
 			var ids = group!.Options.Select(option => option.Id).ToArray();

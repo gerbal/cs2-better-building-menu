@@ -1,7 +1,8 @@
 /**
  * The asset-pack facet, which reads and writes the GAME's selection rather than
- * a second one of its own — the toolbar already owns this axis. The rail is the
- * wider view: the game's row is per category, the rail's is per menu.
+ * a second one of its own — the toolbar already owns this axis. The game's row is
+ * per category (ToolbarUISystem.BindPacks), the menu is wider: the rail carries the
+ * packs that row cannot reach, and never restates the ones it lists (cm-q7a2).
  */
 
 import type { Command } from "../commands";

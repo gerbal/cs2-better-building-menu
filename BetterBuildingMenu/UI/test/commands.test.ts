@@ -64,7 +64,9 @@ describe("commands to C#", () => {
     const mistyped: Command = { method: "SetAssetMenuHeight", args: ["tall"] };
     // @ts-expect-error SetVanillaToolbarSelection reads four arguments
     const short: Command = { method: "SetVanillaToolbarSelection", args: ["", ""] };
+    // @ts-expect-error SetToolbarPackRow reads one string, not the selection's four arguments
+    const packRow: Command = { method: "SetToolbarPackRow", args: ["", "", false, false] };
 
-    assert.equal([unregistered, mistyped, short].length, 3);
+    assert.equal([unregistered, mistyped, short, packRow].length, 4);
   });
 });

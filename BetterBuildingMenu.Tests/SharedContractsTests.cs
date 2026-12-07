@@ -50,6 +50,8 @@ namespace BetterBuildingMenu.Tests
 			Assert.Equal("string", triggers["SearchChanged"]);
 			Assert.Equal("number", triggers["SetAssetMenuHeight"]);
 			Assert.Equal("string, string, boolean, boolean", triggers["SetVanillaToolbarSelection"]);
+			// The game's Pack row, forwarded apart from the selection: it changes facet options, not projections.
+			Assert.Equal("string", triggers["SetToolbarPackRow"]);
 			// Read/write bindings: the setter takes the binding's type, from the field it is assigned to.
 			Assert.Equal("boolean", triggers["SetBuildingCatalogSortDescending"]);
 			Assert.Equal("number", triggers["SetAssetMenuSchoolTier"]);

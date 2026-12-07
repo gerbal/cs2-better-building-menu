@@ -24,6 +24,8 @@ namespace BetterBuildingMenu.Services
 		private readonly bool _educationMenu;
 		private readonly bool _vanillaSelected;
 		private readonly bool _modsSelected;
+		private readonly AssetPackReach? _packs;
+		private readonly IReadOnlyList<int>? _selectedPacks;
 		private string? _effectiveGroupBy;
 		private string[]? _dimensions;
 		private string? _effectiveThenBy;
@@ -47,7 +49,9 @@ namespace BetterBuildingMenu.Services
 			bool educationMenu = false,
 			bool vanillaSelected = false,
 			bool modsSelected = false,
-			IReadOnlyDictionary<int, string>? schoolTierNames = null)
+			IReadOnlyDictionary<int, string>? schoolTierNames = null,
+			AssetPackReach? packs = null,
+			IReadOnlyList<int>? selectedPacks = null)
 		{
 			_snapshot = snapshot ?? throw new ArgumentNullException(nameof(snapshot));
 			_query = query ?? throw new ArgumentNullException(nameof(query));
@@ -58,6 +62,8 @@ namespace BetterBuildingMenu.Services
 			_vanillaSelected = vanillaSelected;
 			_modsSelected = modsSelected;
 			_schoolTierNames = schoolTierNames;
+			_packs = packs;
+			_selectedPacks = selectedPacks;
 		}
 
 		/// <summary>The dimension ids the picker should offer for this menu.</summary>
@@ -273,13 +279,16 @@ namespace BetterBuildingMenu.Services
 
 		// Packs alone are counted before the pack filter runs, because that
 		// filter is upstream of InScope and InScope cannot undo it. Without a
-		// pack selected the pack scope IS the view set.
+		// pack selected the pack scope IS the view set. The pack reach decides
+		// which packs the Content group offers: those the game's row cannot (cm-q7a2).
 		public BuildingCatalogFacetState FacetState => _facets ??= CatalogFacets.BuildFacetState(
 			ViewSet,
 			_query,
 			_packScope is null ? ViewSet : BuildingCatalogQueryEngine.InScope(_packScope(), _query),
 			_vanillaSelected,
-			_modsSelected);
+			_modsSelected,
+			_packs,
+			_selectedPacks);
 
 		/// <summary>
 		/// How many assets each of the menu's category tabs holds.

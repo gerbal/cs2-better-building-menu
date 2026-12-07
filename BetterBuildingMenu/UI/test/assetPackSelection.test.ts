@@ -51,6 +51,16 @@ describe("asset pack selection", () => {
     ]);
   });
 
+  it("adds a pack the rail offers beside bare indices the game already holds", () => {
+    // cm-q7a2: the rail offers packs the game's row cannot reach; the minted pair joins the
+    // game's own entries, which pass through unchanged.
+    assert.deepEqual(toggleAssetPack([4211], "pack:4213:3"), [4211, { index: 4213, version: 3 }]);
+  });
+
+  it("removes a selected bare index through the pack option the rail offers for it", () => {
+    assert.deepEqual(toggleAssetPack([4211, 4213], "pack:4213:3"), [4211]);
+  });
+
   it("leaves the selection alone when the id is unusable", () => {
     assert.deepEqual(toggleAssetPack([77], "nonsense"), [77]);
   });

@@ -1,7 +1,11 @@
 ﻿using BetterBuildingMenu.Domain;
+using BetterBuildingMenu.Domain.Catalog;
 using BetterBuildingMenu.Utilities;
+using Game.Prefabs;
 using System;
 using System.Linq;
+using Unity.Collections;
+using Unity.Entities;
 
 namespace BetterBuildingMenu.Systems
 {
@@ -50,7 +54,8 @@ namespace BetterBuildingMenu.Systems
 				_assetMenu.Query,
 				_toolbarSelection,
 				built => BuildingCatalogGrouping.Effective(
-					_assetMenu.Query.GroupBy, menuHasCategories, built.StripAxis, VanillaMenus.IsEducation(menu), built.GroupDimensions));
+					_assetMenu.Query.GroupBy, menuHasCategories, built.StripAxis, VanillaMenus.IsEducation(menu), built.GroupDimensions),
+				CurrentPackReach(source));
 			BuildingCatalogPage page = view.Page;
 
 			// Counted over the query "Search everywhere" runs, so the notice promises what
@@ -116,6 +121,40 @@ namespace BetterBuildingMenu.Systems
 					+ $"page={pageMs} bounds={boundsMs} facets={facetsMs} counts={countsMs} axis={axisMs} tabs={tabsMs} expanded={expandedMs} tiers={tiersMs} "
 					+ $"menu='{_assetMenu.Menu}' total={page.TotalCount} from={caller}");
 			}
+		}
+
+		/// <summary>The pack directory and the game's Pack row as last reported, for the rail's Content options.</summary>
+		/// <remarks>
+		/// The directory is every AssetPackData prefab, read through the same query as the game's
+		/// m_AssetPackQuery (ToolbarUISystem :146), with the live entity version the game's selection
+		/// needs and the name the row's own tooltip shows, Assets.NAME[name]. Rebuilt only when the
+		/// index's contents move: packs arrive with prefabs, and a language change reindexes.
+		/// </remarks>
+		private AssetPackReach CurrentPackReach(CatalogSource source)
+		{
+			var content = source.ContentGeneration ?? source.Generation;
+
+			if (_assetPackDirectory is null || _assetPackDirectoryContent != content)
+			{
+				var directory = new Dictionary<int, AssetPackChoice>();
+				using var packs = _assetPackQuery.ToEntityArray(Allocator.Temp);
+
+				foreach (var entity in packs)
+				{
+					if (_prefabSystem.TryGetPrefab(entity, out AssetPackPrefab prefab))
+					{
+						directory[entity.Index] = new AssetPackChoice(
+							entity.Index,
+							entity.Version,
+							LocaleHelper.FirstTranslated($"Assets.NAME[{prefab.name}]", null, WordFormat.SplitIdentifier(prefab.name)));
+					}
+				}
+
+				_assetPackDirectory = directory;
+				_assetPackDirectoryContent = content;
+			}
+
+			return new AssetPackReach(_assetPackDirectory, _toolbarPackRow);
 		}
 
 		/// <summary>Publishes the milestone names the UI labels locked assets with.</summary>

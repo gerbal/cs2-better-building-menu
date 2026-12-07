@@ -102,11 +102,17 @@ namespace BetterBuildingMenu.Services
 		/// The game's own toolbar filter row, which BuildingMenuUISystem holds;
 		/// <see cref="VanillaToolbarSelection.None"/> filters nothing.
 		/// </param>
+		/// <param name="packs">
+		/// The pack directory and the game's Pack row, for the Content group's pack options only.
+		/// Deliberately not part of the projection or its SnapshotKey: the row never decides which
+		/// rows a menu holds, so a new row must not cost a projection.
+		/// </param>
 		public CatalogView Build(
 			CatalogSource source,
 			BuildingCatalogQuery query,
 			VanillaToolbarSelection selection,
-			Func<CatalogView, string>? groupByResolver = null)
+			Func<CatalogView, string>? groupByResolver = null,
+			AssetPackReach? packs = null)
 		{
 			if (query is null)
 			{
@@ -132,7 +138,9 @@ namespace BetterBuildingMenu.Services
 				selection.ModsSelected,
 				// From the whole index, not the snapshot: a filter that hides the base-game
 				// school must not turn its tier's name back into English. Only where the tiers are.
-				educationMenu ? source.Index.SchoolTierNames() : null);
+				educationMenu ? source.Index.SchoolTierNames() : null,
+				packs,
+				selection.SelectedPacks);
 		}
 
 		/// <summary>Whether an asset belongs in the catalogue at this scope.</summary>

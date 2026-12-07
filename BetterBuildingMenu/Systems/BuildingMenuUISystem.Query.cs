@@ -173,6 +173,29 @@ namespace BetterBuildingMenu.Systems
 		}
 
 		/// <summary>
+		/// Takes the packs the game's own Pack row lists now, and redraws the rail if they moved.
+		/// </summary>
+		/// <remarks>
+		/// Only the rail's Content options read it (see AssetPackReach), so it neither bumps
+		/// _toolbarSelectionVersion nor joins the SnapshotKey: no projection depends on it. Scheduled
+		/// on the debounce directly rather than through TriggerSearch, which would show the loading
+		/// flag for what is not a search; a vanilla category change also re-sends the selection,
+		/// whose refresh in the same frame already reads the new row.
+		/// </remarks>
+		private void SetToolbarPackRow(string joined)
+		{
+			var row = ParseEntityIndices(joined);
+
+			if (new HashSet<int>(row).SetEquals(_toolbarPackRow))
+			{
+				return;
+			}
+
+			_toolbarPackRow = row;
+			_searchDebounce.Schedule(SearchClock.Elapsed);
+		}
+
+		/// <summary>
 		/// "11,22" to [11, 22]. Empty and malformed both mean "nothing selected".
 		/// </summary>
 		/// <remarks>

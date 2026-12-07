@@ -235,7 +235,7 @@ namespace BetterBuildingMenu.Tests
 		[InlineData("every option selected", "buildingType(Role):Hospital=Hospital*,School=School* availability(Availability):Unlocked=Unlocked,Locked=Locked,AlreadyBuilt=Already Built content(Content):vanilla=Base game,dlc:1=Unresolved DLC content (ID 1),dlc:2=Unresolved DLC content (ID 2) vehicle(Vehicle):Bicycles=Bicycles,Vehicles=Vehicles +selection")]
 		[InlineData("zone only", "buildingType(Role):Hospital=Hospital,School=School availability(Availability):Unlocked=Unlocked,Locked=Locked,AlreadyBuilt=Already Built content(Content):vanilla=Base game,dlc:1=Unresolved DLC content (ID 1),dlc:2=Unresolved DLC content (ID 2) vehicle(Vehicle):Bicycles=Bicycles,Vehicles=Vehicles")]
 		[InlineData("one row", "availability(Availability):Unlocked=Unlocked,Locked=Locked,AlreadyBuilt=Already Built")]
-		[InlineData("pack scope and base game ticked", "availability(Availability):Unlocked=Unlocked,Locked=Locked,AlreadyBuilt=Already Built content(Content):vanilla=Base game*,dlc:1=Unresolved DLC content (ID 1),dlc:2=Unresolved DLC content (ID 2) +selection")]
+		[InlineData("pack scope and base game ticked", "availability(Availability):Unlocked=Unlocked,Locked=Locked,AlreadyBuilt=Already Built content(Content):vanilla=Base game*,dlc:1=Unresolved DLC content (ID 1),dlc:2=Unresolved DLC content (ID 2),dlc:3=Unresolved DLC content (ID 3)* +selection")]
 		[InlineData("empty", "availability(Availability):Unlocked=Unlocked,Locked=Locked,AlreadyBuilt=Already Built")]
 		public void TheAdapterPublishesEachFacetsGroup(string fixture, string expected) =>
 			Assert.Equal(expected, PublishedOf(fixture));
