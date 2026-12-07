@@ -20,7 +20,8 @@ namespace BetterBuildingMenu.Tests
 	/// theme selected fails the theme rule, so ticking any pack, Base game or Mods hid every
 	/// themed asset. Read live: with Chicago Region Pack ticked, BBM's Zones showed Chicago Office
 	/// alone, and its themed Chicago zones appeared under no Content option at all. A city always
-	/// has a theme selected, so every selection here carries one, as the bug needs.
+	/// has a theme selected, so the bug's selections carry one; the two without one pin the
+	/// game's own rule for that state, which the fix must not loosen.
 	/// Through the adapter, because the split into a theme half and a Content half is its own.
 	/// </remarks>
 	public sealed class ThemedContentTests
@@ -87,6 +88,28 @@ namespace BetterBuildingMenu.Tests
 				.ToArray();
 
 			Assert.Equal(new[] { 1, 5 }, shown);
+		}
+
+		[Fact]
+		public void WithNoThemeSelectedAContentTickHidesThemedAssetsAsTheGameDoes() =>
+			// FilterByThemes has no early out (decompile :1516): a themed asset with no theme
+			// selected is removed. Vanilla's own toggles never empty the list, but another mod can.
+			Assert.Equal(new[] { 5 }, Shown(new VanillaToolbarSelection(null, new[] { Chicago }, false, false)));
+
+		[Fact]
+		public void ANothingSelectedToolbarStillFiltersNothing() =>
+			// None is also BBM's state before the watcher's first send: unknown, so no narrowing.
+			Assert.Equal(new[] { 1, 2, 3, 4, 5 }, Shown(VanillaToolbarSelection.None));
+
+		[Fact]
+		public void AMenuOfThemedAssetsIsNotEmptyUnderBaseGame()
+		{
+			// MenuHasAssets reads the same Content half: before cm-4au1 a city theme plus the Base
+			// game tick read a menu of themed base-game assets as empty, and handed it back to vanilla.
+			var themedOnly = TestPrefabs.PlacedIndex(
+				Clinic(2, new VanillaAssetFacts(new[] { NorthAmerican }, null, hasPackBuffer: false, isModAsset: false)));
+
+			Assert.True(BuildingCatalogAdapter.MenuHasAssets(themedOnly, Menu, new VanillaToolbarSelection(new[] { NorthAmerican }, null, true, false)));
 		}
 
 		[Fact]

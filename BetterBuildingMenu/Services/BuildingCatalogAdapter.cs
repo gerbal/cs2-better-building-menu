@@ -51,9 +51,11 @@ namespace BetterBuildingMenu.Services
 			IReadOnlyList<string>? dlcIds)
 		{
 			// Themes are a DIFFERENT facet and must narrow on their own terms, so they
-			// are split out and ANDed before anything else: VanillaToolbarSelection.IsEmpty
-			// counts themes too, and a city always has one selected.
-			if (!VanillaToolbarFilter.IsVisible(prefab.VanillaFacts, ThemesOnly(selection)))
+			// are ANDed before anything else. Only a wholly empty selection (the toolbar
+			// unknown, or untouched) filters nothing; otherwise the game's FilterByThemes
+			// runs whatever else is ticked, and it has no early out, so an empty theme
+			// list hides every themed asset there too.
+			if (!selection.IsEmpty && !VanillaToolbarFilter.PassesThemes(prefab.VanillaFacts, selection.SelectedThemes))
 			{
 				return false;
 			}
