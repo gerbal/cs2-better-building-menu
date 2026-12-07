@@ -594,3 +594,68 @@ fixed 16rem would bury a 24rem row icon. It sets only longhands, because the bad
 
 The marks live in memory only. A load starts with none, as a game's highlights that were never
 looked at are the game's to keep.
+
+## Packs the game's row cannot reach
+
+The rail's Content group offers the creator packs the game's own Pack row cannot reach, and no
+others (cm-q7a2). This partly reverses 73afbab0, which dropped every pack from the rail on the
+grounds that the row in the tool-options panel, on screen while the asset menu is open, already
+holds them, and that the row "is not so scoped" as `ToolbarUISystem.BindPacks`. That was wrong:
+the panel row IS `BindPacks`. It reads only the toolbar's selected category (`m_SelectedAssetCategoryBinding`,
+decompile :675), and writes nothing at all when packs plus the Base game and Mods toggles come to
+fewer than two (:714). Read live in Zones with the toolbar on Residential (17028), the row listed
+16 packs; Commercial (17024) lists 7, among them HotelsAndMotels and PDO23 Beach Pack, which
+Residential lacks. The asset menu shows the whole menu, so with the rail offering no packs those
+two were reachable from nowhere. 73afbab0's complaint stands for the packs the row does list: a
+second control for them, a few hundred pixels from the first, is what it removed, and they stay
+out of the rail.
+
+How it works:
+
+- The UI forwards `toolbar.assetPacks`, the row as drawn, by its entity indices
+  (`SetToolbarPackRow`). It is forwarded rather than transcribed because the game rebinds it
+  itself on every category, pack and unlock change (`Apply` :918-924, :211-221), and a copy of
+  BindPacks would drift. The row is not part of the toolbar selection: it decides which options
+  the rail offers, never which rows a menu projects, so it bumps no selection version and stays
+  out of the snapshot key, and a changed row is one debounced refresh.
+- The pack directory is every `AssetPackData` prefab, the set the game's `m_AssetPackQuery`
+  (:146) reads, with the live entity version the game's selection needs and the label the row's
+  own button tooltip shows, `Assets.NAME[name]` (split identifier when a mod pack has none).
+- A pack is offered when something in view carries it or it is selected (held open, so it can be
+  unticked), the directory knows it, and the row does not list it. A click writes the game's own
+  selection through the same route the row uses, so the two controls are one piece of state. A
+  pack ticked in the rail stays ticked when arming an asset moves the toolbar to its category
+  (`SelectAsset` :843-855); if that category's row lists it, the option moves to the row, ticked.
+  A vanilla menu or category click clears it, as it clears the row (:769, :802).
+- A DLC option is offered only where no pack speaks for it, and now only a pack the directory
+  knows counts. A DLC whose pack sits only in another category is reachable as that pack, where
+  before it was reachable neither way. Base game and a selected DLC are held open while ticked,
+  as Mods already was.
+- The Content group is counted without the Content axis. All its arms (packs, Base game, Mods,
+  DlcIds) are applied in the projection, upstream of `InScope`, which cannot undo them; counted
+  over what one tick left, the group offered only that tick, and a second DLC or pack could not
+  be added. With any arm ticked it is counted over the menu's projection with only its themes,
+  the one the menu had before the first tick, so it is usually a cache hit. The tab icons read
+  the same set.
+
+Rejected:
+
+- Moving the toolbar's category to follow BBM's tab, so the row would always match. Vanilla's
+  `SelectAssetCategory` clears the packs and both toggles (:798-804) and arms the category's
+  remembered or first unlocked asset (:808-819); every tab click would drop the filter and arm
+  something.
+- Every pack in the rail. It restates the row, which is what 73afbab0 removed.
+- A DLC standing in for its pack. Mod packs have no DLC, and an asset in a mod pack is not a mod
+  asset (`IsModAsset` :1092), so only the pack filter reaches it: exactly the case read live.
+
+Residuals, not changed here:
+
+- A pack ticked in the rail with an asset armed that the toolbar's category does not hold disarms
+  it: `SetSelectedAssetPacks` (:592-606) finds no member of the category in the pack. The menu
+  stays open (`ContentToggleGuard`, as for the row's own toggles).
+- A partly packed DLC's pack-less assets answer only to the Base game toggle
+  (`IsMatchingPack` :1125-1132), as in vanilla.
+- The Theme row has the same shape: it is drawn only where the selected category holds a themed
+  asset, while a selected theme narrows the whole view. No vanilla menu is known where this bites.
+- Content has no chips yet (its group never reports `Narrowing`), and Clear filters does not
+  reset the game's packs and toggles.
