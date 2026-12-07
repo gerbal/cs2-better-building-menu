@@ -637,6 +637,14 @@ How it works:
   be added. With any arm ticked it is counted over the menu's projection with only its themes,
   the one the menu had before the first tick, so it is usually a cache hit. The tab icons read
   the same set.
+- Themes AND over the whole Content axis, and the Content half is the pack rule alone
+  (`PassesPacks`). Checking it with the full `IsVisible` on a selection with the themes taken out
+  ran the theme rule again with no theme selected, so any tick hid every themed asset: Chicago
+  Region Pack showed Chicago Office alone, and Base game and Mods lost the North American zones
+  (cm-4au1). The theme half follows `FilterByThemes`, which has no early out: only a wholly empty
+  selection, the toolbar not yet read, filters nothing. With no theme selected and a Content tick,
+  which vanilla's own toggles cannot reach, the Content group's counts still include themed
+  assets the view hides.
 - The group reports `Narrowing` when a pack or a DLC is ticked in it: the game's row draws
   neither, so the rail's badge and the chips are the only place the player sees what narrows the
   view. Base game or Mods alone stay unmarked, because the row shows them lit. While Content
