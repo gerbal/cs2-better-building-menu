@@ -315,13 +315,12 @@ namespace BetterBuildingMenu.Systems
 			// which Content options the rail offers, not what the selection filters. ToolbarUISystem's
 			// fields are private, so its binding is the route here too.
 			CreateTrigger<string>("SetToolbarPackRow", SetToolbarPackRow);
-			// Fired by the UI just before the game's own Base game, Mods or pack toggle, which
-			// arms the open category's first asset when none is armed. See ContentToggleGuard.
-			CreateTrigger("GuardToolbarContentToggle", () =>
-			{
-				DropPackPinForContentWrite();
-				_contentToggleGuard.Arm(_toolSystem.activePrefab is not null);
-			});
+			// Fired by the UI around the game's own Base game, Mods or pack toggle, in one handler:
+			// the guard just before, with the packs and toggles the write will leave, and the settle
+			// just after. The toggle re-arms from a binding a BBM arm never updates. See
+			// ContentToggleGuard.
+			CreateTrigger<string, bool, bool>("GuardToolbarContentToggle", GuardToolbarContentToggle);
+			CreateTrigger("SettleToolbarContentToggle", SettleToolbarContentToggle);
 			CreateTrigger<int>("LoadMoreBuildingCatalog", LoadMoreBuildingCatalog);
 				CreateTrigger<string, string, string>("SetBuildingCatalogMetricRange", SetBuildingCatalogMetricRange);
 				CreateTrigger("ClearBuildingCatalogMetricRanges", ClearBuildingCatalogMetricRanges);

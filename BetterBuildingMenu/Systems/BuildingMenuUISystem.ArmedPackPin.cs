@@ -17,8 +17,9 @@ namespace BetterBuildingMenu.Systems
 	/// One invariant: the card BBM armed carries the marker exactly while it is still armed and
 	/// <see cref="ArmedPackPin.Applies"/> holds for the current selection. Set before arming, so the
 	/// game's first SelectAsset already finds it; reconciled every frame, because the selection can
-	/// move while the card stays armed (a Content write can re-arm the same card), and a marker left
-	/// where it no longer applies makes the game's rule refuse a card it would keep.
+	/// move while the card stays armed, and a marker left where it no longer applies makes the game's
+	/// rule refuse a card it would keep. The rail's Content writes lift it just before and put it back
+	/// just after, in one handler (GuardToolbarContentToggle, SettleToolbarContentToggle).
 	/// </remarks>
 	internal partial class BuildingMenuUISystem
 	{
@@ -38,12 +39,14 @@ namespace BetterBuildingMenu.Systems
 			ApplyPackPin();
 		}
 
-		/// <summary>
-		/// Just before a Content write from the rail: the game's setters judge the armed card by its
-		/// pack buffer too, and the marker was made for the selection being replaced. The frame
-		/// stage puts it back if the card is still armed and the pin still applies.
-		/// </summary>
-		private void DropPackPinForContentWrite() => ReleasePackPin();
+		/// <summary>The card BBM armed, by prefab entity index, if it is still the armed one; 0 if not.</summary>
+		private int ArmedPackPinCardId() =>
+			_packPinCard != Entity.Null
+				&& _toolSystem.activePrefab is { } armed
+				&& _prefabSystem.TryGetEntity(armed, out var entity)
+				&& entity == _packPinCard
+					? _packPinCardId
+					: 0;
 
 		/// <summary>
 		/// A frame stage: lets the card go once it is no longer armed, and otherwise keeps the
@@ -56,9 +59,7 @@ namespace BetterBuildingMenu.Systems
 				return;
 			}
 
-			if (_toolSystem.activePrefab is { } armed
-				&& _prefabSystem.TryGetEntity(armed, out var entity)
-				&& entity == _packPinCard)
+			if (ArmedPackPinCardId() != 0)
 			{
 				ApplyPackPin();
 				return;

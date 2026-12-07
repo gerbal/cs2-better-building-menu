@@ -5,6 +5,7 @@
  */
 import type { GroupDimensionId, MetricRangeId, SortColumn, TriggerArgs } from "./sharedContracts.generated";
 import { joinEntityIndices, type VanillaToolbarState } from "./filters/vanillaToolbarSelection";
+import type { ToolbarContentState } from "./filters/assetPackSelection";
 
 type TriggerName = keyof TriggerArgs;
 
@@ -83,11 +84,21 @@ export const vanillaMenuSelectedCommand = (entityIndex: number): Command => crea
 export const vanillaMenuDeselectedCommand = (): Command => createTriggerCommand("VanillaMenuDeselected");
 
 /**
- * Sent just before the game's Base game, Mods or pack toggle, which arms the open
- * category's first asset when none is armed: the backend keeps the menu open
- * through it and disarms what it armed. See ContentToggleGuard.
+ * Sent just before the game's Base game, Mods or pack toggle, with the Content state
+ * that toggle leaves. The toggle re-arms from a binding a BBM arm never updates: it
+ * arms the open category's first asset when none is armed, and swaps a card BBM
+ * armed. The backend keeps the menu open through it; it takes the state now because
+ * the game's bindings reach it only a frame or more later. See ContentToggleGuard.
  */
-export const guardToolbarContentToggleCommand = (): Command => createTriggerCommand("GuardToolbarContentToggle");
+export const guardToolbarContentToggleCommand = (after: Readonly<ToolbarContentState>): Command =>
+  createTriggerCommand("GuardToolbarContentToggle", joinEntityIndices(after.packs), after.vanillaSelected, after.modsSelected);
+
+/**
+ * Sent right after the game's toggle, in the same handler: the backend disarms what
+ * the toggle armed where nothing was, and puts back the card BBM had armed where the
+ * new state still shows it, before the game's next frame.
+ */
+export const settleToolbarContentToggleCommand = (): Command => createTriggerCommand("SettleToolbarContentToggle");
 
 /** Hands the game's filter row to the backend, which applies vanilla's own rule to it. */
 export const setVanillaToolbarSelectionCommand = (state: VanillaToolbarState): Command =>

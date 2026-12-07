@@ -113,6 +113,23 @@ namespace BetterBuildingMenu.Tests
 		}
 
 		[Fact]
+		public void TheContentHalfLeavesThemesOut()
+		{
+			// What a Content write judges BBM's armed card by (cm-tzku). The write never touches the
+			// themes, and re-arming a card makes the game select its theme, so the theme rule has no
+			// say; BBM's copy of the themes is stale besides, because the game edits that list in
+			// place and the binding never pushes it. Live: EU Residential Low armed under a stale
+			// North American theme was dropped by ticking Mods beside Base game.
+			var european = Clinic(4, new VanillaAssetFacts(new[] { European }, null, hasPackBuffer: false, isModAsset: false));
+			var baseGameAndMods = new VanillaToolbarSelection(new[] { NorthAmerican }, null, true, true);
+
+			Assert.False(BuildingCatalogAdapter.ContentVisible(european, baseGameAndMods, null));
+			Assert.True(BuildingCatalogAdapter.ContentHalfVisible(european, baseGameAndMods, null));
+			Assert.True(BuildingCatalogAdapter.ContentHalfVisible(european, new VanillaToolbarSelection(null, null, true, false), null));
+			Assert.False(BuildingCatalogAdapter.ContentHalfVisible(european, new VanillaToolbarSelection(new[] { European }, null, false, true), null));
+		}
+
+		[Fact]
 		public void WithNoContentTickedTheThemeAloneNarrows() =>
 			Assert.Equal(new[] { 1, 2, 3, 5 }, Shown(new VanillaToolbarSelection(new[] { NorthAmerican }, null, false, false)));
 	}

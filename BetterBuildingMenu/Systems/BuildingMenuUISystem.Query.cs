@@ -160,16 +160,68 @@ namespace BetterBuildingMenu.Systems
 		/// The rule is <see cref="VanillaToolbarFilter"/>, transcribed from ToolbarUISystem and
 		/// tested against it. All this does is deliver the selection and ask for a redraw.
 		/// </remarks>
-		private void SetVanillaToolbarSelection(string themes, string packs, bool vanillaSelected, bool modsSelected)
-		{
-			_toolbarSelection = new VanillaToolbarSelection(
+		private void SetVanillaToolbarSelection(string themes, string packs, bool vanillaSelected, bool modsSelected) =>
+			SetVanillaToolbarSelection(new VanillaToolbarSelection(
 				ParseEntityIndices(themes),
 				ParseEntityIndices(packs),
 				vanillaSelected,
-				modsSelected);
+				modsSelected));
+
+		/// <remarks>
+		/// The same selection twice is dropped: the rail announces each Content write's selection
+		/// before the game applies it (GuardToolbarContentToggle), and the watcher forwards the same
+		/// one once the game's bindings reach the UI.
+		/// </remarks>
+		private void SetVanillaToolbarSelection(VanillaToolbarSelection selection)
+		{
+			if (selection.SameAs(_toolbarSelection))
+			{
+				return;
+			}
+
+			_toolbarSelection = selection;
 			_toolbarSelectionVersion++;
 
 			RefreshBuildingCatalog();
+		}
+
+		/// <summary>
+		/// Just before a Content write from the rail: takes the selection it will leave, remembers
+		/// the card BBM had armed, and lifts the pack pin off it.
+		/// </summary>
+		/// <remarks>
+		/// The watcher forwards the game's selection only once its bindings reach the UI, a frame or
+		/// more after the write, so the selection is taken from the rail instead, and is current when
+		/// SettleToolbarContentToggle judges the card right after the write. The pin comes off for the
+		/// write itself: the setters judge the binding's asset by its buffer, and Apply recounts the
+		/// category's base-game assets (GetAssetSourcesInCategory) with whatever is marked. Themes are
+		/// not Content, so they carry over.
+		/// </remarks>
+		private void GuardToolbarContentToggle(string packs, bool vanillaSelected, bool modsSelected)
+		{
+			_contentToggleGuard.Arm(_toolSystem.activePrefab is not null, ArmedPackPinCardId());
+			SetVanillaToolbarSelection(new VanillaToolbarSelection(
+				_toolbarSelection.SelectedThemes,
+				ParseEntityIndices(packs),
+				vanillaSelected,
+				modsSelected));
+			ReleasePackPin();
+		}
+
+		/// <summary>
+		/// Right after the rail's Content write, in the same handler: disarms what it armed where
+		/// nothing was, puts back the card BBM had armed where it still shows, and pins the card.
+		/// </summary>
+		/// <remarks>
+		/// Here rather than at our next frame stage, because the game's next SelectAsset can run
+		/// before that: with the gamepad the write leaves the card armed (updateTool is false), and
+		/// SelectAsset would drop the packs from an unmarked card. The frame stage still settles a
+		/// guard this never reached.
+		/// </remarks>
+		private void SettleToolbarContentToggle()
+		{
+			SettleContentToggle();
+			ReconcilePackPin();
 		}
 
 		/// <summary>

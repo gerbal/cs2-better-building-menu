@@ -1,4 +1,6 @@
-﻿using BetterBuildingMenu.Utilities;
+﻿using BetterBuildingMenu.Domain;
+using BetterBuildingMenu.Services;
+using BetterBuildingMenu.Utilities;
 using Game.Prefabs;
 using Game.Tools;
 
@@ -67,32 +69,75 @@ namespace BetterBuildingMenu.Systems
 			}
 		}
 
-		/// <summary>Puts the default tool back once a Content toggle has armed an asset where none was.</summary>
-		/// <remarks>Under settingPrefab, so the tool change reads as ours and the menu stays open.</remarks>
+		/// <summary>
+		/// Once a Content toggle has run: puts the default tool back where it armed an asset and none
+		/// was, or where the card BBM had armed should go, and puts the card back where the rail still
+		/// shows it (cm-tzku).
+		/// </summary>
+		/// <remarks>Under settingPrefab, so the tool change reads as ours and the menu stays open.
+		/// Right after the write (SettleToolbarContentToggle), and at the frame stage for a guard that
+		/// never got there.</remarks>
 		private void SettleContentToggle()
 		{
-			if (!_contentToggleGuard.Settle(_toolSystem.activePrefab is not null))
-			{
-				return;
-			}
+			var armedNow = _toolSystem.activePrefab is { } prefab && _prefabSystem.TryGetEntity(prefab, out var entity)
+				? entity.Index
+				: 0;
 
-			settingPrefab = true;
+			switch (_contentToggleGuard.Settle(armedNow, KeepsCardAfterContentWrite))
+			{
+				case ContentToggleOutcome.Disarm:
+					settingPrefab = true;
 
-			try
-			{
-				_toolSystem.activeTool = _defaultToolSystem;
-				_ActivePrefabId.Value = 0;
-			}
-			finally
-			{
-				settingPrefab = false;
+					try
+					{
+						_toolSystem.activeTool = _defaultToolSystem;
+						_ActivePrefabId.Value = 0;
+					}
+					finally
+					{
+						settingPrefab = false;
+					}
+
+					return;
+				case ContentToggleOutcome.Rearm:
+					var card = _contentToggleGuard.Card;
+
+					if (_indexer.Index.GetPrefab(card) is { } cardPrefab)
+					{
+						// BBM's own arm: the menu and pack pins go on before the tool, as for a click.
+						ActivatePrefabTool(card, cardPrefab);
+					}
+
+					return;
+				case ContentToggleOutcome.Nothing when armedNow == 0:
+					// The setters disarm by switching the tool, which raises no prefab event, so the
+					// armed id would otherwise keep lighting a card while nothing is armed.
+					_ActivePrefabId.Value = 0;
+					return;
 			}
 		}
+
+		/// <summary>Whether the card BBM had armed stays under the selection a Content write left.</summary>
+		/// <remarks>The Content part of the selection is the one the rail announced with the write, so
+		/// it is current here. The themes are not judged: see ContentHalfVisible.</remarks>
+		private bool KeepsCardAfterContentWrite(int id) =>
+			_indexer.Index.Get(id) is { } entry
+			&& ContentToggleGuard.KeepsCard(
+				BuildingCatalogAdapter.ContentHalfVisible(entry, _toolbarSelection, _assetMenu.Query.DlcIds),
+				entry.VanillaFacts,
+				_toolbarSelection);
 
 		private void OnToolChanged(ToolBaseSystem tool)
 		{
 			// Escape, a right-click cancel, another tool: whatever disarms the pinned asset.
 			ReleaseMenuPinUnlessArmed(_toolSystem.activePrefab);
+
+			// A Content toggle's setters change the tool too: the default one where they find
+			// nothing to arm, or whatever the category holds. None of that is the player's.
+			if (_contentToggleGuard.KeepsMenuOpen)
+			{
+				return;
+			}
 
 			if (tool.toolID is "RoadBuilderTool" or "MoveItTool" or "Terrain Tool")
 			{

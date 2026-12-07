@@ -2,7 +2,9 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import {
+  CLEARED_CONTENT,
   CONTENT_FACET_ID,
+  contentAfterToggle,
   contentGroupNarrows,
   contentOptionKind,
   assetPackIndex,
@@ -10,7 +12,12 @@ import {
   parseAssetPackId,
   toggleAssetPack,
 } from "../src/domain/filters/assetPackSelection.ts";
-import { setBuildingCatalogMetricRangeCommand, toggleAssetMenuFacetCommand } from "../src/domain/commands.ts";
+import {
+  guardToolbarContentToggleCommand,
+  setBuildingCatalogMetricRangeCommand,
+  settleToolbarContentToggleCommand,
+  toggleAssetMenuFacetCommand,
+} from "../src/domain/commands.ts";
 
 describe("asset pack selection", () => {
   it("parses the index:version id C# mints", () => {
@@ -102,5 +109,48 @@ describe("asset pack selection", () => {
     assert.equal(contentGroupNarrows(content(false)), false);
     assert.equal(contentGroupNarrows(content(undefined)), false);
     assert.equal(contentGroupNarrows(null), false);
+  });
+
+  // cm-tzku: the rail announces the selection a Content write leaves, so C# can judge the armed
+  // card against it before the game's bindings come back round.
+  describe("the Content state a toggle leaves", () => {
+    const state = { packs: [{ index: 51013, version: 1 }], vanillaSelected: false, modsSelected: true };
+
+    it("adds or takes away a pack, and leaves the toggles", () => {
+      assert.deepEqual(contentAfterToggle("pack", "pack:36916:1", state), {
+        packs: [{ index: 51013, version: 1 }, { index: 36916, version: 1 }],
+        vanillaSelected: false,
+        modsSelected: true,
+      });
+      assert.deepEqual(contentAfterToggle("pack", "pack:51013:1", state), {
+        packs: [],
+        vanillaSelected: false,
+        modsSelected: true,
+      });
+    });
+
+    it("flips Base game or Mods, and leaves the packs", () => {
+      assert.deepEqual(contentAfterToggle("vanilla", "vanilla", state), { ...state, vanillaSelected: true });
+      assert.deepEqual(contentAfterToggle("mods", "mods", state), { ...state, modsSelected: false });
+    });
+
+    it("clears to nothing ticked", () => {
+      assert.deepEqual(CLEARED_CONTENT, { packs: [], vanillaSelected: false, modsSelected: false });
+    });
+
+    it("hands C# the packs as indices, then the two toggles", () => {
+      assert.deepEqual(
+        guardToolbarContentToggleCommand(contentAfterToggle("vanilla", "vanilla", state)),
+        { method: "GuardToolbarContentToggle", args: ["51013", true, true] }
+      );
+      assert.deepEqual(guardToolbarContentToggleCommand(CLEARED_CONTENT), {
+        method: "GuardToolbarContentToggle",
+        args: ["", false, false],
+      });
+    });
+
+    it("settles the toggle with a command of its own, after the game's trigger", () => {
+      assert.deepEqual(settleToolbarContentToggleCommand(), { method: "SettleToolbarContentToggle", args: [] });
+    });
   });
 });
