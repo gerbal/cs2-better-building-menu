@@ -59,22 +59,29 @@ namespace BetterBuildingMenu.Services
 			return BuildingCatalogMetricRangeState.FromBounds(bounds);
 		}
 
-		/// <param name="packScope">
-		/// The entries the PACK group is counted over, when that differs from the rest.
-		/// Defaults to <paramref name="entries"/>; the adapter passes a pack-unfiltered set
-		/// so the group can offer a pack other than the one already chosen.
+		/// <param name="contentScope">
+		/// The entries the Content group is counted over, when that differs from the rest.
+		/// Defaults to <paramref name="entries"/>; the adapter passes a set with nothing on the
+		/// Content axis applied, so a tick there leaves the group's other options to tick too.
 		/// </param>
 		/// <param name="vanillaSelected">
 		/// Whether the game's own row has its base-game option ticked, which the Content
 		/// group's matching option mirrors.
 		/// </param>
 		/// <param name="modsSelected">The same for the row's Mods option.</param>
+		/// <param name="packs">
+		/// The pack directory and what the game's Pack row lists now; the Content group offers the
+		/// packs that row cannot reach. Defaults to <see cref="AssetPackReach.None"/>: no pack offered.
+		/// </param>
+		/// <param name="selectedPacks">The game's pack selection, by entity index, which the pack options mirror.</param>
 		public static BuildingCatalogFacetState BuildFacetState(
 			IEnumerable<BuildingCatalogEntry> entries,
 			BuildingCatalogQuery query,
-			IEnumerable<BuildingCatalogEntry>? packScope = null,
+			IEnumerable<BuildingCatalogEntry>? contentScope = null,
 			bool vanillaSelected = false,
-			bool modsSelected = false)
+			bool modsSelected = false,
+			AssetPackReach? packs = null,
+			IReadOnlyList<int>? selectedPacks = null)
 		{
 			if (entries is null)
 			{
@@ -92,10 +99,17 @@ namespace BetterBuildingMenu.Services
 			// In BuildingCatalogFacetFields.Published's order, which is the UI's.
 			AddValueGroup(groups, BuildingCatalogFacetFields.BuildingType, source, query, BuildingCatalogLabels.ForRole);
 			AddAvailabilityGroup(groups, source, query);
-			// Where it came from, one axis in one place: the base game, mods, and the DLC the
-			// game's own row cannot reach. No Source facet (it restated the game's Vanilla and
+			// Where it came from, one axis in one place: the base game, mods, and the packs and DLC
+			// the game's own row cannot reach. No Source facet (it restated the game's Vanilla and
 			// Mods toggles) and no Theme facet (the game's own row has one). See AddContentGroup.
-			AddContentGroup(groups, packScope is null ? source : packScope.ToArray(), query, vanillaSelected, modsSelected);
+			AddContentGroup(
+				groups,
+				contentScope is null ? source : contentScope.ToArray(),
+				query,
+				vanillaSelected,
+				modsSelected,
+				packs ?? AssetPackReach.None,
+				selectedPacks ?? Array.Empty<int>());
 			// Neither unlock modality is a facet. Development restates the strip's own
 			// axis and collides with Role, and "can I build this now" is the question
 			// Availability answers; both stay reachable as a Group by dimension.
@@ -191,23 +205,31 @@ namespace BetterBuildingMenu.Services
 		/// The content a menu's assets require that the game's own row cannot reach.
 		/// </summary>
 		/// <remarks>
-		/// Packs belong to vanilla's tool-options panel, which is on screen while the asset menu is
-		/// open. What is left is the part that panel cannot express: a DLC shipping no creator
-		/// pack. The packedDlcs test below skips any DLC the game's own row already carries.
+		/// Vanilla's tool-options panel is on screen while the asset menu is open, but its Pack row
+		/// is the toolbar CATEGORY's, not the menu's: ToolbarUISystem.BindPacks reads only the
+		/// selected category (decompile :675) and draws nothing when packs plus the two toggles
+		/// come to fewer than two (:714). The asset menu shows the whole menu, so a pack only
+		/// another category uses was reachable from nowhere (cm-q7a2). This group offers exactly the
+		/// packs that row does not list, and never restates it; a click writes the game's own
+		/// selection, so the two controls stay one piece of state. Then the part no pack expresses:
+		/// a DLC shipping none, which the packedDlcs test below tells apart.
 		/// </remarks>
 		private static void AddContentGroup(
 			ICollection<BuildingCatalogFacetGroup> groups,
 			IReadOnlyList<BuildingCatalogEntry> source,
 			BuildingCatalogQuery query,
 			bool vanillaSelected,
-			bool modsSelected)
+			bool modsSelected,
+			AssetPackReach packs,
+			IReadOnlyList<int> selectedPacks)
 		{
 			var facet = BuildingCatalogFacetFields.Content;
 			var selected = facet.Selected(query);
 			var options = new List<BuildingCatalogFacetOption>();
 
-			// Base game leads, the way it leads the game's own row.
-			if (source.Any(IsBaseGameContent))
+			// Base game leads, the way it leads the game's own row. Held open while ticked, as
+			// Mods is, so a selection that empties the view can still be cleared from here.
+			if (vanillaSelected || source.Any(IsBaseGameContent))
 			{
 				options.Add(new BuildingCatalogFacetOption(
 					ContentOption.Vanilla,
@@ -222,17 +244,41 @@ namespace BetterBuildingMenu.Services
 				options.Add(new BuildingCatalogFacetOption(ContentOption.Mods, "Mods", modsSelected));
 			}
 
-			// The tail: DLC no pack speaks for.
+			// Then the packs the row cannot reach: carried by something in view, or selected (held
+			// open, so it can be unticked), and known to the directory, since only a known pack has
+			// the entity version the game's selection needs.
+			if (packs.HasDirectory)
+			{
+				var candidates = new HashSet<int>(source.SelectMany(entry => entry.AssetPackIndices ?? Array.Empty<int>()));
+				candidates.UnionWith(selectedPacks);
+
+				options.AddRange(candidates
+					.Where(index => packs.Knows(index) && !packs.InRow(index))
+					.Select(index => packs.Directory[index])
+					// Invariant, as the DLC tail below; the index only breaks a tie between names.
+					.OrderBy(pack => pack.Label, StringComparer.InvariantCultureIgnoreCase)
+					.ThenBy(pack => pack.Index)
+					.Select(pack => new BuildingCatalogFacetOption(
+						ContentOption.PackId(pack.Index, pack.Version),
+						pack.Label,
+						selectedPacks.Contains(pack.Index))));
+			}
+
+			// The tail: DLC no pack speaks for. Only a pack the directory knows speaks for one;
+			// with the options above, every such pack in view is reachable in the row or here.
 			var packedDlcs = new HashSet<string>(
 				source
-					.Where(entry => (entry.AssetPackIndices?.Length ?? 0) > 0)
+					.Where(IsReachedByAPack)
 					.Select(entry => entry.DlcId ?? string.Empty),
 				StringComparer.Ordinal);
 
 			options.AddRange(source
-				.Where(entry => !IsBaseGameContent(entry) && (entry.AssetPackIndices?.Length ?? 0) == 0)
+				.Where(entry => !IsBaseGameContent(entry) && !IsReachedByAPack(entry))
 				.Select(entry => entry.DlcId ?? string.Empty)
 				.Where(dlc => dlc.Length > 0 && !packedDlcs.Contains(dlc))
+				// A selected DLC is held open even where nothing in view carries it, or its filter
+				// would run with nothing on screen to undo it.
+				.Concat(selected ?? Array.Empty<string>())
 				.Distinct(StringComparer.Ordinal)
 				// Invariant rather than current: Mono's current culture is the OS's, not the
 				// game's language, so the same DLC list would sort differently per machine.
@@ -246,8 +292,18 @@ namespace BetterBuildingMenu.Services
 			// a selection holds the group open so it can still be cleared.
 			if (options.Count > 1 || options.Any(option => option.Selected))
 			{
-				groups.Add(new BuildingCatalogFacetGroup(facet.Id, facet.Label!, options.ToArray()));
+				// Narrowing is what gives the rail its badge, the panel its chips and the empty
+				// state its wording. A DLC or a pack offered here is ticked nowhere the player can
+				// see once the popover closes: the game's row does not draw it (cm-q7a2). Base game
+				// and Mods alone stay unmarked, because that row shows them lit.
+				var narrowing = options.Any(option =>
+					option.Selected && option.Id != ContentOption.Vanilla && option.Id != ContentOption.Mods);
+
+				groups.Add(new BuildingCatalogFacetGroup(facet.Id, facet.Label!, options.ToArray(), narrowing));
 			}
+
+			bool IsReachedByAPack(BuildingCatalogEntry entry) =>
+				entry.AssetPackIndices is { Length: > 0 } indices && indices.Any(packs.Reaches);
 		}
 
 		/// <summary>Shipped by the studio, gated behind no DLC.</summary>

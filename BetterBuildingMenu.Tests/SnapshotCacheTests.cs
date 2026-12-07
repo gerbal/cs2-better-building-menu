@@ -13,7 +13,7 @@ namespace BetterBuildingMenu.Tests
 		public void TheSameKeyAndContentHitsWithTheGenerationItWasStampedWith()
 		{
 			var cache = new SnapshotCache();
-			var key = SnapshotKey.For("Roads", null, false, VanillaToolbarSelection.None);
+			var key = SnapshotKey.For("Roads", null, VanillaToolbarSelection.None);
 
 			cache.Put(key, 3, 7, Some);
 
@@ -26,11 +26,10 @@ namespace BetterBuildingMenu.Tests
 		public void ADifferentKeyMisses()
 		{
 			var cache = new SnapshotCache();
-			cache.Put(SnapshotKey.For("Roads", null, false, VanillaToolbarSelection.None), 3, 3, Some);
+			cache.Put(SnapshotKey.For("Roads", null, VanillaToolbarSelection.None), 3, 3, Some);
 
-			Assert.False(cache.TryGet(SnapshotKey.For("Zones", null, false, VanillaToolbarSelection.None), 3, out _, out _));
-			Assert.False(cache.TryGet(SnapshotKey.For("Roads", null, true, VanillaToolbarSelection.None), 3, out _, out _));
-			Assert.False(cache.TryGet(SnapshotKey.For("Roads", new[] { "1" }, false, VanillaToolbarSelection.None), 3, out _, out _));
+			Assert.False(cache.TryGet(SnapshotKey.For("Zones", null, VanillaToolbarSelection.None), 3, out _, out _));
+			Assert.False(cache.TryGet(SnapshotKey.For("Roads", new[] { "1" }, VanillaToolbarSelection.None), 3, out _, out _));
 		}
 
 		[Fact]
@@ -39,8 +38,8 @@ namespace BetterBuildingMenu.Tests
 			// New content means the index moved under every snapshot at once — a pass, or a
 			// load emptying it — so nothing cached is kept.
 			var cache = new SnapshotCache();
-			var roads = SnapshotKey.For("Roads", null, false, VanillaToolbarSelection.None);
-			var zones = SnapshotKey.For("Zones", null, false, VanillaToolbarSelection.None);
+			var roads = SnapshotKey.For("Roads", null, VanillaToolbarSelection.None);
+			var zones = SnapshotKey.For("Zones", null, VanillaToolbarSelection.None);
 			cache.Put(roads, 3, 3, Some);
 			cache.Put(zones, 3, 3, Some);
 
@@ -54,8 +53,8 @@ namespace BetterBuildingMenu.Tests
 		{
 			// An unlock or a placed unique only brings one snapshot's rows up to date as it is read.
 			var cache = new SnapshotCache();
-			var roads = SnapshotKey.For("Roads", null, false, VanillaToolbarSelection.None);
-			var zones = SnapshotKey.For("Zones", null, false, VanillaToolbarSelection.None);
+			var roads = SnapshotKey.For("Roads", null, VanillaToolbarSelection.None);
+			var zones = SnapshotKey.For("Zones", null, VanillaToolbarSelection.None);
 			cache.Put(roads, 3, 5, Some);
 			cache.Put(zones, 3, 5, Some);
 
@@ -76,8 +75,8 @@ namespace BetterBuildingMenu.Tests
 			var b = new VanillaToolbarSelection(new[] { 5, 9 }, new[] { 2 }, true, false);
 			var c = new VanillaToolbarSelection(new[] { 5, 9 }, new[] { 3 }, true, false);
 
-			Assert.Equal(SnapshotKey.For("Roads", null, false, a), SnapshotKey.For("Roads", null, false, b));
-			Assert.NotEqual(SnapshotKey.For("Roads", null, false, a), SnapshotKey.For("Roads", null, false, c));
+			Assert.Equal(SnapshotKey.For("Roads", null, a), SnapshotKey.For("Roads", null, b));
+			Assert.NotEqual(SnapshotKey.For("Roads", null, a), SnapshotKey.For("Roads", null, c));
 		}
 	}
 }

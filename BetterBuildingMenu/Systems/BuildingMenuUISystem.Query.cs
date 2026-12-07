@@ -173,6 +173,38 @@ namespace BetterBuildingMenu.Systems
 		}
 
 		/// <summary>
+		/// Takes the packs the game's own Pack row lists now, and redraws the rail if they moved.
+		/// </summary>
+		/// <remarks>
+		/// Only the rail's Content options read it (see AssetPackReach), so it neither bumps
+		/// _toolbarSelectionVersion nor joins the SnapshotKey: no projection depends on it. Scheduled
+		/// on the debounce directly rather than through TriggerSearch, which would show the loading
+		/// flag for what is not a search. The watcher sends the row before the selection, so when a
+		/// vanilla category click changes both, the selection's immediate refresh already reads the
+		/// new row; the debounced one that follows repeats it, which is one page and facet pass.
+		/// </remarks>
+		private void SetToolbarPackRow(string joined)
+		{
+			var row = ParseEntityIndices(joined);
+
+			if (new HashSet<int>(row).SetEquals(_toolbarPackRow))
+			{
+				return;
+			}
+
+			_toolbarPackRow = row;
+
+			// Only an open menu is redrawn. The watcher forwards the row from every vanilla
+			// category click, BBM closed or not, and a closed menu reads the stored row when it
+			// next opens (SetAssetMenuOpen refreshes it), so refreshing now would only rebuild a
+			// page nobody sees.
+			if (_assetMenuOpen)
+			{
+				_searchDebounce.Schedule(SearchClock.Elapsed);
+			}
+		}
+
+		/// <summary>
 		/// "11,22" to [11, 22]. Empty and malformed both mean "nothing selected".
 		/// </summary>
 		/// <remarks>

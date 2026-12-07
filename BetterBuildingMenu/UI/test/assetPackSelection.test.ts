@@ -3,6 +3,7 @@ import { describe, it } from "node:test";
 
 import {
   CONTENT_FACET_ID,
+  contentGroupNarrows,
   contentOptionKind,
   assetPackIndex,
   isContentFacetCommand,
@@ -51,6 +52,16 @@ describe("asset pack selection", () => {
     ]);
   });
 
+  it("adds a pack the rail offers beside bare indices the game already holds", () => {
+    // cm-q7a2: the rail offers packs the game's row cannot reach; the minted pair joins the
+    // game's own entries, which pass through unchanged.
+    assert.deepEqual(toggleAssetPack([4211], "pack:4213:3"), [4211, { index: 4213, version: 3 }]);
+  });
+
+  it("removes a selected bare index through the pack option the rail offers for it", () => {
+    assert.deepEqual(toggleAssetPack([4211, 4213], "pack:4213:3"), [4211]);
+  });
+
   it("leaves the selection alone when the id is unusable", () => {
     assert.deepEqual(toggleAssetPack([77], "nonsense"), [77]);
   });
@@ -74,5 +85,22 @@ describe("asset pack selection", () => {
   it("parses a pack id whether or not it carries the Content prefix", () => {
     assert.deepEqual(parseAssetPackId("pack:4211:1"), { index: 4211, version: 1 });
     assert.deepEqual(parseAssetPackId("4211:1"), { index: 4211, version: 1 });
+  });
+
+  it("clears the game's Content picks only while the Content group narrows", () => {
+    // Narrowing is what puts Content chips on screen (buildFilterChips), so it is also
+    // what Clear filters has to answer for: a chip the button leaves behind reads as broken.
+    const content = (narrowing?: boolean) => ({
+      hasSelection: true,
+      groups: [
+        { id: "zone", label: "Zone", options: [], narrowing: true },
+        { id: CONTENT_FACET_ID, label: "Content", options: [], narrowing },
+      ],
+    });
+
+    assert.equal(contentGroupNarrows(content(true)), true);
+    assert.equal(contentGroupNarrows(content(false)), false);
+    assert.equal(contentGroupNarrows(content(undefined)), false);
+    assert.equal(contentGroupNarrows(null), false);
   });
 });

@@ -107,6 +107,9 @@ export const SelectedThemes$ = bindValue<ToolbarEntity[]>("toolbar", "selectedTh
 // written so a rail toggle lands where vanilla's Pack row puts it. See
 // domain/filters/assetPackSelection.
 export const SelectedAssetPacks$ = bindValue<ToolbarEntity[]>("toolbar", "selectedAssetPacks", []);
+// The packs the game's Pack row lists: the toolbar CATEGORY's (ToolbarUISystem.BindPacks),
+// not the menu's. Forwarded so the rail offers only the packs this row cannot reach.
+export const AssetPackRow$ = bindValue<{ entity: ToolbarEntity }[]>("toolbar", "assetPacks", []);
 export const VanillaSelected$ = bindValue<boolean>("toolbar", "vanillaSelected", false);
 export const ModsSelected$ = bindValue<boolean>("toolbar", "modsSelected", false);
 // Upstream Find It's panel, when that mod is installed; the fallback covers its

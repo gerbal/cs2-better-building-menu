@@ -19,6 +19,14 @@ namespace BetterBuildingMenu.Domain
 		/// <summary>Prefix for a creator pack, then "index:version".</summary>
 		public const string Pack = "pack:";
 
+		/// <summary>A pack's option id, in the form the UI's parseAssetPackId reads back into the
+		/// entity the game's selection takes (assetPackSelection.ts).</summary>
+		public static string PackId(int index, int version) =>
+			Pack
+			+ index.ToString(System.Globalization.CultureInfo.InvariantCulture)
+			+ ":"
+			+ version.ToString(System.Globalization.CultureInfo.InvariantCulture);
+
 		/// <summary>Prefix for a DLC that ships no pack, then its numeric id.</summary>
 		public const string Dlc = "dlc:";
 

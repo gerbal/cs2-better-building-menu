@@ -5,6 +5,7 @@
  */
 
 import { toolbarEntityIndex, type ToolbarEntity } from "../menu/toolbarEntity";
+import { assetPackIndex } from "./assetPackSelection";
 
 /** What the four bindings currently say. */
 export interface VanillaToolbarState {
@@ -49,4 +50,26 @@ export function toolbarSelectionKey(state: VanillaToolbarState): string {
     state.vanillaSelected ? "1" : "0",
     state.modsSelected ? "1" : "0",
   ].join("|");
+}
+
+/**
+ * The game's Pack row, keyed by its packs' entity indices. The row is the toolbar
+ * CATEGORY's (ToolbarUISystem.BindPacks), and the backend offers the menu's other
+ * packs in the rail; names, icons and highlights are not part of the key, so an
+ * unlock re-sending the binding forwards nothing.
+ */
+export function packRowKey(row: readonly { entity: ToolbarEntity }[] | null | undefined): string {
+  // assetPackIndex, not toolbarEntityIndex: a pack may arrive as "index:version", the shape the
+  // rail's own pack ids use, and dropping one would offer a pack the row already lists.
+  const indices: number[] = [];
+
+  for (const pack of row ?? []) {
+    const index = assetPackIndex(pack?.entity);
+
+    if (index !== null && index > 0) {
+      indices.push(index);
+    }
+  }
+
+  return indices.join(",");
 }

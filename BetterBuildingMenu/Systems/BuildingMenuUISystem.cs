@@ -25,6 +25,16 @@ namespace BetterBuildingMenu.Systems
 		// the UI forwards the row only when it changes, so a reset would drop a filter the
 		// toolbar still shows.
 		private VanillaToolbarSelection _toolbarSelection = VanillaToolbarSelection.None;
+		// The packs the game's own Pack row lists now, by entity index, as the UI last reported
+		// them. That row is the toolbar category's (ToolbarUISystem.BindPacks :675), so the rail
+		// offers the menu's other packs; see AssetPackReach. Not part of the selection: it decides
+		// which options the rail offers, never which rows a menu projects.
+		private int[] _toolbarPackRow = Array.Empty<int>();
+		// Every AssetPackData prefab, the same query as the game's m_AssetPackQuery (:146), and the
+		// directory read from it, rebuilt when the index's content moves. See CurrentPackReach.
+		private Unity.Entities.EntityQuery _assetPackQuery;
+		private Dictionary<int, AssetPackChoice>? _assetPackDirectory;
+		private int _assetPackDirectoryContent = -1;
 		private readonly InteractionBoundary _interactionBoundary = new();
 		// Everything the player has told the asset menu, as one record with one tested
 		// transition per trigger. Each trigger handler applies a transition,
@@ -153,6 +163,9 @@ namespace BetterBuildingMenu.Systems
 			_selectedInfoUISystem = World.GetOrCreateSystemManaged<Game.UI.InGame.SelectedInfoUISystem>();
 
 			_frame = CreateFrameStages();
+			_assetPackQuery = GetEntityQuery(
+				Unity.Entities.ComponentType.ReadOnly<PrefabData>(),
+				Unity.Entities.ComponentType.ReadOnly<AssetPackData>());
 
 			_toolSystem.EventPrefabChanged += OnPrefabChanged;
 			_toolSystem.EventToolChanged += OnToolChanged;
@@ -297,6 +310,11 @@ namespace BetterBuildingMenu.Systems
 			// ToolbarUISystem are private, so its bindings are the reachable route. Entity indices
 			// arrive comma-joined, because this bridge is happier with flat primitives.
 			CreateTrigger<string, string, bool, bool>("SetVanillaToolbarSelection", SetVanillaToolbarSelection);
+			// The packs the game's Pack row lists, the toolbar.assetPacks binding's entity indices,
+			// comma-joined. Its own trigger rather than a fifth argument above: the row changes
+			// which Content options the rail offers, not what the selection filters. ToolbarUISystem's
+			// fields are private, so its binding is the route here too.
+			CreateTrigger<string>("SetToolbarPackRow", SetToolbarPackRow);
 			// Fired by the UI just before the game's own Base game, Mods or pack toggle, which
 			// arms the open category's first asset when none is armed. See ContentToggleGuard.
 			CreateTrigger("GuardToolbarContentToggle", () => _contentToggleGuard.Arm(_toolSystem.activePrefab is not null));

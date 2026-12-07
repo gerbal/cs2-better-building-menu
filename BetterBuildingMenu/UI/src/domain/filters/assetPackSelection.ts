@@ -1,10 +1,12 @@
 /**
  * The asset-pack facet, which reads and writes the GAME's selection rather than
- * a second one of its own — the toolbar already owns this axis. The rail is the
- * wider view: the game's row is per category, the rail's is per menu.
+ * a second one of its own — the toolbar already owns this axis. The game's row is
+ * per category (ToolbarUISystem.BindPacks), the menu is wider: the rail carries the
+ * packs that row cannot reach, and never restates the ones it lists (cm-q7a2).
  */
 
 import type { Command } from "../commands";
+import type { AssetMenuFacetState } from "./buildingCatalogFacets";
 import type { FacetId } from "../sharedContracts.generated";
 import type { ToolbarEntity, ToolbarEntityRef } from "../menu/toolbarEntity";
 
@@ -98,4 +100,15 @@ export function contentOptionKind(optionId: string): ContentOptionKind {
   }
 
   return optionId.startsWith(CONTENT_DLC_PREFIX) ? "dlc" : "pack";
+}
+
+/**
+ * Whether the Content group is showing chips. Three of its owners are the game's
+ * (see the header), so Clear filters, which resets only our own facets, has to
+ * reset those too while this holds, or it leaves a pack chip standing. When it
+ * does not, Content is at rest or ticked only where the game's row shows it lit,
+ * and Clear leaves the game alone, as it always has.
+ */
+export function contentGroupNarrows(facets: AssetMenuFacetState | null | undefined): boolean {
+  return (facets?.groups ?? []).some((group) => group?.id === CONTENT_FACET_ID && group.narrowing === true);
 }

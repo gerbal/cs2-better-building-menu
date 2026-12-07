@@ -92,6 +92,34 @@ namespace BetterBuildingMenu.Tests
 				FacetOptionIds(new CatalogView(new[] { baseGame, sanFrancisco }, new BuildingCatalogQuery(), modsSelected: true)));
 		}
 
+		[Fact]
+		public void PackOptionsComeFromThePackUnfilteredScope()
+		{
+			// Ticking Pack 4212 narrows the projection itself, upstream of the view; counted over
+			// what it left, the group could offer only the pack already chosen (cm-q7a2).
+			var chosen = Entry(1, "Beach Hotel", "ServiceBuildings", "Zones", "Residential") with { AssetPackIndices = new[] { 4212 } };
+			var other = Entry(2, "Motel", "ServiceBuildings", "Zones", "Commercial") with { AssetPackIndices = new[] { 4213 } };
+			var reach = new AssetPackReach(
+				new Dictionary<int, AssetPackChoice>
+				{
+					[4212] = new(4212, 1, "Beach"),
+					[4213] = new(4213, 2, "Hotels"),
+				},
+				System.Array.Empty<int>());
+
+			var view = new CatalogView(
+				new[] { chosen },
+				new BuildingCatalogQuery(UiMenu: "Zones"),
+				contentScope: () => new[] { chosen, other },
+				packs: reach,
+				selectedPacks: new[] { 4212 });
+
+			var ids = FacetOptionIds(view);
+			Assert.Contains("pack:4213:2", ids);
+			Assert.True(view.FacetState.Groups.Single(group => group.Id == FacetIds.Content)
+				.Options.Single(option => option.Id == "pack:4212:1").Selected);
+		}
+
 		private static string[] FacetOptionIds(CatalogView view) =>
 			view.FacetState.Groups.Single(group => group.Id == FacetIds.Content).Options.Select(option => option.Id).ToArray();
 
@@ -112,8 +140,8 @@ namespace BetterBuildingMenu.Tests
 			Assert.Equal("alpha.png", roadOpen.Icon);
 
 			// The toolbar's pack selection narrows the projection itself; the view
-			// is then handed the pack-ignored projection for exactly this.
-			var packed = new CatalogView(new[] { beta, ferry }, new BuildingCatalogQuery(UiMenu: "Health & Deathcare"), packScope: () => whole);
+			// is then handed the content-free projection for exactly this.
+			var packed = new CatalogView(new[] { beta, ferry }, new BuildingCatalogQuery(UiMenu: "Health & Deathcare"), contentScope: () => whole);
 			var roadPacked = packed.StripTabs.Single(tab => tab.Id == "Hospital");
 			Assert.Equal(1, roadPacked.Count);
 			Assert.Equal("alpha.png", roadPacked.Icon);

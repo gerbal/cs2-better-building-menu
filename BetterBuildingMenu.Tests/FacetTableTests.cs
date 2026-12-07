@@ -100,7 +100,7 @@ namespace BetterBuildingMenu.Tests
 				"zone only" => StateOf(CatalogFacets.BuildFacetState(Set, new BuildingCatalogQuery(ZoneTypes: new[] { "Low" }))),
 				"one row" => StateOf(CatalogFacets.BuildFacetState(Set.Take(1), new BuildingCatalogQuery())),
 				"pack scope and base game ticked" => StateOf(CatalogFacets.BuildFacetState(
-					Set.Take(1), new BuildingCatalogQuery(DlcIds: new[] { "3" }), packScope: Set, vanillaSelected: true)),
+					Set.Take(1), new BuildingCatalogQuery(DlcIds: new[] { "3" }), contentScope: Set, vanillaSelected: true)),
 				_ => StateOf(CatalogFacets.BuildFacetState(System.Array.Empty<BuildingCatalogEntry>(), new BuildingCatalogQuery())),
 			};
 		}
@@ -230,12 +230,12 @@ namespace BetterBuildingMenu.Tests
 
 		[Theory]
 		[InlineData("nothing selected", "buildingType(Role):Hospital=Hospital,School=School availability(Availability):Unlocked=Unlocked,Locked=Locked,AlreadyBuilt=Already Built content(Content):vanilla=Base game,dlc:1=Unresolved DLC content (ID 1),dlc:2=Unresolved DLC content (ID 2) vehicle(Vehicle):Bicycles=Bicycles,Vehicles=Vehicles")]
-		[InlineData("every facet selected", "buildingType(Role):Hospital=Hospital*,School=School* availability(Availability,narrowing):Unlocked=Unlocked,Locked=Locked*,AlreadyBuilt=Already Built content(Content):vanilla=Base game,dlc:1=Unresolved DLC content (ID 1)*,dlc:2=Unresolved DLC content (ID 2) vehicle(Vehicle):Bicycles=Bicycles,Vehicles=Vehicles +selection")]
+		[InlineData("every facet selected", "buildingType(Role):Hospital=Hospital*,School=School* availability(Availability,narrowing):Unlocked=Unlocked,Locked=Locked*,AlreadyBuilt=Already Built content(Content,narrowing):vanilla=Base game,dlc:1=Unresolved DLC content (ID 1)*,dlc:2=Unresolved DLC content (ID 2) vehicle(Vehicle):Bicycles=Bicycles,Vehicles=Vehicles +selection")]
 		[InlineData("a selection nothing in view carries", "buildingType(Role,narrowing):Library=Library*,School=School availability(Availability):Unlocked=Unlocked,Locked=Locked,AlreadyBuilt=Already Built content(Content):vanilla=Base game,dlc:1=Unresolved DLC content (ID 1) +selection")]
 		[InlineData("every option selected", "buildingType(Role):Hospital=Hospital*,School=School* availability(Availability):Unlocked=Unlocked,Locked=Locked,AlreadyBuilt=Already Built content(Content):vanilla=Base game,dlc:1=Unresolved DLC content (ID 1),dlc:2=Unresolved DLC content (ID 2) vehicle(Vehicle):Bicycles=Bicycles,Vehicles=Vehicles +selection")]
 		[InlineData("zone only", "buildingType(Role):Hospital=Hospital,School=School availability(Availability):Unlocked=Unlocked,Locked=Locked,AlreadyBuilt=Already Built content(Content):vanilla=Base game,dlc:1=Unresolved DLC content (ID 1),dlc:2=Unresolved DLC content (ID 2) vehicle(Vehicle):Bicycles=Bicycles,Vehicles=Vehicles")]
 		[InlineData("one row", "availability(Availability):Unlocked=Unlocked,Locked=Locked,AlreadyBuilt=Already Built")]
-		[InlineData("pack scope and base game ticked", "availability(Availability):Unlocked=Unlocked,Locked=Locked,AlreadyBuilt=Already Built content(Content):vanilla=Base game*,dlc:1=Unresolved DLC content (ID 1),dlc:2=Unresolved DLC content (ID 2) +selection")]
+		[InlineData("pack scope and base game ticked", "availability(Availability):Unlocked=Unlocked,Locked=Locked,AlreadyBuilt=Already Built content(Content,narrowing):vanilla=Base game*,dlc:1=Unresolved DLC content (ID 1),dlc:2=Unresolved DLC content (ID 2),dlc:3=Unresolved DLC content (ID 3)* +selection")]
 		[InlineData("empty", "availability(Availability):Unlocked=Unlocked,Locked=Locked,AlreadyBuilt=Already Built")]
 		public void TheAdapterPublishesEachFacetsGroup(string fixture, string expected) =>
 			Assert.Equal(expected, PublishedOf(fixture));
