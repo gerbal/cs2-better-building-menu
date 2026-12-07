@@ -13,6 +13,21 @@ namespace BetterBuildingMenu.Domain
 		public static bool ShouldYield(bool replaceEnabled, [NotNullWhen(false)] string? menuName, bool menuHasAssets) =>
 			!replaceEnabled || string.IsNullOrEmpty(menuName) || !menuHasAssets;
 
+		/// <summary>Whether an asset BBM did not arm means the player has left the menu BBM shows.</summary>
+		/// <remarks>
+		/// One in the toolbar menu BBM stands for was armed by the toolbar itself, which keeps that
+		/// menu selected: its own Theme, Pack, Base game and Mods buttons arm the category's first
+		/// asset where the selection drops the armed one, and its unlock path re-arms its last pick.
+		/// Vanilla's grid stays open through both, so BBM's does (cm-bxvx).
+		/// </remarks>
+		/// <param name="ownsMenu">Whether BBM is standing in for a toolbar menu.</param>
+		/// <param name="openMenu">That menu's name.</param>
+		/// <param name="armedMenu">The menu the armed asset is indexed under; null for one with none.</param>
+		public static bool ForeignArmLeavesMenu(bool ownsMenu, string? openMenu, string? armedMenu) =>
+			!ownsMenu
+			|| string.IsNullOrEmpty(openMenu)
+			|| !string.Equals(openMenu, armedMenu, StringComparison.OrdinalIgnoreCase);
+
 		/// <summary>
 		/// The toolbar menus the asset menu would take over if each were selected now, by entity index.
 		/// </summary>

@@ -48,6 +48,8 @@ namespace BetterBuildingMenu.Systems
 		// Only for releasing the toolbar's menu selection when the asset menu closes;
 		// see CloseAssetMenu.
 		private Game.UI.InGame.ToolbarUISystem _toolbarUISystem = null!;
+		// The toolbar's own asset selection, kept naming what BBM arms (cm-bxvx).
+		private Services.GameToolbarSelection _gameToolbarSelection = null!;
 
 
 		private ValueBindingHelper<bool> _IsSearchLoading = null!;
@@ -160,6 +162,7 @@ namespace BetterBuildingMenu.Systems
 			_indexer = World.GetOrCreateSystemManaged<PrefabIndexingSystem>();
 			_defaultToolSystem = World.GetOrCreateSystemManaged<DefaultToolSystem>();
 			_toolbarUISystem = World.GetOrCreateSystemManaged<Game.UI.InGame.ToolbarUISystem>();
+			_gameToolbarSelection = new Services.GameToolbarSelection(_toolbarUISystem, EntityManager);
 			_selectedInfoUISystem = World.GetOrCreateSystemManaged<Game.UI.InGame.SelectedInfoUISystem>();
 
 			_frame = CreateFrameStages();
@@ -431,6 +434,7 @@ namespace BetterBuildingMenu.Systems
 				Mod.Log.Error(ex, $"Asset menu {stage} failed; it is skipped each frame it fails"));
 
 			frame.Add("content toggle", SettleContentToggle);
+			frame.Add("armed card", MirrorArmedCard);
 			frame.Add("pack pin", ReconcilePackPin);
 			frame.Add("unlock marks", () => _unlockMarkPublisher.OnFrame(_indexer.Generation, ClearVanillaMenuHighlights));
 			frame.Add("catalog refresh", RefreshCatalogWhenDue);

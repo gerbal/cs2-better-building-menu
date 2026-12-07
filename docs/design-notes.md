@@ -680,9 +680,9 @@ pack-less DLC, arm a DLC card, and Hotels is gone though the player removed noth
 Read live: Chicago Region Pack ticked, NA Residential Low armed through BBM, packs `[]`, and
 Zones went from the six Chicago members to all 148.
 
-Every frame a BBM-armed asset is armed, `ToolbarUISystem.OnUpdate` (:188-199) calls
-`SelectAsset`, because BBM arms through the ToolSystem and the toolbar's `selectedAsset` binding
-never catches up. `SelectAsset` keeps the packs only if `IsMatchingPack` (:1111-1155) passes the
+When BBM arms a card, and again every frame the armed asset is not the toolbar's `selectedAsset`
+(`ToolbarUISystem.OnUpdate` :188-199), the game runs `SelectAsset` on it (see "The toolbar's
+selection names BBM's card"). `SelectAsset` keeps the packs only if `IsMatchingPack` (:1111-1155) passes the
 asset, and an asset with no `AssetPackElement` buffer passes only with Base game ticked;
 otherwise `FilterPacksByAsset` (:1454-1486) cuts the list to the real packs the asset carries,
 which for a base-game asset is none. It empties the game's own list in place, and
@@ -779,9 +779,9 @@ menu. The watcher's later copy of the selection is the same one, and `SetVanilla
 drops it rather than rebuild the catalog. The frame stage still settles a guard the settle never
 reached.
 
-- After the write, not instead of it. Keeping the swap from happening means writing the toolbar's
-  private `selectedAsset` binding, game state the vanilla toolbar's own clicks and toggles read
-  too, by reflection.
+- After the write, not instead of it. The binding now names BBM's card (next section), so the
+  setters judge the card itself, but the rail's view (DLC included) is not the game's pack rule,
+  and the pin is lifted for the write.
 - The pin lifted for the write, not reconciled against the new selection before it. Reconciled
   first, a marked card the binding already names passed the setters' `IsMatchingPack` while the
   rail hid it, so the game kept a card vanilla swaps, and `Apply`'s recount saw the card as packed
@@ -797,3 +797,36 @@ Residuals:
   makes (an infoview, say) runs before ours undoes it.
 - Where the card goes, nothing stays armed, where vanilla would arm the category's first asset.
   BBM's grid is the menu the player is looking at, and the game's category need not be its tab.
+  The toolbar's `m_LastSelectedAssets` still names the setter's pick for that category, so
+  reopening it in the toolbar arms the pick, as vanilla does with its own last pick.
+
+## The toolbar's selection names BBM's card
+
+The game's own Theme and Pack rows, with Base game and Mods, sit in the tool-options bank BBM
+keeps on screen, and call the same setters as the rail, unguarded. They judged the toolbar's
+`selectedAsset`, which a bare `ToolSystem.ActivatePrefabTool` never writes, so they swapped
+BBM's card for whatever it last held (cm-bxvx). Live, before the fix: EU Residential Medium armed
+through BBM, the binding still on EU Residential Low from an earlier pick, and the game's Mods
+button armed EU Residential Low, while BBM's grid kept lighting Medium. The same stale binding is
+what the toolbar's unlock path (`OnUpdate` :205-216) re-arms when nothing is armed (cm-x256).
+
+- BBM arms a card with a toolbar home through the toolbar's own private `SelectAsset(entity,
+  updateTool: true)`, which is what the toolbar's asset click does (`GameToolbarSelection`).
+  The binding, `m_LastSelectedAssets`, the menu and category, the themes and packs then match a
+  vanilla pick of that card, and the setters keep or swap it as vanilla does. The per-frame
+  `SelectAsset` above stops once the binding names the card. An asset with no toolbar category
+  (an upgrade) is armed as before: `SelectAsset` would leave the toolbar on no menu.
+- Where the settle disarms, the binding is set to Null: the menu and category stay, as after a
+  vanilla Escape, and neither the setters nor the unlock path re-arm the rejected pick.
+- Both members are private. `GameToolbarSelectionTests` fails CI when a game update renames or
+  retypes them; at runtime a missing member logs once and falls back to the bare arm.
+- `ActivePrefabId` is mirrored from the armed prefab every frame. A swap inside the Zone tool
+  raises no event at all (`ZoneToolSystem.TrySetPrefab` only sets its field, and the tool is
+  unchanged), so the grid kept lighting a zone the game had replaced.
+- An asset BBM did not arm no longer closes the menu when it belongs to the toolbar menu BBM
+  stands for (`MenuRouting.ForeignArmLeavesMenu`): the toolbar keeps that menu, as vanilla's grid
+  does. Before, the game's Base game button in Parks, which arms the category's first park where
+  nothing is armed, set BBM's open state false while the menu stayed drawn, and catalog refreshes
+  stopped until the next menu select.
+- Not wrapping the game's four triggers in the guard and settle: that means replacing the game's
+  binding callbacks. With the selection current, those buttons already do what vanilla does.

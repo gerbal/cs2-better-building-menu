@@ -77,6 +77,25 @@ namespace BetterBuildingMenu.Tests
 		}
 
 		[Fact]
+		public void AnAssetTheGameArmsInTheMenuBbmStandsForKeepsItOpen()
+		{
+			// The game's own Mods button swapped Mini Park for Linden Park under Parks (cm-bxvx).
+			Assert.False(MenuRouting.ForeignArmLeavesMenu(ownsMenu: true, openMenu: "Parks & Recreation", armedMenu: "Parks & Recreation"));
+			Assert.False(MenuRouting.ForeignArmLeavesMenu(ownsMenu: true, openMenu: "Parks & Recreation", armedMenu: "parks & recreation"));
+		}
+
+		[Fact]
+		public void AnAssetArmedAnywhereElseLeavesTheMenu()
+		{
+			Assert.True(MenuRouting.ForeignArmLeavesMenu(ownsMenu: true, openMenu: "Parks & Recreation", armedMenu: "Roads"));
+			// An upgrade or an unindexed asset has no menu of its own: its own UI wants the screen.
+			Assert.True(MenuRouting.ForeignArmLeavesMenu(ownsMenu: true, openMenu: "Parks & Recreation", armedMenu: null));
+			// Opened by search, BBM stands for no toolbar menu, which keeps nothing on screen for it.
+			Assert.True(MenuRouting.ForeignArmLeavesMenu(ownsMenu: false, openMenu: "Parks & Recreation", armedMenu: "Parks & Recreation"));
+			Assert.True(MenuRouting.ForeignArmLeavesMenu(ownsMenu: true, openMenu: null, armedMenu: "Parks & Recreation"));
+		}
+
+		[Fact]
 		public void ListsMenusInIndexOrder()
 		{
 			var menus = new Dictionary<int, string> { [30] = "B", [10] = "A", [20] = "C" };
