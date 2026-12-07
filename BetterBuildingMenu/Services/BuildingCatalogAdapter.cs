@@ -153,6 +153,16 @@ namespace BetterBuildingMenu.Services
 				? placedInThisMenu || gatheredNetwork
 				: placedInAnyMenu;
 
+		/// <summary>Whether a menu's view lists this asset: the game places it there, or the Roads
+		/// menu gathers it. The scoped half of <see cref="BelongsInCatalog"/>.</summary>
+		internal static bool ListsInMenu(CatalogIndex index, PrefabIndex prefab, string? menu) =>
+			!string.IsNullOrEmpty(menu)
+			&& BelongsInCatalog(
+				menuScoped: true,
+				placedInThisMenu: index.Menus.IsPlacedIn(prefab.Id, menu!),
+				placedInAnyMenu: index.Menus.IsPlaced(prefab.Id),
+				gatheredNetwork: IsGatheredNetwork(index.Menus, prefab, menu!));
+
 		/// <summary>Whether the index holds anything the given menu places.</summary>
 		/// <param name="selection">
 		/// The game's own toolbar filter row. Its themes and Vanilla/Mods toggles can empty a

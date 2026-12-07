@@ -29,6 +29,9 @@ namespace BetterBuildingMenu.Systems
 
 			try
 			{
+				// Before arming, so the game's first look at the armed asset already finds it in
+				// the open menu and leaves the toolbar there.
+				PinOpenMenu(id, prefabBase);
 				_toolSystem.ActivatePrefabTool(prefabBase);
 				_ActivePrefabId.Value = id;
 			}
@@ -40,6 +43,8 @@ namespace BetterBuildingMenu.Systems
 
 		private void OnPrefabChanged(PrefabBase prefab)
 		{
+			ReleaseMenuPinUnlessArmed(prefab);
+
 			// A prefab we did not arm ourselves normally means the player picked something in
 			// vanilla's own UI, and the polite answer is to get out of its way. The binding is
 			// mirrored first: it is a fact about what the GAME has armed, not a record of who set it.
@@ -83,6 +88,9 @@ namespace BetterBuildingMenu.Systems
 
 		private void OnToolChanged(ToolBaseSystem tool)
 		{
+			// Escape, a right-click cancel, another tool: whatever disarms the pinned asset.
+			ReleaseMenuPinUnlessArmed(_toolSystem.activePrefab);
+
 			if (tool.toolID is "RoadBuilderTool" or "MoveItTool" or "Terrain Tool")
 			{
 				// Another tool brings its own UI and wants the screen. Ours goes.

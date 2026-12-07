@@ -380,6 +380,24 @@ of 1.7.0, and the tab each gets:
   a mod's quay, pier, path bridge or lane filed outside Roads gets Quays, Piers, Path bridges
   or Net Lanes.
 
+Arming a gathered net keeps the player in Roads (cm-54m3). Every frame an asset is armed, the
+game's toolbar (`ToolbarUISystem.SelectAsset`) moves to the asset's own menu unless the selected
+category is its group or one of its additional groups (`UIAdditionalGroupElement`). Arming a
+transit lane from Roads therefore moved the toolbar, and the asset menu after it, to
+Transportation, and a park path to Parks & Recreation. While BBM has armed an asset the open
+menu lists from another menu, `ArmedMenuPin` makes every category of the open menu one of its
+additional groups, so the toolbar, its highlight and its Theme and Pack rows stay put. Only the
+asset's side is written: a category lists its assets from its own `UIGroupElement` buffer, which
+is left alone, so no vanilla menu shows anything new. Exactly what was added is taken back when
+the asset is no longer armed (a prefab or tool change), leaving an empty buffer on a net that had
+none, which matches nothing. Home is decided as the toolbar decides it, from the entity of
+`UIObjectData.m_Group`'s menu, never from the catalog's menu name, which for an asset two menus
+list is whichever the index walk read last. Search everything has no open menu and pins nothing.
+Because the toolbar keeps the Roads category, it also remembers the net as that category's last
+asset (`m_LastSelectedAssets`), so clicking Roads on the toolbar later re-arms the transit lane or
+park path the player last took from Roads, as it re-arms the last road; before, it was remembered
+under its own menu.
+
 A net no menu offers is not gathered, and draws no tab. The game has no word for BBM's own tab
 ids, so the strip and the chip name them from the mod's locale: `Networks_<subcategory>` for a
 subcategory's tab, `Ports` and `TransitLanes` for those two, after the game's own keys.
@@ -509,6 +527,7 @@ the cards built, and most of a long menu sits below the fold.
   highlight, Theme and Pack rows) and the asset menu on the first, with nothing to put them back
   together (cm-3h8l). A cross-menu selection is never discarded: even an echo means the game's
   selection really moved, and following it keeps the toolbar and the asset menu on one menu.
+  Arming a net Roads gathers no longer moves it at all (see What Roads gathers).
 - **Projections are built during the load.** At `OnGameLoadingComplete` the UI system projects
   every menu into the adapter's snapshot cache (`BuildingCatalogAdapter.Prewarm`), so no menu's
   first open pays for it. The cache is keyed on the toolbar's theme and pack selection, and survives

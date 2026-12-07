@@ -330,6 +330,8 @@ namespace BetterBuildingMenu.Systems
 				_toolSystem.EventToolChanged -= OnToolChanged;
 			}
 
+			ReleaseMenuPin();
+
 			base.OnDestroy();
 		}
 
