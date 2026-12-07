@@ -440,7 +440,8 @@ namespace BetterBuildingMenu.Systems
 				}
 			}
 
-			return VanillaAssetFacts.From(requirements, packs, EntityManager.HasComponent<ModPrerequisiteData>(entity));
+			// The armed card's pack marker is BBM's own, not the game's data (ArmedPackPin).
+			return VanillaAssetFacts.From(requirements, packs, EntityManager.HasComponent<ModPrerequisiteData>(entity), entity.Index);
 		}
 
 		/// <summary>The road types its parking lanes park, its sub-objects' included.</summary>

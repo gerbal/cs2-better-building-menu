@@ -349,6 +349,7 @@ namespace BetterBuildingMenu.Systems
 			}
 
 			ReleaseMenuPin();
+			ReleasePackPin();
 
 			base.OnDestroy();
 		}
@@ -427,6 +428,7 @@ namespace BetterBuildingMenu.Systems
 				Mod.Log.Error(ex, $"Asset menu {stage} failed; it is skipped each frame it fails"));
 
 			frame.Add("content toggle", SettleContentToggle);
+			frame.Add("pack pin", ReleasePackPinUnlessArmed);
 			frame.Add("unlock marks", () => _unlockMarkPublisher.OnFrame(_indexer.Generation, ClearVanillaMenuHighlights));
 			frame.Add("catalog refresh", RefreshCatalogWhenDue);
 			frame.Add("extension menu", RefreshExtensionMenu);
