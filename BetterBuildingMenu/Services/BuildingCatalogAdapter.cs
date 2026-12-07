@@ -51,19 +51,24 @@ namespace BetterBuildingMenu.Services
 			IReadOnlyList<string>? dlcIds)
 		{
 			// Themes are a DIFFERENT facet and must narrow on their own terms, so they
-			// are split out and ANDed before anything else: VanillaToolbarSelection.IsEmpty
-			// counts themes too, and a city always has one selected.
-			if (!VanillaToolbarFilter.IsVisible(prefab.VanillaFacts, ThemesOnly(selection)))
+			// are ANDed before anything else. Only a wholly empty selection (the toolbar
+			// unknown, or untouched) filters nothing; otherwise the game's FilterByThemes
+			// runs whatever else is ticked, and it has no early out, so an empty theme
+			// list hides every themed asset there too.
+			if (!selection.IsEmpty && !VanillaToolbarFilter.PassesThemes(prefab.VanillaFacts, selection.SelectedThemes))
 			{
 				return false;
 			}
 
+			// The pack half alone from here: themes are settled above. IsVisible would run the
+			// theme rule again on a selection with the themes taken out, and a themed asset with
+			// no theme selected fails it, so any tick hid every themed asset (cm-4au1).
 			var content = ContentOnly(selection);
 			bool packsChosen = !content.IsEmpty;
 
 			if (dlcIds is not { Count: > 0 })
 			{
-				return !packsChosen || VanillaToolbarFilter.IsVisible(prefab.VanillaFacts, content);
+				return !packsChosen || VanillaToolbarFilter.PassesPacks(prefab.VanillaFacts, content);
 			}
 
 			bool matchesDlc = prefab.DlcId.id != GameDlcIds.Invalid
@@ -73,7 +78,7 @@ namespace BetterBuildingMenu.Services
 			// live in the game's selection, which ORs them itself; the third is
 			// ours, and it joins them here rather than intersecting downstream.
 			return packsChosen
-				? VanillaToolbarFilter.IsVisible(prefab.VanillaFacts, content) || matchesDlc
+				? VanillaToolbarFilter.PassesPacks(prefab.VanillaFacts, content) || matchesDlc
 				: matchesDlc;
 		}
 
