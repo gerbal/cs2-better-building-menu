@@ -13,9 +13,14 @@ How this mod meets other mods, and a record of how popular ones fared beside it.
   Every module it extends or reads is listed in
   `BetterBuildingMenu/UI/src/game/vanillaModules.ts`, and a test checks the list
   against the game's bundle.
-- Arms prefabs through `ToolSystem.ActivatePrefabTool`, not through
-  `ToolbarUISystem`, so Harmony patches on the toolbar's `Apply`,
-  `ActivatePrefabTool` and `BindAssets` do not run for a tile click here.
+- Arms a prefab with a toolbar category through the toolbar's own private
+  `ToolbarUISystem.SelectAsset(entity, true)`, as its asset click does, so Harmony
+  patches on the toolbar's `SelectAsset`, `Apply` and `ActivatePrefabTool` run for a
+  tile click here. Other prefabs (upgrades) go through `ToolSystem.ActivatePrefabTool`. Where a Content write
+  leaves nothing armed, it sets the toolbar's private `selectedAsset` binding to Null.
+- Marks an armed card the game's pack rule cannot match with an `AssetPackElement`
+  naming itself, and a card armed from another menu with a `UIAdditionalGroupElement`
+  for the open one, each removed once the card is disarmed.
 - Reads the menu tree at the city's loaded hook and on prefab changes.
 
 ## What lets other mods work here

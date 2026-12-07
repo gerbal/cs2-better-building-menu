@@ -37,8 +37,16 @@ namespace BetterBuildingMenu.Systems
 				// Likewise before arming, so the game's first SelectAsset already finds the marker
 				// and keeps the ticked packs (ArmedPackPin).
 				PinContentPacks(id, prefabBase);
-				_toolSystem.ActivatePrefabTool(prefabBase);
-				_ActivePrefabId.Value = id;
+
+				// As the toolbar's own click arms it, where the card has a toolbar home: the toolbar's
+				// selection then names this card, and its Theme, Pack, Base game and Mods buttons judge
+				// it as after a vanilla pick, rather than re-arming whatever they last held (cm-bxvx).
+				if (!(_prefabSystem.TryGetEntity(prefabBase, out var entity) && _gameToolbarSelection.TrySelect(entity)))
+				{
+					_toolSystem.ActivatePrefabTool(prefabBase);
+				}
+
+				_ActivePrefabId.Value = _toolSystem.activePrefab == prefabBase ? id : 0;
 			}
 			finally
 			{
@@ -53,17 +61,24 @@ namespace BetterBuildingMenu.Systems
 			// A prefab we did not arm ourselves normally means the player picked something in
 			// vanilla's own UI, and the polite answer is to get out of its way. The binding is
 			// mirrored first: it is a fact about what the GAME has armed, not a record of who set it.
+			var armedId = 0;
+
 			if (prefab is null)
 			{
 				_ActivePrefabId.Value = 0;
 			}
 			else if (_prefabSystem.TryGetEntity(prefab, out var entity))
 			{
-				_ActivePrefabId.Value = entity.Index;
+				armedId = entity.Index;
+				_ActivePrefabId.Value = armedId;
 			}
 
 			// Nor is one the game's Content toggles armed: that is not the player picking anything.
-			if (!settingPrefab && !_contentToggleGuard.KeepsMenuOpen)
+			// Nor one the toolbar armed in the menu BBM stands for, from its own Content row or its
+			// unlock path: the toolbar keeps that menu, as vanilla's grid does.
+			if (!settingPrefab
+				&& !_contentToggleGuard.KeepsMenuOpen
+				&& MenuRouting.ForeignArmLeavesMenu(_OwnsCurrentMenu.Value, _assetMenu.Menu, menu => IsArmedIn(armedId, menu)))
 			{
 				SetAssetMenuOpen(false);
 			}
@@ -91,6 +106,9 @@ namespace BetterBuildingMenu.Systems
 					try
 					{
 						_toolSystem.activeTool = _defaultToolSystem;
+						// Or the toolbar keeps naming the setter's pick, and arms it at the next unlock
+						// or when one of its own Content buttons is next pressed (cm-x256).
+						_gameToolbarSelection.Forget();
 						_ActivePrefabId.Value = 0;
 					}
 					finally
@@ -114,6 +132,27 @@ namespace BetterBuildingMenu.Systems
 					// armed id would otherwise keep lighting a card while nothing is armed.
 					_ActivePrefabId.Value = 0;
 					return;
+			}
+		}
+
+		/// <summary>Whether an asset is in that menu: filed there, or listed there by the game too.</summary>
+		private bool IsArmedIn(int id, string menu) =>
+			string.Equals(_indexer.Index.Get(id)?.UiMenuName, menu, StringComparison.OrdinalIgnoreCase)
+			|| _indexer.Index.Menus.IsPlacedIn(id, menu);
+
+		/// <summary>Keeps ActivePrefabId on what the game has armed, whoever armed it.</summary>
+		/// <remarks>A swap inside the Zone tool raises no event at all (ZoneToolSystem.TrySetPrefab only
+		/// sets its field, and the tool is unchanged), so a card the game's own Pack row swapped kept
+		/// its light while another zone was armed.</remarks>
+		private void MirrorArmedCard()
+		{
+			var armed = _toolSystem.activePrefab is { } prefab && _prefabSystem.TryGetEntity(prefab, out var entity)
+				? entity.Index
+				: 0;
+
+			if (_ActivePrefabId.Value != armed)
+			{
+				_ActivePrefabId.Value = armed;
 			}
 		}
 
