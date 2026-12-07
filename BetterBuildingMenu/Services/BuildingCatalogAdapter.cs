@@ -58,12 +58,15 @@ namespace BetterBuildingMenu.Services
 				return false;
 			}
 
+			// The pack half alone from here: themes are settled above. IsVisible would run the
+			// theme rule again on a selection with the themes taken out, and a themed asset with
+			// no theme selected fails it, so any tick hid every themed asset (cm-4au1).
 			var content = ContentOnly(selection);
 			bool packsChosen = !content.IsEmpty;
 
 			if (dlcIds is not { Count: > 0 })
 			{
-				return !packsChosen || VanillaToolbarFilter.IsVisible(prefab.VanillaFacts, content);
+				return !packsChosen || VanillaToolbarFilter.PassesPacks(prefab.VanillaFacts, content);
 			}
 
 			bool matchesDlc = prefab.DlcId.id != GameDlcIds.Invalid
@@ -73,7 +76,7 @@ namespace BetterBuildingMenu.Services
 			// live in the game's selection, which ORs them itself; the third is
 			// ours, and it joins them here rather than intersecting downstream.
 			return packsChosen
-				? VanillaToolbarFilter.IsVisible(prefab.VanillaFacts, content) || matchesDlc
+				? VanillaToolbarFilter.PassesPacks(prefab.VanillaFacts, content) || matchesDlc
 				: matchesDlc;
 		}
 
