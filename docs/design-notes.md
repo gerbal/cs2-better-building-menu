@@ -725,7 +725,12 @@ Residuals:
   stops counting it as base-game, and when an `Apply` that changes the category runs while it is
   marked, a category whose only base-game card it is can lose the Base game button, and with one
   pack the whole row (`BindPacks` :713-714), which BBM reads to decide what the rail offers. It
-  stays so until the next pack or category change.
+  stays so until the next pack or category change. No such category exists in the current game (Game.dll of 2026-12-02) with
+  the free packs (cm-wmpq, 2026-12-07): joining every toolbar category's assets to their packs,
+  each category that lists a pack holds either no base-game asset or at least two, so the marked
+  card is never the one that keeps Base game on the row. The Content writes cannot reach it either,
+  since the rail lifts the marker before the game recounts. Not checked with paid DLC loaded
+  (`--no-steam` loads none).
 - Arms BBM did not make (the vanilla toolbar, the picker) follow the game's rule, as before.
 - A third-party mod reading `AssetPackElement` sees the self entry while the card is armed.
 
