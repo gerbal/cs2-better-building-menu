@@ -37,6 +37,26 @@ A failure in `vanillaModules.test.ts` names each module or export in
 `src/game/vanillaModules.ts` the game has moved or renamed; one in
 `stylesheetContracts.test.ts` names each CSS variable it no longer defines.
 
+The C# tests transcribe the toolbar's own rules rather than run them, so they
+stay green when the game changes one. Decompile the updated `Game.dll` (ILSpy,
+say) and compare these members of `Game.UI.InGame.ToolbarUISystem` with the
+previous version's, one by one:
+
+| Members | What copies them |
+|---|---|
+| `IsModAsset` | `VanillaAssetFacts.From` |
+| `IsMatchingPack`, `IsMatchingTheme` | `ArmedPackPin`, `ContentToggleGuard.KeepsCard`, and the transcription in `ArmedPackPinTests` |
+| `FilterByThemes`, `FilterByPacks` | `VanillaToolbarFilter` |
+| `FilterPacksByAsset`, `FilterThemesByAsset` | `KeepsCard`'s rule for a cut that changes nothing, and `GameToolbarSelection`'s push of a list rewritten in place |
+| `SetSelectedAssetPacks`, `SetVanillaSelected`, `SetModsSelected` | `ContentToggleGuard`, and the rail's guard and settle around them |
+| `SelectAsset`, `Apply`, `OnUpdate` | `GameToolbarSelection`, and what the toolbar re-arms each frame |
+| `BindPacks`, `GetAssetSourcesInCategory` | `AssetPackReach`: which packs the game's row lists |
+
+Then the Pack row in the game's own UI, `mouse-tool-options.tsx`, which decides
+when the row draws Base game and Mods (`AssetPackReach.DrawsVanilla`). The
+private members BBM calls are pinned by `GameToolbarSelectionTests`, which
+fails on a rename; a changed body fails nothing.
+
 ## Build and test
 
 From the repository root:

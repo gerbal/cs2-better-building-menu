@@ -793,8 +793,12 @@ reached.
 
 Residuals:
 
-- Between the game's trigger and our settle, the game's pick is armed, and the tool change it
-  makes (an infoview, say) runs before ours undoes it.
+- Between the game's trigger and our settle, the game's pick is armed for the rest of that
+  handler. Nothing draws it: the infoview a tool brings is set at the tool update
+  (`ToolSystem.ToolUpdate`), after the settle. What runs at once does: `ToolSystem` raises its
+  tool and prefab events to every subscriber, so another mod listening hears a pick the player
+  never made, then its undoing, and `Apply` writes the pick into `m_LastSelectedAssets` for its
+  category (see the next residual).
 - Where the card goes, nothing stays armed, where vanilla would arm the category's first asset.
   BBM's grid is the menu the player is looking at, and the game's category need not be its tab.
   The toolbar's `m_LastSelectedAssets` still names the setter's pick for that category, so
