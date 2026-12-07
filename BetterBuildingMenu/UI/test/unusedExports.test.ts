@@ -18,6 +18,7 @@ const src = resolve(dirname(fileURLToPath(import.meta.url)), "../src");
 /** Exported so a test can reach them, and said so where they are declared. */
 const TEST_SEAMS: Readonly<Record<string, string>> = {
   resetAssetMenuView: "clears the module's state between tests",
+  forgetContentWrites: "clears the module's writes in flight between tests",
   getUnplumbedStrings: "the localizable-strings register's own contract",
   SERVICE_FACT_KEYS: "the fact-coverage test compares it with the indexer's keys",
   SERVICE_FACT_LOCALIZATION_KEYS: "the locale audits read the keys the service-fact table builds",

@@ -6,6 +6,7 @@ import { resetBindings, triggers } from "../harness/stubs/cs2-api";
 import { mountEach } from "../harness/mount";
 import { seed } from "../harness/seed";
 import { resetAssetMenuView } from "../../src/domain/menu/assetMenuViewStore";
+import { forgetContentWrites } from "../../src/domain/filters/contentWrites";
 import { ControlPane } from "../../src/menu/pane/ControlPane/ControlPane";
 import { CONTENT_FACET_ID, CONTENT_MODS, CONTENT_PACK_PREFIX, CONTENT_VANILLA } from "../../src/domain/filters/assetPackSelection";
 import {
@@ -35,6 +36,7 @@ describe("a Content write from the control pane", () => {
   beforeEach(() => {
     resetBindings();
     resetAssetMenuView();
+    forgetContentWrites();
     seed(AssetMenu$, "Zones");
     seed(BuildingCatalog$, catalogPage([entry(1)]));
     seed(SelectedAssetPacks$, [HOTELS]);
@@ -86,6 +88,44 @@ describe("a Content write from the control pane", () => {
     const setter = triggers.find((call) => call.name === "setSelectedAssetPacks")!;
     assert.deepEqual(guard.args, ["", true, false]);
     assert.deepEqual(setter.args, [[]]);
+  });
+
+  it("builds a second quick tick on the first, before the bindings show it", () => {
+    // Untick Hotels, then tick Mods, with the bindings still on the state from before
+    // either: the second write's guard must carry Hotels unticked, not ticked again.
+    toggle(HOTELS_ID);
+    triggers.length = 0;
+    toggle(CONTENT_MODS);
+
+    const guard = triggers.find((call) => call.name === "GuardToolbarContentToggle")!;
+    const setter = triggers.find((call) => call.name === "setModsSelected")!;
+    assert.deepEqual(guard.args, ["", true, true]);
+    assert.deepEqual(setter.args, [true]);
+  });
+
+  it("builds on the bindings again once they show the write", () => {
+    toggle(HOTELS_ID);
+    act(() => seed(SelectedAssetPacks$, []));
+    // The game's own Hotels button ticks it back: the rail must see that, not its old write.
+    act(() => seed(SelectedAssetPacks$, [HOTELS]));
+    triggers.length = 0;
+    toggle(CONTENT_MODS);
+
+    const guard = triggers.find((call) => call.name === "GuardToolbarContentToggle")!;
+    assert.deepEqual(guard.args, ["36916", true, true]);
+  });
+
+  it("clears the game's Content state on Reset menu, as Clear filters does", () => {
+    act(() => tree.root.find((node) => typeof node.props.className === "string" && node.type === "button" && /reset/i.test(node.props.className)).props.onClick());
+
+    assert.deepEqual(sent(), [
+      "BetterBuildingMenu.SetAssetMenuViewMode",
+      "BetterBuildingMenu.ResetAssetMenu",
+      "BetterBuildingMenu.GuardToolbarContentToggle",
+      "toolbar.setSelectedAssetPacks",
+      "toolbar.setVanillaSelected",
+      "BetterBuildingMenu.SettleToolbarContentToggle",
+    ]);
   });
 
   it("brackets Clear filters' setters the same way", () => {
