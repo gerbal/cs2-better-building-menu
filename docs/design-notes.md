@@ -604,7 +604,7 @@ holds them, and that the row "is not so scoped" as `ToolbarUISystem.BindPacks`. 
 the panel row IS `BindPacks`. It reads only the toolbar's selected category (`m_SelectedAssetCategoryBinding`,
 decompile :675), and writes nothing at all when packs plus the Base game and Mods toggles come to
 fewer than two (:714). Read live in Zones with the toolbar on Residential (17028), the row listed
-16 packs; Commercial (17024) lists 7, among them HotelsAndMotels and PDO23 Beach Pack, which
+16 packs; category 17024 lists 7, among them HotelsAndMotels and PDO23 Beach Pack, which
 Residential lacks. The asset menu shows the whole menu, so with the rail offering no packs those
 two were reachable from nowhere. 73afbab0's complaint stands for the packs the row does list: a
 second control for them, a few hundred pixels from the first, is what it removed, and they stay
@@ -637,6 +637,13 @@ How it works:
   be added. With any arm ticked it is counted over the menu's projection with only its themes,
   the one the menu had before the first tick, so it is usually a cache hit. The tab icons read
   the same set.
+- The group reports `Narrowing` when a pack or a DLC is ticked in it: the game's row draws
+  neither, so the rail's badge and the chips are the only place the player sees what narrows the
+  view. Base game or Mods alone stay unmarked, because the row shows them lit. While Content
+  narrows, Clear filters also resets the game's packs and both toggles, guarded as any Content
+  toggle is, or it would leave a pack chip standing.
+- A row change redraws only an open menu. The watcher forwards the row from every vanilla
+  category click, BBM's menu open or not; a closed one reads the stored row when it next opens.
 
 Rejected:
 
@@ -657,5 +664,8 @@ Residuals, not changed here:
   (`IsMatchingPack` :1125-1132), as in vanilla.
 - The Theme row has the same shape: it is drawn only where the selected category holds a themed
   asset, while a selected theme narrows the whole view. No vanilla menu is known where this bites.
-- Content has no chips yet (its group never reports `Narrowing`), and Clear filters does not
-  reset the game's packs and toggles.
+- With a pack and a DLC both ticked, arming a card only the DLC tick reaches drops the packs:
+  the game's `SelectAsset` keeps only the packs the armed asset matches (`FilterPacksByAsset`,
+  via `IsMatchingPack` :1111), and the DLC arm is ours, so it cannot see why the card is there.
+  Reachable before this change with a row pack and a rail DLC; holding the packs while such a card
+  is armed is a follow-up.

@@ -292,7 +292,14 @@ namespace BetterBuildingMenu.Services
 			// a selection holds the group open so it can still be cleared.
 			if (options.Count > 1 || options.Any(option => option.Selected))
 			{
-				groups.Add(new BuildingCatalogFacetGroup(facet.Id, facet.Label!, options.ToArray()));
+				// Narrowing is what gives the rail its badge, the panel its chips and the empty
+				// state its wording. A DLC or a pack offered here is ticked nowhere the player can
+				// see once the popover closes: the game's row does not draw it (cm-q7a2). Base game
+				// and Mods alone stay unmarked, because that row shows them lit.
+				var narrowing = options.Any(option =>
+					option.Selected && option.Id != ContentOption.Vanilla && option.Id != ContentOption.Mods);
+
+				groups.Add(new BuildingCatalogFacetGroup(facet.Id, facet.Label!, options.ToArray(), narrowing));
 			}
 
 			bool IsReachedByAPack(BuildingCatalogEntry entry) =>

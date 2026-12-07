@@ -179,8 +179,9 @@ namespace BetterBuildingMenu.Systems
 		/// Only the rail's Content options read it (see AssetPackReach), so it neither bumps
 		/// _toolbarSelectionVersion nor joins the SnapshotKey: no projection depends on it. Scheduled
 		/// on the debounce directly rather than through TriggerSearch, which would show the loading
-		/// flag for what is not a search; a vanilla category change also re-sends the selection,
-		/// whose refresh in the same frame already reads the new row.
+		/// flag for what is not a search. The watcher sends the row before the selection, so when a
+		/// vanilla category click changes both, the selection's immediate refresh already reads the
+		/// new row; the debounced one that follows repeats it, which is one page and facet pass.
 		/// </remarks>
 		private void SetToolbarPackRow(string joined)
 		{
@@ -192,7 +193,15 @@ namespace BetterBuildingMenu.Systems
 			}
 
 			_toolbarPackRow = row;
-			_searchDebounce.Schedule(SearchClock.Elapsed);
+
+			// Only an open menu is redrawn. The watcher forwards the row from every vanilla
+			// category click, BBM closed or not, and a closed menu reads the stored row when it
+			// next opens (SetAssetMenuOpen refreshes it), so refreshing now would only rebuild a
+			// page nobody sees.
+			if (_assetMenuOpen)
+			{
+				_searchDebounce.Schedule(SearchClock.Elapsed);
+			}
 		}
 
 		/// <summary>

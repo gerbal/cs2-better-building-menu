@@ -6,6 +6,7 @@
  */
 
 import type { Command } from "../commands";
+import type { AssetMenuFacetState } from "./buildingCatalogFacets";
 import type { FacetId } from "../sharedContracts.generated";
 import type { ToolbarEntity, ToolbarEntityRef } from "../menu/toolbarEntity";
 
@@ -99,4 +100,15 @@ export function contentOptionKind(optionId: string): ContentOptionKind {
   }
 
   return optionId.startsWith(CONTENT_DLC_PREFIX) ? "dlc" : "pack";
+}
+
+/**
+ * Whether the Content group is showing chips. Three of its owners are the game's
+ * (see the header), so Clear filters, which resets only our own facets, has to
+ * reset those too while this holds, or it leaves a pack chip standing. When it
+ * does not, Content is at rest or ticked only where the game's row shows it lit,
+ * and Clear leaves the game alone, as it always has.
+ */
+export function contentGroupNarrows(facets: AssetMenuFacetState | null | undefined): boolean {
+  return (facets?.groups ?? []).some((group) => group?.id === CONTENT_FACET_ID && group.narrowing === true);
 }

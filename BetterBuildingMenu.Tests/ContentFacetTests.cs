@@ -84,6 +84,33 @@ namespace BetterBuildingMenu.Tests
 		}
 
 		[Fact]
+		public void ATickedPackTheRowCannotShowNarrows()
+		{
+			// The game's row cannot draw it ticked, so the rail's badge, the chip and the empty
+			// state are the only places the player can see what is narrowing the view.
+			var group = Group(new[] { Entry(1, 4211), Entry(2, 4212), SanFrancisco }, Reach(4211), selectedPacks: new[] { 4212 });
+
+			Assert.True(Assert.IsType<BuildingCatalogFacetGroup>(group).Narrowing);
+		}
+
+		[Fact]
+		public void ATickedDlcNarrows()
+		{
+			var group = Group(new[] { SanFrancisco, Landmarks }, query: new BuildingCatalogQuery(DlcIds: new[] { "1" }));
+
+			Assert.True(Assert.IsType<BuildingCatalogFacetGroup>(group).Narrowing);
+		}
+
+		[Fact]
+		public void OnlyWhatTheRowShowsTickedDoesNotNarrow()
+		{
+			// Nothing ticked, or only Base game or Mods, which the game's row shows lit.
+			Assert.False(Assert.IsType<BuildingCatalogFacetGroup>(Group(new[] { SanFrancisco, Landmarks })).Narrowing);
+			Assert.False(Assert.IsType<BuildingCatalogFacetGroup>(
+				Group(new[] { Base with { Id = 1, PrefabName = "V", DlcId = BaseGameId }, SanFrancisco }, vanillaSelected: true)).Narrowing);
+		}
+
+		[Fact]
 		public void APackTheGamesRowListsIsLeftToTheRow()
 		{
 			var group = Group(new[] { Entry(1, 4211), Entry(2, 4212), SanFrancisco, Landmarks }, Reach(4211, 4212));

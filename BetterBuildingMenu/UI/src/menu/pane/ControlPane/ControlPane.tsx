@@ -30,6 +30,7 @@ import {
 } from "domain/commands";
 import {
   CONTENT_FACET_ID,
+  contentGroupNarrows,
   contentOptionKind,
   isContentFacetCommand,
   toggleAssetPack,
@@ -160,6 +161,28 @@ export const ControlPane = memo(function ControlPane() {
     fire(command);
   };
 
+  // Our facets, then whatever of the game's Content state is showing as chips. The
+  // guard first, as for any Content toggle: unticking the last pick with nothing
+  // armed makes the game arm the category's first asset.
+  const clearFilters = () => {
+    fire(clearAssetMenuFiltersCommand());
+
+    if (!contentGroupNarrows(facets) || (selectedAssetPacks.length === 0 && !vanillaSelected && !modsSelected)) {
+      return;
+    }
+
+    fire(guardToolbarContentToggleCommand());
+    if (selectedAssetPacks.length > 0) {
+      trigger(TOOLBAR_TRIGGER_GROUP, SET_SELECTED_ASSET_PACKS_TRIGGER, []);
+    }
+    if (vanillaSelected) {
+      trigger(TOOLBAR_TRIGGER_GROUP, SET_VANILLA_SELECTED_TRIGGER, false);
+    }
+    if (modsSelected) {
+      trigger(TOOLBAR_TRIGGER_GROUP, SET_MODS_SELECTED_TRIGGER, false);
+    }
+  };
+
   const chips = buildFilterChips({
     facets,
     metricRanges,
@@ -233,7 +256,7 @@ export const ControlPane = memo(function ControlPane() {
               <Button
                 className={styles.clearAll}
                 variant="icon"
-                onSelect={() => fire(clearAssetMenuFiltersCommand())}
+                onSelect={clearFilters}
                 aria-label={clearLabel}
                 title={clearLabel}
               >
