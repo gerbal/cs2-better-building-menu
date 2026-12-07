@@ -28,14 +28,16 @@ namespace BetterBuildingMenu.Domain
 		/// <param name="panelOpen">Whether the asset menu is on screen, where the click came from.</param>
 		/// <param name="openMenu">The menu the asset menu shows; blank for Search everything, which
 		/// shows every menu with none open.</param>
-		/// <param name="homeMenu">The menu the game files the asset in.</param>
+		/// <param name="openIsHome">Whether the open menu is the one the toolbar moves to for this
+		/// asset: its UIObjectData.m_Group's UIAssetCategoryData.m_Menu, compared as entities. Not the
+		/// catalog's menu name, which for an asset listed in two menus is whichever the walk read last.</param>
 		/// <param name="listedInOpenMenu">Whether the open menu lists it: placed there, or
 		/// gathered into Roads.</param>
-		public static bool Applies(bool panelOpen, string? openMenu, string? homeMenu, bool listedInOpenMenu) =>
+		public static bool Applies(bool panelOpen, string? openMenu, bool openIsHome, bool listedInOpenMenu) =>
 			panelOpen
 			&& listedInOpenMenu
-			&& openMenu?.Trim() is { Length: > 0 } open
-			&& !string.Equals(open, homeMenu?.Trim(), StringComparison.OrdinalIgnoreCase);
+			&& !openIsHome
+			&& !string.IsNullOrWhiteSpace(openMenu);
 
 		/// <summary>
 		/// The open menu's categories to make the asset's additional groups: each once, leaving

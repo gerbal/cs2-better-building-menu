@@ -14,16 +14,14 @@ namespace BetterBuildingMenu.Tests
 		[Fact]
 		public void AnAssetTheOpenMenuListsFromAnotherMenuIsPinned()
 		{
-			Assert.True(ArmedMenuPin.Applies(panelOpen: true, openMenu: "Roads", homeMenu: "Transportation", listedInOpenMenu: true));
-			Assert.True(ArmedMenuPin.Applies(panelOpen: true, openMenu: "Roads", homeMenu: "Parks & Recreation", listedInOpenMenu: true));
+			Assert.True(ArmedMenuPin.Applies(panelOpen: true, openMenu: "Roads", openIsHome: false, listedInOpenMenu: true));
 		}
 
 		[Fact]
 		public void AnAssetOfTheOpenMenuIsNotPinned()
 		{
 			// The toolbar already stays: the asset's own menu is the open one.
-			Assert.False(ArmedMenuPin.Applies(panelOpen: true, openMenu: "Roads", homeMenu: "Roads", listedInOpenMenu: true));
-			Assert.False(ArmedMenuPin.Applies(panelOpen: true, openMenu: "Roads", homeMenu: " roads ", listedInOpenMenu: true));
+			Assert.False(ArmedMenuPin.Applies(panelOpen: true, openMenu: "Roads", openIsHome: true, listedInOpenMenu: true));
 		}
 
 		[Fact]
@@ -31,10 +29,19 @@ namespace BetterBuildingMenu.Tests
 		{
 			// Search everything shows every menu with none open, and a match from another menu
 			// is not one the open menu offered: the toolbar goes where the game puts it.
-			Assert.False(ArmedMenuPin.Applies(panelOpen: true, openMenu: "", homeMenu: "Transportation", listedInOpenMenu: true));
-			Assert.False(ArmedMenuPin.Applies(panelOpen: true, openMenu: null, homeMenu: "Transportation", listedInOpenMenu: true));
-			Assert.False(ArmedMenuPin.Applies(panelOpen: true, openMenu: "Roads", homeMenu: "Transportation", listedInOpenMenu: false));
-			Assert.False(ArmedMenuPin.Applies(panelOpen: false, openMenu: "Roads", homeMenu: "Transportation", listedInOpenMenu: true));
+			Assert.False(ArmedMenuPin.Applies(panelOpen: true, openMenu: "", openIsHome: false, listedInOpenMenu: true));
+			Assert.False(ArmedMenuPin.Applies(panelOpen: true, openMenu: " ", openIsHome: false, listedInOpenMenu: true));
+			Assert.False(ArmedMenuPin.Applies(panelOpen: true, openMenu: null, openIsHome: false, listedInOpenMenu: true));
+			Assert.False(ArmedMenuPin.Applies(panelOpen: true, openMenu: "Roads", openIsHome: false, listedInOpenMenu: false));
+			Assert.False(ArmedMenuPin.Applies(panelOpen: false, openMenu: "Roads", openIsHome: false, listedInOpenMenu: true));
+		}
+
+		[Fact]
+		public void AnAssetListedInTwoMenusIsPinnedInTheOneTheToolbarWouldLeave()
+		{
+			// A Park Adventures fence sits in Landscaping and in Parks. Armed from its second menu,
+			// the toolbar would move to the first, whatever the catalog's menu name says.
+			Assert.True(ArmedMenuPin.Applies(panelOpen: true, openMenu: "ParksMenu", openIsHome: false, listedInOpenMenu: true));
 		}
 
 		[Fact]

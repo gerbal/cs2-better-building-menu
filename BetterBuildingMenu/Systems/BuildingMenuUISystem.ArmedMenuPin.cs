@@ -29,10 +29,18 @@ namespace BetterBuildingMenu.Systems
 			var menu = _assetMenu.Menu;
 
 			if (entry is null
-				|| !ArmedMenuPin.Applies(_assetMenuOpen, menu, entry.UiMenuName, BuildingCatalogAdapter.ListsInMenu(index, entry, menu))
 				|| !index.Menus.TryGetMenuEntity(menu, out var menuEntity)
 				|| !_prefabSystem.TryGetEntity(prefab, out var prefabEntity)
-				|| !EntityManager.TryGetComponent<UIObjectData>(prefabEntity, out var uiObject)
+				|| !EntityManager.TryGetComponent<UIObjectData>(prefabEntity, out var uiObject))
+			{
+				return;
+			}
+
+			// Home as the toolbar works it out (SelectAsset): the menu of the asset's own group.
+			var openIsHome = EntityManager.TryGetComponent<UIAssetCategoryData>(uiObject.m_Group, out var home)
+				&& home.m_Menu == menuEntity;
+
+			if (!ArmedMenuPin.Applies(_assetMenuOpen, menu, openIsHome, BuildingCatalogAdapter.ListsInMenu(index, entry, menu))
 				|| !EntityManager.TryGetBuffer<UIGroupElement>(menuEntity, true, out var members))
 			{
 				return;
