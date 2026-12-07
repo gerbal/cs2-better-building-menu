@@ -665,15 +665,70 @@ Rejected:
 
 Residuals, not changed here:
 
-- A pack ticked in the rail with an asset armed that the toolbar's category does not hold disarms
-  it: `SetSelectedAssetPacks` (:592-606) finds no member of the category in the pack. The menu
-  stays open (`ContentToggleGuard`, as for the row's own toggles).
+- A Content write (a pack, Base game, Mods, Clear filters) while a card BBM armed is armed swaps
+  or disarms it: the setters (:592-664) start from the toolbar's `selectedAsset` binding, which a
+  BBM arm never updates (`Apply` writes it only with `updateTool`, :898-901), and re-arm the
+  category's closest or first item. The menu stays open (`ContentToggleGuard`, as for the row's
+  own toggles).
 - A partly packed DLC's pack-less assets answer only to the Base game toggle
   (`IsMatchingPack` :1125-1132), as in vanilla.
 - The Theme row has the same shape: it is drawn only where the selected category holds a themed
   asset, while a selected theme narrows the whole view. No vanilla menu is known where this bites.
-- With a pack and a DLC both ticked, arming a card only the DLC tick reaches drops the packs:
-  the game's `SelectAsset` keeps only the packs the armed asset matches (`FilterPacksByAsset`,
-  via `IsMatchingPack` :1111), and the DLC arm is ours, so it cannot see why the card is there.
-  Reachable before this change with a row pack and a rail DLC; holding the packs while such a card
-  is armed is a follow-up.
+
+## Packs kept while a card the pack rule cannot match is armed
+
+With a pack ticked and Base game unticked, arming a base-game card emptied the packs. BBM shows
+such a card beside a pack through its own DLC arm, which the game cannot see: tick Hotels and a
+pack-less DLC, arm a DLC card, and Hotels is gone though the player removed nothing (cm-cncl).
+Read live: Chicago Region Pack ticked, NA Residential Low armed through BBM, packs `[]`, and
+Zones went from the six Chicago members to all 148.
+
+Every frame a BBM-armed asset is armed, `ToolbarUISystem.OnUpdate` (:188-199) calls
+`SelectAsset`, because BBM arms through the ToolSystem and the toolbar's `selectedAsset` binding
+never catches up. `SelectAsset` keeps the packs only if `IsMatchingPack` (:1111-1155) passes the
+asset, and an asset with no `AssetPackElement` buffer passes only with Base game ticked;
+otherwise `FilterPacksByAsset` (:1454-1486) cuts the list to the real packs the asset carries,
+which for a base-game asset is none. It empties the game's own list in place, and
+`GetterValueBinding` compares by reference, so the UI hears of it only when the binding is
+resubscribed or replaced: the drop can surface late, but the game's state is wrong at once.
+
+`ArmedPackPin`: before arming, such a card gets an `AssetPackElement` naming itself. It is not a
+pack (no `AssetPackData`), and `IsMatchingPack` passes an asset whose buffer names no real pack
+(`return !flag2`), so the game keeps the packs. The marker is on the card BBM armed exactly while
+it is armed and the pin applies to the current selection: a frame stage reconciles it, and the
+rail drops it just before its own Content writes. A marker decided once and kept for the whole arm
+went wrong when the selection moved under it: untick the pack (the game re-arms the same card),
+tick Base game, and the marked card failed `IsMatchingPack` where an unmarked one passes, so the
+game swapped it. Releasing is always safe, since wherever the pin does not apply the unmarked card
+already keeps the packs. A load and `OnDestroy` take it back too. Only `ToolbarUISystem` reads the
+buffer in Game.dll. The indexer drops an entry naming the asset itself, so a reindex while armed
+still reads it as pack-less.
+
+- A self entry, not an empty buffer: an empty buffer is real game data (`AssetPackItem` can leave
+  one), so the indexer and the release could not tell it from ours.
+- Prevented, not held and restored: a held copy would leave the game at `[]`, so the next Base
+  game or Mods write would start from it, and writing the packs back while armed re-arms
+  something (the setters start from the stale binding).
+- Not for a mod asset: `IsModAsset` (:1092) reads an entry whose entity carries
+  `ModPrerequisiteData` as a mod pack, which a self entry on a mod asset is.
+- `ArmedPackPinTests` transcribes `IsMatchingPack` and the pack branch of `SelectAsset`, and checks
+  over every pack, toggle, mod and buffer combination that the pin applies exactly where a self
+  entry turns a drop into a keep. Re-read :1111-1155 after a game update: if the `!flag2` branch
+  changes, the marker stops matching and the drop comes back.
+
+Residuals:
+
+- A card in a real pack that is not ticked, shown only through a DLC tick, still rewrites the packs
+  to its own: a real pack sets `flag2`, and a self entry cannot undo that.
+- While marked, the card is not a base-game asset to the reads that only ask whether a buffer
+  exists. `FilterByPacks` (:1592-1636) leaves it out of the setters' re-arm pick
+  (`GetFirstUnlockedItem`, `GetClosestAssetInPacks`), which matters only for the game's own Pack
+  row, since the rail drops the marker before its writes. `GetAssetSourcesInCategory` (:1553)
+  stops counting it as base-game, and when an `Apply` that changes the category runs while it is
+  marked, a category whose only base-game card it is can lose the Base game button, and with one
+  pack the whole row (`BindPacks` :713-714), which BBM reads to decide what the rail offers. It
+  stays so until the next pack or category change.
+- With the gamepad, a Content write leaves the card armed (`updateTool` is false), and the game's
+  next `SelectAsset` can run before the frame stage puts the marker back.
+- Arms BBM did not make (the vanilla toolbar, the picker) follow the game's rule, as before.
+- A third-party mod reading `AssetPackElement` sees the self entry while the card is armed.

@@ -57,13 +57,17 @@ namespace BetterBuildingMenu.Domain
 		/// <param name="packs">Each AssetPackElement's entity index, and whether that pack carries
 		/// ModPrerequisiteData; null when the asset has no AssetPackElement buffer.</param>
 		/// <param name="hasModPrerequisite">Whether the asset itself carries ModPrerequisiteData.</param>
+		/// <param name="selfIndex">The asset's own entity index. A pack entry naming the asset is
+		/// <see cref="ArmedPackPin"/>'s marker, not a pack, and is left out; a buffer holding only
+		/// it reads as no buffer. A genuinely empty buffer stays one.</param>
 		/// <remarks>IsModAsset, and the second half is easy to get backwards: an asset carrying
 		/// ModPrerequisiteData is NOT a mod asset when one of its packs carries it too, so the pack
 		/// filter governs it, not the Mods toggle.</remarks>
 		public static VanillaAssetFacts From(
 			IEnumerable<(int Index, bool IsTheme)> requirements,
 			IReadOnlyList<(int Index, bool HasModPrerequisite)>? packs,
-			bool hasModPrerequisite)
+			bool hasModPrerequisite,
+			int? selfIndex = null)
 		{
 			var themeRequirements = new List<int>();
 
@@ -82,6 +86,11 @@ namespace BetterBuildingMenu.Domain
 			{
 				foreach (var (index, packHasModPrerequisite) in packs)
 				{
+					if (index == selfIndex)
+					{
+						continue;
+					}
+
 					packIndices.Add(index);
 
 					if (isModAsset && packHasModPrerequisite)
@@ -91,7 +100,10 @@ namespace BetterBuildingMenu.Domain
 				}
 			}
 
-			return new VanillaAssetFacts(themeRequirements, packIndices, packs is not null, isModAsset);
+			// Read while armed, the marker alone must not turn a base-game asset into one in no pack.
+			var hasPackBuffer = packs is not null && (packIndices.Count > 0 || packs.Count == 0);
+
+			return new VanillaAssetFacts(themeRequirements, packIndices, hasPackBuffer, isModAsset);
 		}
 	}
 

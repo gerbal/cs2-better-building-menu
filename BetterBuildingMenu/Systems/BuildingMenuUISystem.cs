@@ -317,7 +317,11 @@ namespace BetterBuildingMenu.Systems
 			CreateTrigger<string>("SetToolbarPackRow", SetToolbarPackRow);
 			// Fired by the UI just before the game's own Base game, Mods or pack toggle, which
 			// arms the open category's first asset when none is armed. See ContentToggleGuard.
-			CreateTrigger("GuardToolbarContentToggle", () => _contentToggleGuard.Arm(_toolSystem.activePrefab is not null));
+			CreateTrigger("GuardToolbarContentToggle", () =>
+			{
+				DropPackPinForContentWrite();
+				_contentToggleGuard.Arm(_toolSystem.activePrefab is not null);
+			});
 			CreateTrigger<int>("LoadMoreBuildingCatalog", LoadMoreBuildingCatalog);
 				CreateTrigger<string, string, string>("SetBuildingCatalogMetricRange", SetBuildingCatalogMetricRange);
 				CreateTrigger("ClearBuildingCatalogMetricRanges", ClearBuildingCatalogMetricRanges);
@@ -349,6 +353,7 @@ namespace BetterBuildingMenu.Systems
 			}
 
 			ReleaseMenuPin();
+			ReleasePackPin();
 
 			base.OnDestroy();
 		}
@@ -427,6 +432,7 @@ namespace BetterBuildingMenu.Systems
 				Mod.Log.Error(ex, $"Asset menu {stage} failed; it is skipped each frame it fails"));
 
 			frame.Add("content toggle", SettleContentToggle);
+			frame.Add("pack pin", ReconcilePackPin);
 			frame.Add("unlock marks", () => _unlockMarkPublisher.OnFrame(_indexer.Generation, ClearVanillaMenuHighlights));
 			frame.Add("catalog refresh", RefreshCatalogWhenDue);
 			frame.Add("extension menu", RefreshExtensionMenu);
