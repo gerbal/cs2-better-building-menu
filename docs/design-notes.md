@@ -694,11 +694,15 @@ resubscribed or replaced: the drop can surface late, but the game's state is wro
 
 `ArmedPackPin`: before arming, such a card gets an `AssetPackElement` naming itself. It is not a
 pack (no `AssetPackData`), and `IsMatchingPack` passes an asset whose buffer names no real pack
-(`return !flag2`), so the game keeps the packs. A frame stage takes it back once the card is no
-longer armed (not `OnPrefabChanged`, which can run inside another system's update, where removing
-a component is unsafe), and so do a load and `OnDestroy`. Only `ToolbarUISystem` reads the buffer
-in Game.dll, and every read filters on `AssetPackData` or compares entities. The indexer drops an
-entry naming the asset itself, so a reindex while armed still reads it as pack-less.
+(`return !flag2`), so the game keeps the packs. The marker is on the card BBM armed exactly while
+it is armed and the pin applies to the current selection: a frame stage reconciles it, and the
+rail drops it just before its own Content writes. A marker decided once and kept for the whole arm
+went wrong when the selection moved under it: untick the pack (the game re-arms the same card),
+tick Base game, and the marked card failed `IsMatchingPack` where an unmarked one passes, so the
+game swapped it. Releasing is always safe, since wherever the pin does not apply the unmarked card
+already keeps the packs. A load and `OnDestroy` take it back too. Only `ToolbarUISystem` reads the
+buffer in Game.dll. The indexer drops an entry naming the asset itself, so a reindex while armed
+still reads it as pack-less.
 
 - A self entry, not an empty buffer: an empty buffer is real game data (`AssetPackItem` can leave
   one), so the indexer and the release could not tell it from ours.
@@ -716,8 +720,15 @@ Residuals:
 
 - A card in a real pack that is not ticked, shown only through a DLC tick, still rewrites the packs
   to its own: a real pack sets `flag2`, and a self entry cannot undo that.
-- While marked, the card does not count as a base-game asset for the game's own lists
-  (`GetAssetSourcesInCategory`, `FilterByPacks` under Base game). Only vanilla's hidden menu and
-  its Pack row's Base game button read those, until the next rebind.
+- While marked, the card is not a base-game asset to the reads that only ask whether a buffer
+  exists. `FilterByPacks` (:1592-1636) leaves it out of the setters' re-arm pick
+  (`GetFirstUnlockedItem`, `GetClosestAssetInPacks`), which matters only for the game's own Pack
+  row, since the rail drops the marker before its writes. `GetAssetSourcesInCategory` (:1553)
+  stops counting it as base-game, and when an `Apply` that changes the category runs while it is
+  marked, a category whose only base-game card it is can lose the Base game button, and with one
+  pack the whole row (`BindPacks` :713-714), which BBM reads to decide what the rail offers. It
+  stays so until the next pack or category change.
+- With the gamepad, a Content write leaves the card armed (`updateTool` is false), and the game's
+  next `SelectAsset` can run before the frame stage puts the marker back.
 - Arms BBM did not make (the vanilla toolbar, the picker) follow the game's rule, as before.
 - A third-party mod reading `AssetPackElement` sees the self entry while the card is armed.

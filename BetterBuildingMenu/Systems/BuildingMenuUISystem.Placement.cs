@@ -33,7 +33,7 @@ namespace BetterBuildingMenu.Systems
 				// the open menu and leaves the toolbar there.
 				PinOpenMenu(id, prefabBase);
 				// Likewise before arming, so the game's first SelectAsset already finds the marker
-				// and keeps the ticked packs.
+				// and keeps the ticked packs (ArmedPackPin).
 				PinContentPacks(id, prefabBase);
 				_toolSystem.ActivatePrefabTool(prefabBase);
 				_ActivePrefabId.Value = id;

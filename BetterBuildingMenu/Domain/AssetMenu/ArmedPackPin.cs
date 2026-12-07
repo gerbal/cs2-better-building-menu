@@ -19,8 +19,9 @@ namespace BetterBuildingMenu.Domain
 	/// <para>So before arming, such a card is given an AssetPackElement naming itself. It is not a
 	/// pack (no AssetPackData), and IsMatchingPack passes an asset whose buffer names no real pack
 	/// (<c>return !flag2</c>), so the game keeps the packs. Taken back when the card is no longer
-	/// armed. Only ToolbarUISystem reads the buffer in Game.dll, and every read either filters on
-	/// AssetPackData or compares entities; the indexer ignores the entry by its identity.</para>
+	/// armed or the pin stops applying. Only ToolbarUISystem reads the buffer in Game.dll; the
+	/// indexer ignores the entry by its identity. See the design notes for what else the game
+	/// reads off it while it is there.</para>
 	/// <para>Not for a mod asset: IsModAsset (:1092) treats any entry whose entity carries
 	/// ModPrerequisiteData as a mod pack, and a self entry on a mod asset is exactly that, so it
 	/// would stop being a mod asset in the game's eyes.</para>

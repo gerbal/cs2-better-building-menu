@@ -13,33 +13,83 @@ using Unity.Entities;
 namespace BetterBuildingMenu.Systems
 {
 	/// <summary>Writes <see cref="ArmedPackPin"/> into the game's prefab data.</summary>
+	/// <remarks>
+	/// One invariant: the card BBM armed carries the marker exactly while it is still armed and
+	/// <see cref="ArmedPackPin.Applies"/> holds for the current selection. Set before arming, so the
+	/// game's first SelectAsset already finds it; reconciled every frame, because the selection can
+	/// move while the card stays armed (a Content write can re-arm the same card), and a marker left
+	/// where it no longer applies makes the game's rule refuse a card it would keep.
+	/// </remarks>
 	internal partial class BuildingMenuUISystem
 	{
-		// The asset carrying the marker; Null when none.
+		// The card BBM armed and may mark, while it is armed; Null when none.
+		private Entity _packPinCard = Entity.Null;
+		private int _packPinCardId;
+
+		// The card carrying the marker; Null when none.
 		private Entity _packPinned = Entity.Null;
 
-		/// <summary>
-		/// Before arming an asset: if arming it would make the game drop the ticked packs, gives it
-		/// a pack entry naming itself, so the game's pack rule passes it and the packs stay.
-		/// </summary>
+		/// <summary>Before arming an asset: takes the card on, and marks it if the pin applies.</summary>
 		private void PinContentPacks(int id, PrefabBase prefab)
 		{
 			ReleasePackPin();
+			_packPinCard = _prefabSystem.TryGetEntity(prefab, out var entity) ? entity : Entity.Null;
+			_packPinCardId = id;
+			ApplyPackPin();
+		}
 
-			var entry = _indexer.Index.Get(id);
+		/// <summary>
+		/// Just before a Content write from the rail: the game's setters judge the armed card by its
+		/// pack buffer too, and the marker was made for the selection being replaced. The frame
+		/// stage puts it back if the card is still armed and the pin still applies.
+		/// </summary>
+		private void DropPackPinForContentWrite() => ReleasePackPin();
 
-			if (entry is null
-				|| !ArmedPackPin.Applies(entry.VanillaFacts, _toolbarSelection)
-				|| !_prefabSystem.TryGetEntity(prefab, out var entity)
-				// The index is a snapshot; the entity is what the game reads.
-				|| EntityManager.HasBuffer<AssetPackElement>(entity)
-				|| EntityManager.HasComponent<ModPrerequisiteData>(entity))
+		/// <summary>
+		/// A frame stage: lets the card go once it is no longer armed, and otherwise keeps the
+		/// marker in step with the selection.
+		/// </summary>
+		private void ReconcilePackPin()
+		{
+			if (_packPinCard == Entity.Null)
 			{
 				return;
 			}
 
-			EntityManager.AddBuffer<AssetPackElement>(entity).Add(new AssetPackElement { m_Pack = entity });
-			_packPinned = entity;
+			if (_toolSystem.activePrefab is { } armed
+				&& _prefabSystem.TryGetEntity(armed, out var entity)
+				&& entity == _packPinCard)
+			{
+				ApplyPackPin();
+				return;
+			}
+
+			ReleasePackPin();
+			_packPinCard = Entity.Null;
+			_packPinCardId = 0;
+		}
+
+		/// <summary>Marks the card if the pin applies to the current selection, and unmarks it if not.</summary>
+		private void ApplyPackPin()
+		{
+			var applies = _packPinCard != Entity.Null
+				&& _indexer.Index.Get(_packPinCardId) is { } entry
+				&& ArmedPackPin.Applies(entry.VanillaFacts, _toolbarSelection);
+
+			if (!applies)
+			{
+				ReleasePackPin();
+				return;
+			}
+
+			if (_packPinned == Entity.Null
+				// The index is a snapshot; the entity is what the game reads.
+				&& !EntityManager.HasBuffer<AssetPackElement>(_packPinCard)
+				&& !EntityManager.HasComponent<ModPrerequisiteData>(_packPinCard))
+			{
+				EntityManager.AddBuffer<AssetPackElement>(_packPinCard).Add(new AssetPackElement { m_Pack = _packPinCard });
+				_packPinned = _packPinCard;
+			}
 		}
 
 		/// <summary>Prefab entities outlive a load, so a marker must not cross one.</summary>
@@ -47,29 +97,8 @@ namespace BetterBuildingMenu.Systems
 		{
 			base.OnGamePreload(purpose, mode);
 			ReleasePackPin();
-		}
-
-		/// <summary>
-		/// A frame stage: takes the marker back once its asset is no longer the armed one.
-		/// </summary>
-		/// <remarks>Here and not in OnPrefabChanged, which a tool setter can raise from inside another
-		/// system's update, where removing a component (a structural change) is not safe. A marker
-		/// left on a disarmed asset for a frame does nothing: the game looks only at the armed one.</remarks>
-		private void ReleasePackPinUnlessArmed()
-		{
-			if (_packPinned == Entity.Null)
-			{
-				return;
-			}
-
-			if (_toolSystem.activePrefab is { } armed
-				&& _prefabSystem.TryGetEntity(armed, out var entity)
-				&& entity == _packPinned)
-			{
-				return;
-			}
-
-			ReleasePackPin();
+			_packPinCard = Entity.Null;
+			_packPinCardId = 0;
 		}
 
 		/// <summary>Removes the marker, and only if the buffer is still just the marker.</summary>

@@ -145,6 +145,36 @@ namespace BetterBuildingMenu.Tests
 			Assert.Equal(new[] { Chicago }, PacksAfterArming(false, new[] { new PackEntry(Self, false, false) }, new[] { Chicago }, false, false));
 
 		[Fact]
+		public void AMarkerLeftWhereThePinNoLongerAppliesMakesTheGameWorse()
+		{
+			// Review of the first cut: the marker was decided once, when the card was armed. Untick the
+			// pack (the game re-arms the same card) and tick Base game, and the marked card fails the
+			// rule an unmarked one passes, so the game swapped it for another.
+			var marked = new[] { new PackEntry(Self, false, false) };
+
+			Assert.True(IsMatchingPack(false, null, System.Array.Empty<int>(), vanilla: true, mods: false));
+			Assert.False(IsMatchingPack(false, marked, System.Array.Empty<int>(), vanilla: true, mods: false));
+		}
+
+		[Fact]
+		public void ReleasingWhereThePinDoesNotApplyNeverBringsBackADrop()
+		{
+			// Why the marker may follow Applies every frame: wherever it does not apply, the
+			// unmarked card already keeps the packs.
+			foreach (var packs in new[] { System.Array.Empty<int>(), new[] { Chicago }, new[] { Chicago, Hotels } })
+			foreach (var vanilla in new[] { false, true })
+			foreach (var mods in new[] { false, true })
+			{
+				var selection = new VanillaToolbarSelection(null, packs, vanilla, mods);
+
+				if (!ArmedPackPin.Applies(PackLess(), selection))
+				{
+					Assert.Equal(packs, PacksAfterArming(false, null, packs, vanilla, mods));
+				}
+			}
+		}
+
+		[Fact]
 		public void ThePinAppliesExactlyWhereItTurnsADropIntoAKeep()
 		{
 			var buffers = new (string Name, PackEntry[]? Entries)[]
