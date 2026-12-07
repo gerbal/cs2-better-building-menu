@@ -114,13 +114,27 @@ namespace BetterBuildingMenu.Tests
 		[Fact]
 		public void LeavesTheCardWhereTheToggleKeptIt()
 		{
-			// The gamepad, or a binding that already named the card.
+			// Off the gamepad the setter armed what the game's own rule kept: the binding named the card.
 			var guard = new ContentToggleGuard();
 			guard.Arm(hadPrefab: true, armedCard: Card);
 			var asked = false;
 
 			Assert.Equal(ContentToggleOutcome.Nothing, guard.Settle(armedNow: Card, _ => asked = true));
 			Assert.False(asked);
+		}
+
+		[Fact]
+		public void JudgesTheCardTheGamepadLeftArmed()
+		{
+			// With the gamepad the setters leave the tool alone (updateTool is false), so the card
+			// still being armed says nothing about whether the new selection keeps it: one the rail
+			// no longer shows would stay armed and hidden.
+			var guard = new ContentToggleGuard();
+			guard.Arm(hadPrefab: true, armedCard: Card);
+			Assert.Equal(ContentToggleOutcome.Disarm, guard.Settle(armedNow: Card, Drops, toolLeftAlone: true));
+
+			guard.Arm(hadPrefab: true, armedCard: Card);
+			Assert.Equal(ContentToggleOutcome.Nothing, guard.Settle(armedNow: Card, Keeps, toolLeftAlone: true));
 		}
 
 		[Fact]
@@ -174,6 +188,20 @@ namespace BetterBuildingMenu.Tests
 			// packs to its own, undoing the tick the player just made.
 			Assert.False(ContentToggleGuard.KeepsCard(true, InPack(Hotels), After(packs: Chicago)));
 			Assert.False(ContentToggleGuard.KeepsCard(true, ModAsset(), After(packs: Chicago)));
+			Assert.False(ContentToggleGuard.KeepsCard(true, InPack(Hotels), After(mods: true)));
+		}
+
+		[Fact]
+		public void KeepsACardWhoseArmingWouldLeaveThePacksAsTheyAre()
+		{
+			// A pack-less card shown through a DLC tick, then Mods ticked: the game's rule fails it, but
+			// SelectAsset only cuts the packs to the card's own, which are none, as they already are,
+			// and leaves both toggles alone. Arming it changes nothing the player ticked.
+			Assert.True(ContentToggleGuard.KeepsCard(true, PackLess(), After(mods: true)));
+			Assert.True(ContentToggleGuard.KeepsCard(true, ModAsset(), After(vanilla: true)));
+			// Only the packs the game can select count: an entry that is no pack is cut away too.
+			Assert.True(ContentToggleGuard.KeepsCard(true, InPack(Hotels), After(mods: true), isPack: index => index != Hotels));
+			Assert.False(ContentToggleGuard.KeepsCard(true, InPack(Hotels), After(mods: true), isPack: index => index == Hotels));
 		}
 	}
 }

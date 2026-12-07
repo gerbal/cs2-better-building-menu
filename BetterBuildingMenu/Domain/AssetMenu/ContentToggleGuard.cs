@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace BetterBuildingMenu.Domain
 {
@@ -62,8 +63,11 @@ namespace BetterBuildingMenu.Domain
 		/// <summary>Ends the guard, once the toggle has run.</summary>
 		/// <param name="armedNow">The prefab entity index armed now; 0 when none.</param>
 		/// <param name="keepsCard">Whether <see cref="Card"/> should stay armed under the selection
-		/// the toggle made; asked only when the toggle took it away. If not, nothing stays armed.</param>
-		public ContentToggleOutcome Settle(int armedNow, Func<int, bool> keepsCard)
+		/// the toggle made; asked when the toggle took it away, or left the tool alone. If not,
+		/// nothing stays armed.</param>
+		/// <param name="toolLeftAlone">The setters ran without touching the tool, as with the gamepad
+		/// (<c>updateTool</c> is false): the card still armed is then no verdict on it.</param>
+		public ContentToggleOutcome Settle(int armedNow, Func<int, bool> keepsCard, bool toolLeftAlone = false)
 		{
 			if (!_armed)
 			{
@@ -79,11 +83,15 @@ namespace BetterBuildingMenu.Domain
 			}
 
 			// An asset vanilla's own UI armed: the binding names it, so the game judged it as vanilla
-			// does. The gamepad leaves the tool alone (updateTool is false), and a binding that
-			// already named the card keeps it: either way nothing was taken.
-			if (card == 0 || armedNow == card)
+			// does. Off the gamepad, the card still armed is one the game's own rule kept.
+			if (card == 0 || (armedNow == card && !toolLeftAlone))
 			{
 				return ContentToggleOutcome.Nothing;
+			}
+
+			if (armedNow == card)
+			{
+				return keepsCard(card) ? ContentToggleOutcome.Nothing : ContentToggleOutcome.Disarm;
 			}
 
 			return keepsCard(card) ? ContentToggleOutcome.Rearm : ContentToggleOutcome.Disarm;
@@ -95,12 +103,39 @@ namespace BetterBuildingMenu.Domain
 		/// <remarks>
 		/// Only where the rail still shows it, and only where arming it keeps the packs: a re-arm runs
 		/// the game's <c>SelectAsset</c>, which cuts the packs to the asset's own unless
-		/// <c>IsMatchingPack</c> passes it or <see cref="ArmedPackPin"/> marks it. A card shown only
-		/// through a DLC tick but sitting in a real pack that is not ticked fails both, and arming it
-		/// would undo the tick the player just made, so it goes and nothing stays armed.
+		/// <c>IsMatchingPack</c> passes it or <see cref="ArmedPackPin"/> marks it, and a cut to what is
+		/// already ticked changes nothing. A card shown only through a DLC tick but sitting in a real
+		/// pack that is not ticked fails all three, and arming it would undo the tick the player just
+		/// made, so it goes and nothing stays armed.
 		/// </remarks>
 		/// <param name="shownAfter">Whether the Content axis shows the card under <paramref name="after"/>.</param>
-		public static bool KeepsCard(bool shownAfter, VanillaAssetFacts card, VanillaToolbarSelection after) =>
-			shownAfter && (VanillaToolbarFilter.PassesPacks(card, after) || ArmedPackPin.Applies(card, after));
+		/// <param name="isPack">Whether an entity index is a pack the game's selection can hold (carries
+		/// <c>AssetPackData</c>); null counts every entry, as <see cref="AssetPackReach"/> does without a directory.</param>
+		public static bool KeepsCard(
+			bool shownAfter,
+			VanillaAssetFacts card,
+			VanillaToolbarSelection after,
+			Func<int, bool>? isPack = null) =>
+			shownAfter
+			&& (VanillaToolbarFilter.PassesPacks(card, after)
+				|| ArmedPackPin.Applies(card, after)
+				|| CutLeavesPacks(card, after.SelectedPacks, isPack));
+
+		/// <summary>Whether <c>FilterPacksByAsset</c>, which selects every real pack the card carries,
+		/// would leave exactly the packs already selected.</summary>
+		private static bool CutLeavesPacks(VanillaAssetFacts card, IReadOnlyList<int> selected, Func<int, bool>? isPack)
+		{
+			var own = new HashSet<int>();
+
+			foreach (var pack in card.AssetPacks)
+			{
+				if (isPack is null || isPack(pack))
+				{
+					own.Add(pack);
+				}
+			}
+
+			return own.SetEquals(selected);
+		}
 	}
 }

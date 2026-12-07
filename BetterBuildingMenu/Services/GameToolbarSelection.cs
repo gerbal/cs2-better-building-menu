@@ -6,6 +6,7 @@ using Colossal.UI.Binding;
 using Game.Prefabs;
 using Game.UI.InGame;
 
+using System.Collections.Generic;
 using System.Reflection;
 
 using Unity.Entities;
@@ -35,6 +36,22 @@ namespace BetterBuildingMenu.Services
 			"m_SelectedAssetBinding",
 			BindingFlags.NonPublic | BindingFlags.Instance);
 
+		internal static readonly FieldInfo? SelectedPacksField = typeof(ToolbarUISystem).GetField(
+			"m_SelectedAssetPacks",
+			BindingFlags.NonPublic | BindingFlags.Instance);
+
+		internal static readonly FieldInfo? SelectedPacksBindingField = typeof(ToolbarUISystem).GetField(
+			"m_SelectedAssetPacksBinding",
+			BindingFlags.NonPublic | BindingFlags.Instance);
+
+		internal static readonly FieldInfo? SelectedThemesField = typeof(ToolbarUISystem).GetField(
+			"m_SelectedThemes",
+			BindingFlags.NonPublic | BindingFlags.Instance);
+
+		internal static readonly FieldInfo? SelectedThemesBindingField = typeof(ToolbarUISystem).GetField(
+			"m_SelectedThemesBinding",
+			BindingFlags.NonPublic | BindingFlags.Instance);
+
 		private readonly ToolbarUISystem _toolbar;
 		private readonly EntityManager _entityManager;
 		private readonly LogOnce _warnings = new();
@@ -62,8 +79,40 @@ namespace BetterBuildingMenu.Services
 				return false;
 			}
 
+			var packs = Read(SelectedPacksField);
+			var themes = Read(SelectedThemesField);
+
 			SelectAssetMethod.Invoke(_toolbar, new object[] { asset, true });
+
+			PushIfRewrittenInPlace(packs, SelectedPacksField, SelectedPacksBindingField);
+			PushIfRewrittenInPlace(themes, SelectedThemesField, SelectedThemesBindingField);
 			return true;
+		}
+
+		private (List<Entity>? List, Entity[] Contents) Read(FieldInfo? field) =>
+			field?.GetValue(_toolbar) is List<Entity> list ? (list, list.ToArray()) : (null, System.Array.Empty<Entity>());
+
+		/// <summary>Pushes a selection SelectAsset rewrote in place, which its binding never would.</summary>
+		/// <remarks>Where the asset fails the selection, SelectAsset cuts it to the asset's own packs and
+		/// themes (FilterPacksByAsset, FilterThemesByAsset) by editing the game's list, and the binding,
+		/// comparing by reference, sees no change: the game's row, the rail and the catalog kept the
+		/// selection the game no longer has.</remarks>
+		private void PushIfRewrittenInPlace((List<Entity>? List, Entity[] Contents) before, FieldInfo? field, FieldInfo? bindingField)
+		{
+			if (field?.GetValue(_toolbar) is not List<Entity> after
+				|| !InPlaceRewrite.Happened(before.List, before.Contents, after, after))
+			{
+				return;
+			}
+
+			if (bindingField?.GetValue(_toolbar) is GetterValueBinding<List<Entity>> binding)
+			{
+				binding.TriggerUpdate();
+			}
+			else
+			{
+				Warn(bindingField?.Name ?? field.Name + "Binding");
+			}
 		}
 
 		/// <summary>Leaves the toolbar with nothing selected, where BBM has disarmed.</summary>
@@ -91,7 +140,7 @@ namespace BetterBuildingMenu.Services
 		{
 			if (_warnings.IsFirst(member))
 			{
-				Mod.Log.Warn($"[ARM] ToolbarUISystem.{member} is missing; the game's own Theme, Pack, Base game and Mods buttons can swap a card BBM armed");
+				Mod.Log.Warn($"[ARM] ToolbarUISystem.{member} is missing; the game's own Theme, Pack, Base game and Mods buttons can swap a card BBM armed, or the rail miss a selection the game rewrote");
 			}
 		}
 	}

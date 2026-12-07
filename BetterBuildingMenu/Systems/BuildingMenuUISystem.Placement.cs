@@ -1,6 +1,7 @@
 ﻿using BetterBuildingMenu.Domain;
 using BetterBuildingMenu.Services;
 using BetterBuildingMenu.Utilities;
+using Game.Input;
 using Game.Prefabs;
 using Game.Tools;
 
@@ -98,7 +99,10 @@ namespace BetterBuildingMenu.Systems
 				? entity.Index
 				: 0;
 
-			switch (_contentToggleGuard.Settle(armedNow, KeepsCardAfterContentWrite))
+			// The setters leave the tool alone with the gamepad, as they decide it themselves.
+			var toolLeftAlone = InputManager.instance?.activeControlScheme == InputManager.ControlScheme.Gamepad;
+
+			switch (_contentToggleGuard.Settle(armedNow, KeepsCardAfterContentWrite, toolLeftAlone))
 			{
 				case ContentToggleOutcome.Disarm:
 					settingPrefab = true;
@@ -164,7 +168,9 @@ namespace BetterBuildingMenu.Systems
 			&& ContentToggleGuard.KeepsCard(
 				BuildingCatalogAdapter.ContentHalfVisible(entry, _toolbarSelection, _assetMenu.Query.DlcIds),
 				entry.VanillaFacts,
-				_toolbarSelection);
+				_toolbarSelection,
+				// The packs the game's selection can hold, as its m_AssetPackQuery reads them.
+				_assetPackDirectory is { } packs ? packs.ContainsKey : null);
 
 		private void OnToolChanged(ToolBaseSystem tool)
 		{

@@ -200,12 +200,13 @@ namespace BetterBuildingMenu.Systems
 		private void GuardToolbarContentToggle(string packs, bool vanillaSelected, bool modsSelected)
 		{
 			_contentToggleGuard.Arm(_toolSystem.activePrefab is not null, ArmedPackPinCardId());
+			// Before the selection, whose catalog refresh can throw: the marker must be off for the write.
+			ReleasePackPin();
 			SetVanillaToolbarSelection(new VanillaToolbarSelection(
 				_toolbarSelection.SelectedThemes,
 				ParseEntityIndices(packs),
 				vanillaSelected,
 				modsSelected));
-			ReleasePackPin();
 		}
 
 		/// <summary>

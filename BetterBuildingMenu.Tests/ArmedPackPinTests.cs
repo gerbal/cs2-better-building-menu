@@ -213,6 +213,42 @@ namespace BetterBuildingMenu.Tests
 		}
 
 		[Fact]
+		public void ACardIsPutBackWhereverArmingItCostsNoPacks()
+		{
+			// A pack-less card shown through a DLC tick, then Mods ticked: the game's rule fails it, but
+			// cutting the packs to the card's own leaves them as they were, so dropping it took a card
+			// the rail still shows for nothing. The empty buffer is left out: the rail's own rule hides
+			// it under a ticked pack, where only IsMatchingPack's !flag2 branch passes it.
+			var buffers = new (string Name, PackEntry[]? Entries)[]
+			{
+				("none", null),
+				("other pack", new[] { new PackEntry(Hotels, true, false) }),
+				("ticked pack", new[] { new PackEntry(Chicago, true, false) }),
+			};
+
+			foreach (var packs in new[] { System.Array.Empty<int>(), new[] { Chicago } })
+			foreach (var vanilla in new[] { false, true })
+			foreach (var mods in new[] { false, true })
+			foreach (var modAsset in new[] { false, true })
+			foreach (var (name, entries) in buffers)
+			{
+				var facts = VanillaAssetFacts.From(
+					NoRequirements,
+					entries?.Select(entry => (entry.Pack, entry.HasModPrerequisite)).ToArray(),
+					modAsset);
+				var selection = new VanillaToolbarSelection(null, packs, vanilla, mods);
+				var marked = ArmedPackPin.Applies(facts, selection) ? new[] { new PackEntry(Self, false, modAsset) } : entries;
+
+				if (PacksAfterArming(modAsset, marked, packs, vanilla, mods).SequenceEqual(packs))
+				{
+					Assert.True(
+						ContentToggleGuard.KeepsCard(shownAfter: true, facts, selection),
+						$"packs={packs.Length} vanilla={vanilla} mods={mods} mod={modAsset} buffer={name}");
+				}
+			}
+		}
+
+		[Fact]
 		public void ThePinAppliesExactlyWhereItTurnsADropIntoAKeep()
 		{
 			var buffers = new (string Name, PackEntry[]? Entries)[]
