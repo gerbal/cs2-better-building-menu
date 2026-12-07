@@ -51,17 +51,24 @@ namespace BetterBuildingMenu.Tests
 		private static AssetPackReach ReachOf(int[] row, params (int Index, int Version, string Label)[] packs) =>
 			new(packs.ToDictionary(pack => pack.Index, pack => new AssetPackChoice(pack.Index, pack.Version, pack.Label)), row);
 
+		/// <summary>The packs of <see cref="Reach"/>, with the game's row listing 4211 and the toolbar
+		/// category holding base-game and mod assets as given: the row then draws those toggles.</summary>
+		private static AssetPackReach RowWith(bool vanilla, bool mods) =>
+			new(Reach().Directory, new[] { 4211 }, categoryHasVanillaAssets: vanilla, categoryHasModAssets: mods);
+
 		private static BuildingCatalogFacetGroup? Group(
 			BuildingCatalogEntry[] entries,
 			AssetPackReach? packs = null,
 			int[]? selectedPacks = null,
 			BuildingCatalogQuery? query = null,
-			bool vanillaSelected = false) =>
+			bool vanillaSelected = false,
+			bool modsSelected = false) =>
 			CatalogFacets
 				.BuildFacetState(
 					entries,
 					query ?? new BuildingCatalogQuery(),
 					vanillaSelected: vanillaSelected,
+					modsSelected: modsSelected,
 					packs: packs,
 					selectedPacks: selectedPacks)
 				.Groups
@@ -104,10 +111,58 @@ namespace BetterBuildingMenu.Tests
 		[Fact]
 		public void OnlyWhatTheRowShowsTickedDoesNotNarrow()
 		{
-			// Nothing ticked, or only Base game or Mods, which the game's row shows lit.
+			// Nothing ticked, or only Base game or Mods where the game's row draws them, lit.
+			var vanilla = Base with { Id = 1, PrefabName = "V", DlcId = BaseGameId };
+			var mod = Base with { Id = 2, PrefabName = "M", IsModAsset = true };
+
 			Assert.False(Assert.IsType<BuildingCatalogFacetGroup>(Group(new[] { SanFrancisco, Landmarks })).Narrowing);
 			Assert.False(Assert.IsType<BuildingCatalogFacetGroup>(
-				Group(new[] { Base with { Id = 1, PrefabName = "V", DlcId = BaseGameId }, SanFrancisco }, vanillaSelected: true)).Narrowing);
+				Group(new[] { vanilla, mod, SanFrancisco }, RowWith(vanilla: true, mods: true), vanillaSelected: true)).Narrowing);
+			Assert.False(Assert.IsType<BuildingCatalogFacetGroup>(
+				Group(new[] { vanilla, mod, SanFrancisco }, RowWith(vanilla: true, mods: true), vanillaSelected: true, modsSelected: true)).Narrowing);
+		}
+
+		[Fact]
+		public void TheRowDrawsAToggleOnlyBesideAPackAndOnlyWhereTheCategoryHasSuchAssets()
+		{
+			// mouse-tool-options renders the whole row only while assetPacks is non-empty, and the
+			// Base game and Mods buttons only under hasVanillaAssets and hasModAssets.
+			var directory = Reach().Directory;
+
+			Assert.False(new AssetPackReach(directory, null, true, true).DrawsVanilla);
+			Assert.False(new AssetPackReach(directory, null, true, true).DrawsMods);
+			Assert.True(new AssetPackReach(directory, new[] { 4211 }, true, false).DrawsVanilla);
+			Assert.False(new AssetPackReach(directory, new[] { 4211 }, true, false).DrawsMods);
+			Assert.False(new AssetPackReach(directory, new[] { 4211 }, false, true).DrawsVanilla);
+			Assert.True(new AssetPackReach(directory, new[] { 4211 }, false, true).DrawsMods);
+			Assert.False(AssetPackReach.None.DrawsVanilla);
+		}
+
+		[Fact]
+		public void ABaseGameOrModsTickTheRowDoesNotDrawNarrows()
+		{
+			// The rail offers Base game and Mods wherever the menu has such assets; the game's row
+			// draws each only beside a pack, and only where the toolbar CATEGORY has such assets
+			// (BindPacks, GetAssetSourcesInCategory). Ticked where the row does not draw it, the
+			// rail's badge and the chip are the only place the player can see it narrowing.
+			var vanilla = Base with { Id = 1, PrefabName = "V", DlcId = BaseGameId };
+			var mod = Base with { Id = 2, PrefabName = "M", IsModAsset = true };
+			var entries = new[] { vanilla, mod, SanFrancisco };
+
+			// A category with no pack: the row draws nothing at all.
+			Assert.True(Assert.IsType<BuildingCatalogFacetGroup>(
+				Group(entries, new AssetPackReach(Reach().Directory, null, categoryHasVanillaAssets: true, categoryHasModAssets: true), modsSelected: true)).Narrowing);
+			Assert.True(Assert.IsType<BuildingCatalogFacetGroup>(
+				Group(entries, Reach(), vanillaSelected: true)).Narrowing);
+
+			// A row with packs, in a category with no mod assets: no Mods toggle in it.
+			Assert.True(Assert.IsType<BuildingCatalogFacetGroup>(
+				Group(entries, RowWith(vanilla: true, mods: false), modsSelected: true)).Narrowing);
+			// Base game drawn, Mods not: the pair still narrows, through the toggle not drawn.
+			Assert.True(Assert.IsType<BuildingCatalogFacetGroup>(
+				Group(entries, RowWith(vanilla: true, mods: false), vanillaSelected: true, modsSelected: true)).Narrowing);
+			Assert.True(Assert.IsType<BuildingCatalogFacetGroup>(
+				Group(entries, RowWith(vanilla: false, mods: true), vanillaSelected: true)).Narrowing);
 		}
 
 		[Fact]

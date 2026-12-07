@@ -123,7 +123,7 @@ namespace BetterBuildingMenu.Systems
 			}
 		}
 
-		/// <summary>The pack directory and the game's Pack row as last reported, for the rail's Content options.</summary>
+		/// <summary>The pack directory and the game's Pack row as last reported, for the rail's Content options and marks.</summary>
 		/// <remarks>
 		/// The directory is every AssetPackData prefab, read through the same query as the game's
 		/// m_AssetPackQuery (ToolbarUISystem :146), with the live entity version the game's selection
@@ -154,7 +154,7 @@ namespace BetterBuildingMenu.Systems
 				_assetPackDirectoryContent = content;
 			}
 
-			return new AssetPackReach(_assetPackDirectory, _toolbarPackRow);
+			return new AssetPackReach(_assetPackDirectory, _toolbarPackRow, _toolbarCategoryHasVanilla, _toolbarCategoryHasMods);
 		}
 
 		/// <summary>Publishes the milestone names the UI labels locked assets with.</summary>

@@ -110,6 +110,10 @@ export const SelectedAssetPacks$ = bindValue<ToolbarEntity[]>("toolbar", "select
 // The packs the game's Pack row lists: the toolbar CATEGORY's (ToolbarUISystem.BindPacks),
 // not the menu's. Forwarded so the rail offers only the packs this row cannot reach.
 export const AssetPackRow$ = bindValue<{ entity: ToolbarEntity }[]>("toolbar", "assetPacks", []);
+// Whether that category holds base-game and mod assets: the row draws its Base game and Mods
+// toggles only beside a pack and only where these hold, and the rail marks a tick it does not draw.
+export const CategoryHasVanillaAssets$ = bindValue<boolean>("toolbar", "hasVanillaAssets", false);
+export const CategoryHasModAssets$ = bindValue<boolean>("toolbar", "hasModAssets", false);
 export const VanillaSelected$ = bindValue<boolean>("toolbar", "vanillaSelected", false);
 export const ModsSelected$ = bindValue<boolean>("toolbar", "modsSelected", false);
 // Upstream Find It's panel, when that mod is installed; the fallback covers its

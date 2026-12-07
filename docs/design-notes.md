@@ -647,7 +647,10 @@ How it works:
   assets the view hides.
 - The group reports `Narrowing` when a pack or a DLC is ticked in it: the game's row draws
   neither, so the rail's badge and the chips are the only place the player sees what narrows the
-  view. Base game or Mods alone stay unmarked, because the row shows them lit. While Content
+  view. Base game or Mods alone stay unmarked only where the row draws them lit, and it draws each
+  only beside a pack and only where the toolbar category holds such assets (`hasVanillaAssets`,
+  `hasModAssets`). The rail offers both wherever the whole menu does, so a tick on a category
+  with no pack, or none of that kind, narrows as a pack tick does. While Content
   narrows, Clear filters also resets the game's packs and both toggles, guarded as any Content
   toggle is, or it would leave a pack chip standing.
 - A row change redraws only an open menu. The watcher forwards the row from every vanilla

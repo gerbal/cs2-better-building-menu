@@ -30,6 +30,10 @@ namespace BetterBuildingMenu.Systems
 		// offers the menu's other packs; see AssetPackReach. Not part of the selection: it decides
 		// which options the rail offers, never which rows a menu projects.
 		private int[] _toolbarPackRow = Array.Empty<int>();
+		// The toolbar's hasVanillaAssets and hasModAssets for that category, sent with the row: the
+		// row draws its Base game and Mods toggles only where these hold. See AssetPackReach.DrawsVanilla.
+		private bool _toolbarCategoryHasVanilla;
+		private bool _toolbarCategoryHasMods;
 		// Every AssetPackData prefab, the same query as the game's m_AssetPackQuery (:146), and the
 		// directory read from it, rebuilt when the index's content moves. See CurrentPackReach.
 		private Unity.Entities.EntityQuery _assetPackQuery;
@@ -314,10 +318,11 @@ namespace BetterBuildingMenu.Systems
 			// arrive comma-joined, because this bridge is happier with flat primitives.
 			CreateTrigger<string, string, bool, bool>("SetVanillaToolbarSelection", SetVanillaToolbarSelection);
 			// The packs the game's Pack row lists, the toolbar.assetPacks binding's entity indices,
-			// comma-joined. Its own trigger rather than a fifth argument above: the row changes
-			// which Content options the rail offers, not what the selection filters. ToolbarUISystem's
-			// fields are private, so its binding is the route here too.
-			CreateTrigger<string>("SetToolbarPackRow", SetToolbarPackRow);
+			// comma-joined, with the category's hasVanillaAssets and hasModAssets. Its own trigger
+			// rather than more arguments above: the row changes which Content options the rail offers
+			// and marks, not what the selection filters. ToolbarUISystem's fields are private, so its
+			// bindings are the route here too.
+			CreateTrigger<string, bool, bool>("SetToolbarPackRow", SetToolbarPackRow);
 			// Fired by the UI around the game's own Base game, Mods or pack toggle, in one handler:
 			// the guard just before, with the packs and toggles the write will leave, and the settle
 			// just after. The toggle re-arms from a binding a BBM arm never updates. See

@@ -25,11 +25,19 @@ namespace BetterBuildingMenu.Domain
 
 		/// <param name="directory">Every pack the game can list, by entity index; null for none known.</param>
 		/// <param name="row">The entity indices the game's Pack row lists now.</param>
-		public AssetPackReach(IReadOnlyDictionary<int, AssetPackChoice>? directory, IEnumerable<int>? row)
+		/// <param name="categoryHasVanillaAssets">The toolbar's <c>hasVanillaAssets</c>: the category holds base-game assets.</param>
+		/// <param name="categoryHasModAssets">The toolbar's <c>hasModAssets</c>: the category holds mod assets.</param>
+		public AssetPackReach(
+			IReadOnlyDictionary<int, AssetPackChoice>? directory,
+			IEnumerable<int>? row,
+			bool categoryHasVanillaAssets = false,
+			bool categoryHasModAssets = false)
 		{
 			HasDirectory = directory is not null;
 			Directory = directory ?? new Dictionary<int, AssetPackChoice>();
 			_row = row is null ? new HashSet<int>() : new HashSet<int>(row);
+			DrawsVanilla = _row.Count > 0 && categoryHasVanillaAssets;
+			DrawsMods = _row.Count > 0 && categoryHasModAssets;
 		}
 
 		/// <summary>No directory: no pack is offered, and any pack an asset carries speaks for its DLC.</summary>
@@ -48,6 +56,16 @@ namespace BetterBuildingMenu.Domain
 
 		/// <summary>Whether the game's Pack row lists this pack now.</summary>
 		public bool InRow(int index) => _row.Contains(index);
+
+		/// <summary>Whether the game's row draws its Base game toggle, so a tick on it shows there.</summary>
+		/// <remarks>
+		/// The row draws nothing without a pack, and the toggle only where the category holds
+		/// such assets; the rail offers Base game wherever the whole menu does.
+		/// </remarks>
+		public bool DrawsVanilla { get; }
+
+		/// <summary>Whether the game's row draws its Mods toggle; the same rule as <see cref="DrawsVanilla"/>.</summary>
+		public bool DrawsMods { get; }
 
 		/// <summary>
 		/// Whether an asset carrying this pack is reachable through a pack: by the row, or by the rail.

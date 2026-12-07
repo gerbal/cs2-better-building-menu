@@ -76,10 +76,10 @@ describe("Carrying the vanilla toolbar row to the backend", () => {
     assert.equal(packRowKey([]), "");
   });
 
-  it("sends the Pack row as one comma-joined string", () => {
-    const command = setToolbarPackRowCommand("4211,7");
+  it("sends the Pack row as one comma-joined string, with the category's Base game and Mods flags", () => {
+    const command = setToolbarPackRowCommand("4211,7", true, false);
 
     assert.equal(command.method, "SetToolbarPackRow");
-    assert.deepEqual([...command.args], ["4211,7"]);
+    assert.deepEqual([...command.args], ["4211,7", true, false]);
   });
 });
