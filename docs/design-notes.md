@@ -824,8 +824,8 @@ what the toolbar's unlock path (`OnUpdate` :205-216) re-arms when nothing is arm
   raises no event at all (`ZoneToolSystem.TrySetPrefab` only sets its field, and the tool is
   unchanged), so the grid kept lighting a zone the game had replaced.
 - An asset BBM did not arm no longer closes the menu when it belongs to the toolbar menu BBM
-  stands for (`MenuRouting.ForeignArmLeavesMenu`): the toolbar keeps that menu, as vanilla's grid
-  does. Before, the game's Base game button in Parks, which arms the category's first park where
+  stands for (`MenuRouting.ForeignArmLeavesMenu`), filed there or listed there by the game as well
+  (`VanillaMenuIndex.IsPlacedIn`): the toolbar keeps that menu, as vanilla's grid does. Before, the game's Base game button in Parks, which arms the category's first park where
   nothing is armed, set BBM's open state false while the menu stayed drawn, and catalog refreshes
   stopped until the next menu select.
 - Not wrapping the game's four triggers in the guard and settle: that means replacing the game's

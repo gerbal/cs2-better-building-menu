@@ -78,7 +78,7 @@ namespace BetterBuildingMenu.Systems
 			// unlock path: the toolbar keeps that menu, as vanilla's grid does.
 			if (!settingPrefab
 				&& !_contentToggleGuard.KeepsMenuOpen
-				&& MenuRouting.ForeignArmLeavesMenu(_OwnsCurrentMenu.Value, _assetMenu.Menu, _indexer.Index.Get(armedId)?.UiMenuName))
+				&& MenuRouting.ForeignArmLeavesMenu(_OwnsCurrentMenu.Value, _assetMenu.Menu, menu => IsArmedIn(armedId, menu)))
 			{
 				SetAssetMenuOpen(false);
 			}
@@ -134,6 +134,11 @@ namespace BetterBuildingMenu.Systems
 					return;
 			}
 		}
+
+		/// <summary>Whether an asset is in that menu: filed there, or listed there by the game too.</summary>
+		private bool IsArmedIn(int id, string menu) =>
+			string.Equals(_indexer.Index.Get(id)?.UiMenuName, menu, StringComparison.OrdinalIgnoreCase)
+			|| _indexer.Index.Menus.IsPlacedIn(id, menu);
 
 		/// <summary>Keeps ActivePrefabId on what the game has armed, whoever armed it.</summary>
 		/// <remarks>A swap inside the Zone tool raises no event at all (ZoneToolSystem.TrySetPrefab only

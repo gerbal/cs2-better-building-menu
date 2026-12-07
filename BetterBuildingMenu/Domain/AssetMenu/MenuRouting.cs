@@ -22,11 +22,12 @@ namespace BetterBuildingMenu.Domain
 		/// </remarks>
 		/// <param name="ownsMenu">Whether BBM is standing in for a toolbar menu.</param>
 		/// <param name="openMenu">That menu's name.</param>
-		/// <param name="armedMenu">The menu the armed asset is indexed under; null for one with none.</param>
-		public static bool ForeignArmLeavesMenu(bool ownsMenu, string? openMenu, string? armedMenu) =>
+		/// <param name="armedIsIn">Whether the armed asset is in the named menu: every menu the game
+		/// lists it in, not only the one the index files it under, since the game lists some in two.</param>
+		public static bool ForeignArmLeavesMenu(bool ownsMenu, string? openMenu, Func<string, bool> armedIsIn) =>
 			!ownsMenu
 			|| string.IsNullOrEmpty(openMenu)
-			|| !string.Equals(openMenu, armedMenu, StringComparison.OrdinalIgnoreCase);
+			|| !armedIsIn(openMenu!);
 
 		/// <summary>
 		/// The toolbar menus the asset menu would take over if each were selected now, by entity index.
