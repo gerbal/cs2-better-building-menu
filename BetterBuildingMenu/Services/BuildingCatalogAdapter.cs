@@ -121,15 +121,21 @@ namespace BetterBuildingMenu.Services
 
 			var snapshot = ProjectForMenu(source, query.UiMenu, selection, query.DlcIds);
 			var educationMenu = VanillaMenus.IsEducation(query.UiMenu);
+			var contentTicked = selection.SelectedPacks.Count > 0
+				|| selection.VanillaSelected
+				|| selection.ModsSelected
+				|| query.DlcIds is { Count: > 0 };
 
-			// Packs alone are counted before the pack filter runs, because that
-			// filter is upstream of InScope and InScope cannot undo it. Only a
-			// second snapshot when a pack IS selected.
+			// The Content group is counted without the Content axis, because every arm of it is
+			// applied here, upstream of InScope, which cannot undo it: counted over what one tick
+			// left, the group offered only that tick, and Content could not be built up as the OR
+			// it is. The content-free projection is the menu's projection with nothing on the
+			// Content axis ticked, the one it had before the first tick, so it is usually cached.
 			return new CatalogView(
 				snapshot,
 				query,
-				selection.SelectedPacks.Count > 0
-					? () => ProjectForMenu(source, query.UiMenu, selection, query.DlcIds, ignorePacks: true)
+				contentTicked
+					? () => ProjectForMenu(source, query.UiMenu, ThemesOnly(selection))
 					: null,
 				groupByResolver,
 				source.Index.Progression.MilestoneNames(),
@@ -188,9 +194,8 @@ namespace BetterBuildingMenu.Services
 		/// that menu's members whatever they are. Unscoped views are untouched.
 		/// </remarks>
 		/// <param name="ignorePackSelection">
-		/// Applies the toolbar's themes and Vanilla/Mods toggles but NOT its packs. Only the
-		/// pack facet wants this, for the same reason InScope drops a facet's own selection
-		/// before counting it: a dimension computed from the set it narrowed offers only itself.
+		/// Applies the toolbar's themes and Vanilla/Mods toggles but NOT its packs, which is what
+		/// <see cref="MenuHasAssets"/> asks: whether the menu is empty under the row's toggles.
 		/// </param>
 		private static IEnumerable<PrefabIndex> GetIndexedBuildings(
 			CatalogIndex index,
@@ -291,10 +296,9 @@ namespace BetterBuildingMenu.Services
 			CatalogSource source,
 			string? menu,
 			VanillaToolbarSelection selection,
-			IReadOnlyList<string>? contentDlcs = null,
-			bool ignorePacks = false)
+			IReadOnlyList<string>? contentDlcs = null)
 		{
-			var key = SnapshotKey.For(menu, contentDlcs, ignorePacks, selection);
+			var key = SnapshotKey.For(menu, contentDlcs, selection);
 			var content = source.ContentGeneration ?? source.Generation;
 
 			if (_snapshots.TryGet(key, content, out var cached, out var stamped))
@@ -313,7 +317,7 @@ namespace BetterBuildingMenu.Services
 			}
 
 			var timer = System.Diagnostics.Stopwatch.StartNew();
-			var built = ProjectForMenuUncached(source, menu, selection, contentDlcs, ignorePacks).ToArray();
+			var built = ProjectForMenuUncached(source, menu, selection, contentDlcs).ToArray();
 			_snapshots.Put(key, content, source.Generation, built);
 			LastProjectionMs += (int)timer.ElapsedMilliseconds;
 			LastProjectionWasHit = false;
@@ -374,10 +378,9 @@ namespace BetterBuildingMenu.Services
 			CatalogSource source,
 			string? menu,
 			VanillaToolbarSelection selection,
-			IReadOnlyList<string>? contentDlcs,
-			bool ignorePacks)
+			IReadOnlyList<string>? contentDlcs)
 		{
-			var entries = GetIndexedBuildings(source.Index, menu, selection, ignorePackSelection: ignorePacks, unionDlcIds: contentDlcs)
+			var entries = GetIndexedBuildings(source.Index, menu, selection, unionDlcIds: contentDlcs)
 				.Select(prefab => Project(prefab, source, viewedMenu: menu))
 				.ToArray();
 			var root = source.Index.Progression.RootLabel(menu);

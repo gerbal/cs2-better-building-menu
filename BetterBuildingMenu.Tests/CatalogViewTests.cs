@@ -110,7 +110,7 @@ namespace BetterBuildingMenu.Tests
 			var view = new CatalogView(
 				new[] { chosen },
 				new BuildingCatalogQuery(UiMenu: "Zones"),
-				packScope: () => new[] { chosen, other },
+				contentScope: () => new[] { chosen, other },
 				packs: reach,
 				selectedPacks: new[] { 4212 });
 
@@ -140,8 +140,8 @@ namespace BetterBuildingMenu.Tests
 			Assert.Equal("alpha.png", roadOpen.Icon);
 
 			// The toolbar's pack selection narrows the projection itself; the view
-			// is then handed the pack-ignored projection for exactly this.
-			var packed = new CatalogView(new[] { beta, ferry }, new BuildingCatalogQuery(UiMenu: "Health & Deathcare"), packScope: () => whole);
+			// is then handed the content-free projection for exactly this.
+			var packed = new CatalogView(new[] { beta, ferry }, new BuildingCatalogQuery(UiMenu: "Health & Deathcare"), contentScope: () => whole);
 			var roadPacked = packed.StripTabs.Single(tab => tab.Id == "Hospital");
 			Assert.Equal(1, roadPacked.Count);
 			Assert.Equal("alpha.png", roadPacked.Icon);

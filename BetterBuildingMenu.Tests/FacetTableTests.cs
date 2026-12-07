@@ -100,7 +100,7 @@ namespace BetterBuildingMenu.Tests
 				"zone only" => StateOf(CatalogFacets.BuildFacetState(Set, new BuildingCatalogQuery(ZoneTypes: new[] { "Low" }))),
 				"one row" => StateOf(CatalogFacets.BuildFacetState(Set.Take(1), new BuildingCatalogQuery())),
 				"pack scope and base game ticked" => StateOf(CatalogFacets.BuildFacetState(
-					Set.Take(1), new BuildingCatalogQuery(DlcIds: new[] { "3" }), packScope: Set, vanillaSelected: true)),
+					Set.Take(1), new BuildingCatalogQuery(DlcIds: new[] { "3" }), contentScope: Set, vanillaSelected: true)),
 				_ => StateOf(CatalogFacets.BuildFacetState(System.Array.Empty<BuildingCatalogEntry>(), new BuildingCatalogQuery())),
 			};
 		}

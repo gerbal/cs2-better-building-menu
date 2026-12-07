@@ -59,10 +59,10 @@ namespace BetterBuildingMenu.Services
 			return BuildingCatalogMetricRangeState.FromBounds(bounds);
 		}
 
-		/// <param name="packScope">
-		/// The entries the PACK group is counted over, when that differs from the rest.
-		/// Defaults to <paramref name="entries"/>; the adapter passes a pack-unfiltered set
-		/// so the group can offer a pack other than the one already chosen.
+		/// <param name="contentScope">
+		/// The entries the Content group is counted over, when that differs from the rest.
+		/// Defaults to <paramref name="entries"/>; the adapter passes a set with nothing on the
+		/// Content axis applied, so a tick there leaves the group's other options to tick too.
 		/// </param>
 		/// <param name="vanillaSelected">
 		/// Whether the game's own row has its base-game option ticked, which the Content
@@ -77,7 +77,7 @@ namespace BetterBuildingMenu.Services
 		public static BuildingCatalogFacetState BuildFacetState(
 			IEnumerable<BuildingCatalogEntry> entries,
 			BuildingCatalogQuery query,
-			IEnumerable<BuildingCatalogEntry>? packScope = null,
+			IEnumerable<BuildingCatalogEntry>? contentScope = null,
 			bool vanillaSelected = false,
 			bool modsSelected = false,
 			AssetPackReach? packs = null,
@@ -104,7 +104,7 @@ namespace BetterBuildingMenu.Services
 			// Mods toggles) and no Theme facet (the game's own row has one). See AddContentGroup.
 			AddContentGroup(
 				groups,
-				packScope is null ? source : packScope.ToArray(),
+				contentScope is null ? source : contentScope.ToArray(),
 				query,
 				vanillaSelected,
 				modsSelected,

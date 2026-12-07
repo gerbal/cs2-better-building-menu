@@ -15,7 +15,6 @@ namespace BetterBuildingMenu.Services
 	public readonly record struct SnapshotKey(
 		string Menu,
 		string DlcUnion,
-		bool IgnorePacks,
 		string Themes,
 		string Packs,
 		bool VanillaSelected,
@@ -24,12 +23,10 @@ namespace BetterBuildingMenu.Services
 		public static SnapshotKey For(
 			string? menu,
 			IReadOnlyList<string>? dlcUnion,
-			bool ignorePacks,
 			VanillaToolbarSelection selection) =>
 			new(
 				menu?.Trim() ?? string.Empty,
 				dlcUnion is null ? "*" : string.Join(",", dlcUnion),
-				ignorePacks,
 				string.Join(",", selection.SelectedThemes),
 				string.Join(",", selection.SelectedPacks),
 				selection.VanillaSelected,

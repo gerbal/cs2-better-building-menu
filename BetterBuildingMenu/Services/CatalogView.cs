@@ -17,7 +17,7 @@ namespace BetterBuildingMenu.Services
 	{
 		private readonly IReadOnlyList<BuildingCatalogEntry> _snapshot;
 		private readonly BuildingCatalogQuery _query;
-		private readonly Func<IReadOnlyList<BuildingCatalogEntry>>? _packScope;
+		private readonly Func<IReadOnlyList<BuildingCatalogEntry>>? _contentScope;
 		private readonly Func<CatalogView, string>? _groupByResolver;
 		private readonly IReadOnlyList<string>? _milestoneNames;
 		private readonly IReadOnlyDictionary<int, string>? _schoolTierNames;
@@ -43,7 +43,7 @@ namespace BetterBuildingMenu.Services
 		public CatalogView(
 			IReadOnlyList<BuildingCatalogEntry> snapshot,
 			BuildingCatalogQuery query,
-			Func<IReadOnlyList<BuildingCatalogEntry>>? packScope = null,
+			Func<IReadOnlyList<BuildingCatalogEntry>>? contentScope = null,
 			Func<CatalogView, string>? groupByResolver = null,
 			IReadOnlyList<string>? milestoneNames = null,
 			bool educationMenu = false,
@@ -55,7 +55,7 @@ namespace BetterBuildingMenu.Services
 		{
 			_snapshot = snapshot ?? throw new ArgumentNullException(nameof(snapshot));
 			_query = query ?? throw new ArgumentNullException(nameof(query));
-			_packScope = packScope;
+			_contentScope = contentScope;
 			_groupByResolver = groupByResolver;
 			_milestoneNames = milestoneNames;
 			_educationMenu = educationMenu;
@@ -277,14 +277,14 @@ namespace BetterBuildingMenu.Services
 		/// </remarks>
 		public string[] TableColumns => _tableColumns ??= BuildingCatalogTableColumns.FilledBy(RangeFreeSet);
 
-		// Packs alone are counted before the pack filter runs, because that
-		// filter is upstream of InScope and InScope cannot undo it. Without a
-		// pack selected the pack scope IS the view set. The pack reach decides
-		// which packs the Content group offers: those the game's row cannot (cm-q7a2).
+		// Content is counted before its own filters run, because they are upstream of
+		// InScope and InScope cannot undo them. With nothing on the Content axis ticked
+		// the content scope IS the view set. The pack reach decides which packs the
+		// Content group offers: those the game's row cannot (cm-q7a2).
 		public BuildingCatalogFacetState FacetState => _facets ??= CatalogFacets.BuildFacetState(
 			ViewSet,
 			_query,
-			_packScope is null ? ViewSet : BuildingCatalogQueryEngine.InScope(_packScope(), _query),
+			_contentScope is null ? ViewSet : BuildingCatalogQueryEngine.InScope(_contentScope(), _query),
 			_vanillaSelected,
 			_modsSelected,
 			_packs,
@@ -557,15 +557,15 @@ namespace BetterBuildingMenu.Services
 
 		/// <summary>
 		/// The menu whatever the player has narrowed: no category, tab, tier, search, ranges or facets, and
-		/// the pack-ignored projection where the toolbar's packs narrowed it. What a tab's icon is
-		/// chosen from, so it names the same thing in every state.
+		/// the content-free projection where a Content tick (a pack, Base game, Mods or a DLC) narrowed
+		/// it. What a tab's icon is chosen from, so it names the same thing in every state.
 		/// </summary>
 		private BuildingCatalogEntry[] WholeMenu => _wholeMenu ??= BuildingCatalogQueryEngine
 			.InScope(
-				// The open menu is the one walk over the snapshot; only a pack
-				// selection makes a second projection worth reading. Ranges cleared
+				// The open menu is the one walk over the snapshot; only a Content
+				// tick makes a second projection worth reading. Ranges cleared
 				// as well as the search, or a range could swap a tab's picture.
-				_packScope?.Invoke() ?? ShapeMenu,
+				_contentScope?.Invoke() ?? ShapeMenu,
 				Opened(_query) with { UiCategory = string.Empty, StripTabs = null, SchoolTier = -1 })
 			.ToArray();
 
