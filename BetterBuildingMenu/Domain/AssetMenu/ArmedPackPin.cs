@@ -7,9 +7,9 @@ namespace BetterBuildingMenu.Domain
 	/// (cm-cncl).
 	/// </summary>
 	/// <remarks>
-	/// <para>Every frame an asset BBM armed is armed, ToolbarUISystem.OnUpdate (:188-199) calls
-	/// SelectAsset, because BBM arms through the ToolSystem and the toolbar's selectedAsset binding
-	/// never catches up (Apply writes it only with updateTool, :898-901). SelectAsset keeps the
+	/// <para>BBM arms a card through the toolbar's SelectAsset, and the game runs it again every
+	/// frame the armed asset is not the one the toolbar's selectedAsset names, as after a fallback
+	/// arm through the ToolSystem (ToolbarUISystem.OnUpdate :188-199). SelectAsset keeps the
 	/// selected packs only if IsMatchingPack (:1111-1155) passes the asset; otherwise
 	/// FilterPacksByAsset (:1454-1486) cuts them to the real packs the asset carries. A base-game
 	/// asset carries no AssetPackElement buffer and passes only with Base game ticked, so arming one

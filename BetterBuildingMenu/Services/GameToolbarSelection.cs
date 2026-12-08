@@ -93,10 +93,9 @@ namespace BetterBuildingMenu.Services
 			field?.GetValue(_toolbar) is List<Entity> list ? (list, list.ToArray()) : (null, System.Array.Empty<Entity>());
 
 		/// <summary>Pushes a selection SelectAsset rewrote in place, which its binding never would.</summary>
-		/// <remarks>Where the asset fails the selection, SelectAsset cuts it to the asset's own packs and
-		/// themes (FilterPacksByAsset, FilterThemesByAsset) by editing the game's list, and the binding,
-		/// comparing by reference, sees no change: the game's row, the rail and the catalog kept the
-		/// selection the game no longer has.</remarks>
+		/// <remarks>SelectAsset cuts a selection the asset fails to its own packs and themes by editing the
+		/// game's list, and the binding compares by reference: unpushed, the game's row, the rail and the
+		/// catalog would show a selection the game no longer has.</remarks>
 		private void PushIfRewrittenInPlace((List<Entity>? List, Entity[] Contents) before, FieldInfo? field, FieldInfo? bindingField)
 		{
 			if (field?.GetValue(_toolbar) is not List<Entity> after
@@ -114,6 +113,14 @@ namespace BetterBuildingMenu.Services
 				Warn(bindingField?.Name ?? field.Name + "Binding");
 			}
 		}
+
+		/// <summary>Whether the toolbar's own <c>selectedAsset</c> names <paramref name="asset"/>; false
+		/// where the member is gone.</summary>
+		/// <remarks>Where it does, its every-frame check runs no SelectAsset on the asset.</remarks>
+		public bool Names(Entity asset) =>
+			asset != Entity.Null
+			&& SelectedAssetField?.GetValue(_toolbar) is ValueBinding<Entity> binding
+			&& binding.value == asset;
 
 		/// <summary>Leaves the toolbar with nothing selected, where BBM has disarmed.</summary>
 		/// <remarks>Its menu and category stay, as after a vanilla Escape, but nothing it later re-arms

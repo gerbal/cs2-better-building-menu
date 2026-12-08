@@ -203,5 +203,26 @@ namespace BetterBuildingMenu.Tests
 			Assert.True(ContentToggleGuard.KeepsCard(true, InPack(Hotels), After(mods: true), isPack: index => index != Hotels));
 			Assert.False(ContentToggleGuard.KeepsCard(true, InPack(Hotels), After(mods: true), isPack: index => index == Hotels));
 		}
+
+		[Fact]
+		public void KeepsACardWhoseBufferNamesNoPack()
+		{
+			// IsMatchingPack passes it under a ticked pack (return !flag2), so SelectAsset keeps the
+			// packs, though the rail's copy of the visibility filter fails it.
+			var noPack = new VanillaAssetFacts(null, System.Array.Empty<int>(), hasPackBuffer: true, isModAsset: false);
+			Assert.True(ContentToggleGuard.KeepsCard(true, noPack, After(packs: Chicago)));
+			Assert.True(ContentToggleGuard.KeepsCard(true, InPack(Hotels), After(packs: Chicago), isPack: index => index != Hotels));
+			Assert.False(ContentToggleGuard.KeepsCard(true, InPack(Hotels), After(packs: Chicago), isPack: index => index == Hotels));
+		}
+
+		[Fact]
+		public void LetsTheRailAloneDecideWhereNoSelectAssetFollows()
+		{
+			// A card the gamepad's write left armed, which the toolbar names: nothing re-selects it, so
+			// nothing cuts the packs, and a card the rail still shows stays.
+			Assert.True(ContentToggleGuard.KeepsCard(true, InPack(Hotels), After(vanilla: true), selectAssetFollows: false));
+			Assert.False(ContentToggleGuard.KeepsCard(false, InPack(Hotels), After(vanilla: true), selectAssetFollows: false));
+			Assert.False(ContentToggleGuard.KeepsCard(true, InPack(Hotels), After(vanilla: true)));
+		}
 	}
 }

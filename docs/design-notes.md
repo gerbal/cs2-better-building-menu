@@ -687,9 +687,12 @@ asset, and an asset with no `AssetPackElement` buffer passes only with Base game
 otherwise `FilterPacksByAsset` (:1454-1486) cuts the list to the real packs the asset carries,
 which for a base-game asset is none. It empties the game's own list in place, and
 `GetterValueBinding` compares by reference, so the UI would hear of it only when the binding is
-resubscribed or replaced. Around its own arm, BBM reads the packs and themes before and after
-`SelectAsset`, and pushes a list the game rewrote in place (`TriggerUpdate`), so the game's row,
-the rail and the catalog follow it at once (`GameToolbarSelection`, `InPlaceRewrite`).
+resubscribed or replaced. Around its own arm through the toolbar's `SelectAsset` (a card with a
+toolbar home), BBM reads the packs and themes before and after it, and pushes a list the game
+rewrote in place (`TriggerUpdate`), so the game's row, the rail and the catalog follow it at once
+(`GameToolbarSelection`, `InPlaceRewrite`). An arm that falls back to the `ToolSystem` (no
+toolbar category, or `SelectAsset` missing after a game update) leaves the rewrite to
+`OnUpdate`'s per-frame `SelectAsset(updateTool: false)`, which nothing pushes.
 
 `ArmedPackPin`: before arming, such a card gets an `AssetPackElement` naming itself. It is not a
 pack (no `AssetPackData`), and `IsMatchingPack` passes an asset whose buffer names no real pack
@@ -719,8 +722,9 @@ still reads it as pack-less.
 Residuals:
 
 - A card in a real pack that is not ticked, shown only through a DLC tick, still rewrites the packs
-  to its own: a real pack sets `flag2`, and a self entry cannot undo that. The rewrite is pushed,
-  so the rail and the game's row show the pack it leaves ticked.
+  to its own: a real pack sets `flag2`, and a self entry cannot undo that. Where BBM armed it
+  through the toolbar's `SelectAsset` the rewrite is pushed, so the rail and the game's row show
+  the pack it leaves ticked.
 - While marked, the card is not a base-game asset to the reads that only ask whether a buffer
   exists. `FilterByPacks` (:1592-1636) leaves it out of the setters' re-arm pick
   (`GetFirstUnlockedItem`, `GetClosestAssetInPacks`), which matters only for the game's own Pack
@@ -746,9 +750,11 @@ selection still passes. The game's setters (:592-664) re-arm from the toolbar's 
 binding. Base game and Mods keep its asset if `IsMatchingPack` passes it and otherwise arm the
 open category's first unlocked asset (`GetFirstUnlockedItem`); a pack write keeps it likewise and
 otherwise arms the category's first asset in the packs (`GetClosestAssetInPacks` :1264). `Apply`
-arms the result (`updateTool` is true off the gamepad). A BBM arm never writes that binding
-(`Apply` does only with `updateTool`, :898-901), so the setters judged whatever it last held:
-nothing, and they armed the category's first card, or a card the player picked long before.
+arms the result (`updateTool` is true off the gamepad). An arm through the `ToolSystem` never
+writes that binding (`Apply` does only with `updateTool`, :898-901), so the setters judged whatever
+it last held: nothing, and they armed the category's first card, or a card the player picked long
+before. BBM now arms through the toolbar's `SelectAsset` (see "The toolbar's selection names BBM's
+card"), which leaves a stale binding to a fallback arm, but the guard below covers both.
 
 The rail now wraps the game's trigger in two of ours, all in one handler, so the game's next
 frame sees the outcome:
@@ -766,10 +772,10 @@ frame sees the outcome:
   `FilterPacksByAsset`'s cut to the card's own real packs leaves exactly the packs already ticked,
   as for a pack-less card shown through a DLC tick when Mods is ticked beside it). The
   Content options alone (`ContentHalfVisible`), not the themes: the write leaves them alone, arming
-  the card makes the game select its theme. BBM's copy of the themes could also be stale while a
-  themed card was armed, because `FilterThemesByAsset` edits the game's list in place and the
-  binding, comparing by reference, does not push it; BBM now pushes it after its own arm, but a
-  theme rewrite from an arm BBM did not make still goes unheard. Judged with the themes, EU
+  the card makes the game select its theme. BBM's copy of the themes can also be stale:
+  `FilterThemesByAsset` edits the game's list in place, and the binding, comparing by reference,
+  does not push it. BBM pushes it around its own arm through the toolbar's `SelectAsset`, but not
+  after an arm BBM did not make or one that fell back to the `ToolSystem`. Judged with the themes, EU
   Residential Low armed under a stale North American theme was dropped by ticking Mods beside
   Base game.
   Otherwise it disarms: vanilla would judge the card itself there and arm its category's first
@@ -777,11 +783,13 @@ frame sees the outcome:
   chose in the vanilla toolbar long before, armed under the building menu. Then it puts the pin
   back on whatever card BBM has armed, before the game's next `SelectAsset`. Where the setter
   disarmed and the settle leaves it so, it clears `ActivePrefabId` too: a tool switch raises no
-  prefab event, and the grid would keep lighting the card. That also closed a gap: with the gamepad the
-  write leaves the card armed, and the pin used to come back only at our frame stage, which can
-  run after that `SelectAsset`. With the gamepad the card still armed is no verdict, since the
-  setters leave the tool alone, so it is judged as a card the write took would be, and disarmed
-  where it should go rather than left armed and hidden.
+  prefab event, and the grid would keep lighting the card. With the gamepad the write leaves the
+  card armed, and a pin put back only at our frame stage could miss the toolbar's next
+  `SelectAsset`. The card still armed is then no verdict, since the setters leave the tool alone:
+  one the rail no longer shows is disarmed rather than left armed and hidden. One it still shows
+  stays where the toolbar's `selectedAsset` names it, since nothing re-selects it and so nothing
+  cuts the packs; where the binding names another asset (a fallback arm), the per-frame
+  `SelectAsset` would cut them, and the card is judged as one the write took.
 
 The guard keeps the menu open through every tool change the setters make, the default tool where
 they find nothing included: `OnToolChanged` read that one as the player's Escape and closed the
@@ -825,7 +833,8 @@ what the toolbar's unlock path (`OnUpdate` :205-216) re-arms when nothing is arm
   The binding, `m_LastSelectedAssets`, the menu and category, the themes and packs then match a
   vanilla pick of that card, and the setters keep or swap it as vanilla does. The per-frame
   `SelectAsset` above stops once the binding names the card. An asset with no toolbar category
-  (an upgrade) is armed as before: `SelectAsset` would leave the toolbar on no menu.
+  (its `UIObjectData.m_Group` is not one) is armed as before: `SelectAsset` would leave the
+  toolbar on no menu.
 - Where the settle disarms, the binding is set to Null: the menu and category stay, as after a
   vanilla Escape, and neither the setters nor the unlock path re-arm the rejected pick.
 - Both members are private. `GameToolbarSelectionTests` fails CI when a game update renames or

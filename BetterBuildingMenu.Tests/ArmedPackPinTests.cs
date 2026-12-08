@@ -215,13 +215,12 @@ namespace BetterBuildingMenu.Tests
 		[Fact]
 		public void ACardIsPutBackWhereverArmingItCostsNoPacks()
 		{
-			// A pack-less card shown through a DLC tick, then Mods ticked: the game's rule fails it, but
-			// cutting the packs to the card's own leaves them as they were, so dropping it took a card
-			// the rail still shows for nothing. The empty buffer is left out: the rail's own rule hides
-			// it under a ticked pack, where only IsMatchingPack's !flag2 branch passes it.
+			// A card the rail still shows, armed at no cost to the packs, stays: the game's rule may pass
+			// it, or the pin mark it, or the cut to its own packs leave them as they were.
 			var buffers = new (string Name, PackEntry[]? Entries)[]
 			{
 				("none", null),
+				("empty", System.Array.Empty<PackEntry>()),
 				("other pack", new[] { new PackEntry(Hotels, true, false) }),
 				("ticked pack", new[] { new PackEntry(Chicago, true, false) }),
 			};

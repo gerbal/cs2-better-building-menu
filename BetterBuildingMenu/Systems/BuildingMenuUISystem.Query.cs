@@ -216,8 +216,8 @@ namespace BetterBuildingMenu.Systems
 		/// <remarks>
 		/// Here rather than at our next frame stage, because the game's next SelectAsset can run
 		/// before that: with the gamepad the write leaves the card armed (updateTool is false), and
-		/// SelectAsset would drop the packs from an unmarked card. The frame stage still settles a
-		/// guard this never reached.
+		/// where the toolbar names another asset its SelectAsset would drop the packs from an
+		/// unmarked card. The frame stage still settles a guard this never reached.
 		/// </remarks>
 		private void SettleToolbarContentToggle()
 		{
