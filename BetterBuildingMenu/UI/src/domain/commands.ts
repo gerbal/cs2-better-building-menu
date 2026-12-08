@@ -111,10 +111,12 @@ export const setVanillaToolbarSelectionCommand = (state: VanillaToolbarState): C
   );
 
 /**
- * Hands the backend the packs the game's Pack row lists now, comma-joined. Apart from
- * the selection: the row decides which packs the rail offers, not what is filtered.
+ * Hands the backend the packs the game's Pack row lists now, comma-joined, and whether the
+ * toolbar category holds base-game and mod assets. Apart from the selection: the row decides
+ * which packs the rail offers and which ticks it marks, not what is filtered.
  */
-export const setToolbarPackRowCommand = (joined: string): Command => createTriggerCommand("SetToolbarPackRow", joined);
+export const setToolbarPackRowCommand = (joined: string, hasVanillaAssets: boolean, hasModAssets: boolean): Command =>
+  createTriggerCommand("SetToolbarPackRow", joined, hasVanillaAssets, hasModAssets);
 
 // --- The game's own triggers ------------------------------------------------
 // The game registers these, not this mod's C#, so they are named here rather than generated.

@@ -101,7 +101,7 @@ export interface TriggerArgs {
   SetBuildingCatalogThenBy: [string];
   SetControlPaneShown: [boolean];
   SetCurrentPrefab: [number];
-  SetToolbarPackRow: [string];
+  SetToolbarPackRow: [string, boolean, boolean];
   SetVanillaToolbarSelection: [string, string, boolean, boolean];
   SettleToolbarContentToggle: [];
   ToggleAssetMenuFacet: [string, string];

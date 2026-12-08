@@ -225,7 +225,8 @@ namespace BetterBuildingMenu.Systems
 		}
 
 		/// <summary>
-		/// Takes the packs the game's own Pack row lists now, and redraws the rail if they moved.
+		/// Takes the packs the game's own Pack row lists now and which toggles it draws, and redraws
+		/// the rail if either moved.
 		/// </summary>
 		/// <remarks>
 		/// Only the rail's Content options read it (see AssetPackReach), so it neither bumps
@@ -235,16 +236,20 @@ namespace BetterBuildingMenu.Systems
 		/// vanilla category click changes both, the selection's immediate refresh already reads the
 		/// new row; the debounced one that follows repeats it, which is one page and facet pass.
 		/// </remarks>
-		private void SetToolbarPackRow(string joined)
+		private void SetToolbarPackRow(string joined, bool categoryHasVanilla, bool categoryHasMods)
 		{
 			var row = ParseEntityIndices(joined);
 
-			if (new HashSet<int>(row).SetEquals(_toolbarPackRow))
+			if (new HashSet<int>(row).SetEquals(_toolbarPackRow)
+				&& categoryHasVanilla == _toolbarCategoryHasVanilla
+				&& categoryHasMods == _toolbarCategoryHasMods)
 			{
 				return;
 			}
 
 			_toolbarPackRow = row;
+			_toolbarCategoryHasVanilla = categoryHasVanilla;
+			_toolbarCategoryHasMods = categoryHasMods;
 
 			// Only an open menu is redrawn. The watcher forwards the row from every vanilla
 			// category click, BBM closed or not, and a closed menu reads the stored row when it
