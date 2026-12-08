@@ -141,10 +141,9 @@ namespace BetterBuildingMenu.Tests
 		[Fact]
 		public void ABaseGameOrModsTickTheRowDoesNotDrawNarrows()
 		{
-			// The rail offers Base game and Mods wherever the menu has such assets; the game's row
-			// draws each only beside a pack, and only where the toolbar CATEGORY has such assets
-			// (BindPacks, GetAssetSourcesInCategory). Ticked where the row does not draw it, the
-			// rail's badge and the chip are the only place the player can see it narrowing.
+			// The rail offers Base game and Mods wherever the menu has such assets; the game's row draws
+			// each only beside a pack and only where the toolbar CATEGORY has such assets. Ticked where
+			// the row does not draw it, only the rail's badge and the chip show it narrowing.
 			var vanilla = Base with { Id = 1, PrefabName = "V", DlcId = BaseGameId };
 			var mod = Base with { Id = 2, PrefabName = "M", IsModAsset = true };
 			var entries = new[] { vanilla, mod, SanFrancisco };

@@ -317,11 +317,9 @@ namespace BetterBuildingMenu.Systems
 			// ToolbarUISystem are private, so its bindings are the reachable route. Entity indices
 			// arrive comma-joined, because this bridge is happier with flat primitives.
 			CreateTrigger<string, string, bool, bool>("SetVanillaToolbarSelection", SetVanillaToolbarSelection);
-			// The packs the game's Pack row lists, the toolbar.assetPacks binding's entity indices,
-			// comma-joined, with the category's hasVanillaAssets and hasModAssets. Its own trigger
-			// rather than more arguments above: the row changes which Content options the rail offers
-			// and marks, not what the selection filters. ToolbarUISystem's fields are private, so its
-			// bindings are the route here too.
+			// The game's Pack row: toolbar.assetPacks' entity indices, comma-joined, with the category's
+			// hasVanillaAssets and hasModAssets. It decides which Content options the rail offers and
+			// marks, not what the selection filters, so it has its own trigger.
 			CreateTrigger<string, bool, bool>("SetToolbarPackRow", SetToolbarPackRow);
 			// Fired by the UI around the game's own Base game, Mods or pack toggle, in one handler:
 			// the guard just before, with the packs and toggles the write will leave, and the settle
