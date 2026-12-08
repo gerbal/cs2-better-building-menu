@@ -6,6 +6,7 @@ import { resetBindings, triggers } from "../harness/stubs/cs2-api";
 import { mountEach } from "../harness/mount";
 import { seed } from "../harness/seed";
 import { resetAssetMenuView } from "../../src/domain/menu/assetMenuViewStore";
+import { forgetContentWrites } from "../../src/domain/filters/contentWrites";
 import { ControlPane } from "../../src/menu/pane/ControlPane/ControlPane";
 import { CONTENT_FACET_ID, CONTENT_MODS, CONTENT_PACK_PREFIX, CONTENT_VANILLA } from "../../src/domain/filters/assetPackSelection";
 import {
@@ -35,6 +36,7 @@ describe("a Content write from the control pane", () => {
   beforeEach(() => {
     resetBindings();
     resetAssetMenuView();
+    forgetContentWrites();
     seed(AssetMenu$, "Zones");
     seed(BuildingCatalog$, catalogPage([entry(1)]));
     seed(SelectedAssetPacks$, [HOTELS]);
@@ -88,6 +90,60 @@ describe("a Content write from the control pane", () => {
     assert.deepEqual(setter.args, [[]]);
   });
 
+  it("builds a second quick tick on the first, before the bindings show it", () => {
+    // Untick Hotels, then tick Mods, with the bindings still on the state from before
+    // either: the second write's guard must carry Hotels unticked, not ticked again.
+    toggle(HOTELS_ID);
+    triggers.length = 0;
+    toggle(CONTENT_MODS);
+
+    const guard = triggers.find((call) => call.name === "GuardToolbarContentToggle")!;
+    const setter = triggers.find((call) => call.name === "setModsSelected")!;
+    assert.deepEqual(guard.args, ["", true, true]);
+    assert.deepEqual(setter.args, [true]);
+  });
+
+  it("builds on the bindings again once they show the write", () => {
+    toggle(HOTELS_ID);
+    act(() => seed(SelectedAssetPacks$, []));
+    // The game's own Hotels button ticks it back: the rail must see that, not its old write.
+    act(() => seed(SelectedAssetPacks$, [HOTELS]));
+    triggers.length = 0;
+    toggle(CONTENT_MODS);
+
+    const guard = triggers.find((call) => call.name === "GuardToolbarContentToggle")!;
+    assert.deepEqual(guard.args, ["36916", true, true]);
+  });
+
+  it("clears the game's Content state on Reset menu, as Clear filters does", () => {
+    act(() => tree.root.find((node) => typeof node.props.className === "string" && node.type === "button" && /reset/i.test(node.props.className)).props.onClick());
+
+    assert.deepEqual(sent(), [
+      "BetterBuildingMenu.SetAssetMenuViewMode",
+      "BetterBuildingMenu.ResetAssetMenu",
+      "BetterBuildingMenu.GuardToolbarContentToggle",
+      "toolbar.setSelectedAssetPacks",
+      "toolbar.setVanillaSelected",
+      "BetterBuildingMenu.SettleToolbarContentToggle",
+    ]);
+  });
+
+  it("clears a tick the bindings have not shown yet", () => {
+    toggle(CONTENT_MODS);
+    triggers.length = 0;
+    act(() => tree.root.find((node) => node.props["aria-label"] === "Clear filters" && typeof node.props.onSelect === "function").props.onSelect());
+
+    assert.deepEqual(sent(), [
+      "BetterBuildingMenu.ClearAssetMenuFilters",
+      "BetterBuildingMenu.GuardToolbarContentToggle",
+      "toolbar.setSelectedAssetPacks",
+      "toolbar.setVanillaSelected",
+      "toolbar.setModsSelected",
+      "BetterBuildingMenu.SettleToolbarContentToggle",
+    ]);
+    assert.deepEqual(triggers.find((call) => call.name === "setModsSelected")!.args, [false]);
+  });
+
   it("brackets Clear filters' setters the same way", () => {
     act(() => tree.root.find((node) => node.props["aria-label"] === "Clear filters" && typeof node.props.onSelect === "function").props.onSelect());
 
@@ -98,5 +154,66 @@ describe("a Content write from the control pane", () => {
       "toolbar.setVanillaSelected",
       "BetterBuildingMenu.SettleToolbarContentToggle",
     ]);
+  });
+});
+
+describe("a Content state that does not narrow", () => {
+  const tree = mountEach();
+
+  beforeEach(() => {
+    resetBindings();
+    resetAssetMenuView();
+    forgetContentWrites();
+    seed(AssetMenu$, "Zones");
+    seed(BuildingCatalog$, catalogPage([entry(1)]));
+    // Base game ticked where the game's own row draws it: the game's state, not a BBM filter.
+    seed(SelectedAssetPacks$, []);
+    seed(VanillaSelected$, true);
+    seed(ModsSelected$, false);
+    seed(AssetMenuFacets$, {
+      groups: [
+        {
+          id: CONTENT_FACET_ID,
+          label: "Content",
+          narrowing: false,
+          options: [
+            { id: CONTENT_VANILLA, label: "Base game", selected: true },
+            { id: CONTENT_MODS, label: "Mods", selected: false },
+            { id: HOTELS_ID, label: "Hotels And Motels", selected: false },
+          ],
+        },
+      ],
+      hasSelection: false,
+    });
+    tree.mount(<ControlPane />);
+    triggers.length = 0;
+  });
+
+  const toggle = (optionId: string) =>
+    act(() => tree.root.find((node) => typeof node.props.onToggleOption === "function").props.onToggleOption(CONTENT_FACET_ID, optionId));
+  const reset = () =>
+    act(() => tree.root.find((node) => typeof node.props.className === "string" && node.type === "button" && /reset/i.test(node.props.className)).props.onClick());
+
+  it("is left alone by Reset menu", () => {
+    reset();
+
+    assert.deepEqual(sent(), ["BetterBuildingMenu.SetAssetMenuViewMode", "BetterBuildingMenu.ResetAssetMenu"]);
+  });
+
+  it("clears a first tick on Reset menu before the bindings show it", () => {
+    // The facets that would say the tick narrows arrive with the bindings, a frame or more on.
+    toggle(HOTELS_ID);
+    triggers.length = 0;
+    reset();
+
+    assert.deepEqual(sent(), [
+      "BetterBuildingMenu.SetAssetMenuViewMode",
+      "BetterBuildingMenu.ResetAssetMenu",
+      "BetterBuildingMenu.GuardToolbarContentToggle",
+      "toolbar.setSelectedAssetPacks",
+      "toolbar.setVanillaSelected",
+      "BetterBuildingMenu.SettleToolbarContentToggle",
+    ]);
+    assert.deepEqual(triggers.find((call) => call.name === "setSelectedAssetPacks")!.args, [[]]);
   });
 });

@@ -37,6 +37,7 @@ import {
   contentOptionKind,
   isContentFacetCommand,
 } from "domain/filters/assetPackSelection";
+import { contentForNextWrite, contentKey, contentWriteInFlight, noteRenderedContent, rememberContentWrite } from "domain/filters/contentWrites";
 import { countActiveMetricRanges, metricRangesFromState } from "domain/filters/buildingCatalogRanges";
 import { DEFAULT_VIEW_MODE, ViewModeBar } from "menu/results/GroupedResults/ViewModeBar";
 import type { CatalogViewMode } from "menu/results/GroupedResults/GroupedResults";
@@ -45,7 +46,7 @@ import { useNumberSeparators } from "bindings/gameSettings";
 import { useFittedText } from "ui/useFittedText";
 import { useLabel } from "ui/useLabel";
 import { useViewShape } from "menu/viewShape";
-import { memo, useState } from "react";
+import { memo, useEffect, useState } from "react";
 import {
   BuildingCatalog$,
   BuildingCatalogMetricRanges$,
@@ -91,9 +92,19 @@ export const ControlPane = memo(function ControlPane() {
   const facets = useValue(AssetMenuFacets$);
   const metricRanges = useValue(BuildingCatalogMetricRanges$);
   const separators = useNumberSeparators();
-  const selectedAssetPacks = useValue(SelectedAssetPacks$) ?? [];
-  const vanillaSelected = useValue(VanillaSelected$) ?? false;
-  const modsSelected = useValue(ModsSelected$) ?? false;
+  const renderedContent = {
+    packs: useValue(SelectedAssetPacks$) ?? [],
+    vanillaSelected: useValue(VanillaSelected$) ?? false,
+    modsSelected: useValue(ModsSelected$) ?? false,
+  };
+  // Each state the bindings render settles the rail's writes it shows, as it arrives: read
+  // only at the next click, a write shown and then undone by the game's own row would look
+  // unsent. See domain/filters/contentWrites.
+  const renderedContentKey = contentKey(renderedContent);
+  useEffect(() => {
+    noteRenderedContent(renderedContent);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the key is the state
+  }, [renderedContentKey]);
 
   const [groupPickerOpen, setGroupPickerOpen] = useState(false);
   const [thenByPickerOpen, setThenByPickerOpen] = useState(false);
@@ -132,10 +143,10 @@ export const ControlPane = memo(function ControlPane() {
       return;
     }
 
-    // The game's trigger re-arms an asset, so it goes between our guard, which
-    // announces the state it leaves, and our settle, all in this one handler so the
-    // game's next frame sees the outcome. See the commands.
-    const after = contentAfterToggle(kind, optionId, { packs: selectedAssetPacks, vanillaSelected, modsSelected });
+    // The game's trigger re-arms an asset, so it goes between our guard and our settle, in
+    // this one handler so the game's next frame sees the outcome. Built on a write the
+    // bindings have not shown yet, if any, or a second quick click undoes the first.
+    const after = contentAfterToggle(kind, optionId, contentForNextWrite(renderedContent));
     fire(guardToolbarContentToggleCommand(after));
 
     switch (kind) {
@@ -151,6 +162,7 @@ export const ControlPane = memo(function ControlPane() {
     }
 
     fire(settleToolbarContentToggleCommand());
+    rememberContentWrite(renderedContent, after);
   };
 
   // A chip is the same toggle wearing a different hat, so it takes the same
@@ -165,27 +177,39 @@ export const ControlPane = memo(function ControlPane() {
     fire(command);
   };
 
-  // Our facets, then whatever of the game's Content state is showing as chips. The
-  // guard first, as for any Content toggle: unticking the last pick with nothing
-  // armed makes the game arm the category's first asset.
-  const clearFilters = () => {
-    fire(clearAssetMenuFiltersCommand());
+  // Whatever of the game's Content state is showing as chips, for Clear filters and
+  // Reset menu alike. The guard first, as for any Content toggle: unticking the last
+  // pick with nothing armed makes the game arm the category's first asset.
+  const clearContent = () => {
+    // The facets that say a write narrows arrive with the bindings that show it, so a
+    // rail write still in flight counts too.
+    if (!contentGroupNarrows(facets) && !contentWriteInFlight(renderedContent)) {
+      return;
+    }
 
-    if (!contentGroupNarrows(facets) || (selectedAssetPacks.length === 0 && !vanillaSelected && !modsSelected)) {
+    const current = contentForNextWrite(renderedContent);
+    if (current.packs.length === 0 && !current.vanillaSelected && !current.modsSelected) {
       return;
     }
 
     fire(guardToolbarContentToggleCommand(CLEARED_CONTENT));
-    if (selectedAssetPacks.length > 0) {
+    if (current.packs.length > 0) {
       trigger(TOOLBAR_TRIGGER_GROUP, SET_SELECTED_ASSET_PACKS_TRIGGER, []);
     }
-    if (vanillaSelected) {
+    if (current.vanillaSelected) {
       trigger(TOOLBAR_TRIGGER_GROUP, SET_VANILLA_SELECTED_TRIGGER, false);
     }
-    if (modsSelected) {
+    if (current.modsSelected) {
       trigger(TOOLBAR_TRIGGER_GROUP, SET_MODS_SELECTED_TRIGGER, false);
     }
     fire(settleToolbarContentToggleCommand());
+    rememberContentWrite(renderedContent, CLEARED_CONTENT);
+  };
+
+  // Our facets, then the game's Content state showing as chips.
+  const clearFilters = () => {
+    fire(clearAssetMenuFiltersCommand());
+    clearContent();
   };
 
   const chips = buildFilterChips({
@@ -399,6 +423,8 @@ export const ControlPane = memo(function ControlPane() {
               send(setAssetMenuViewModeCommand(""));
               // The grouping is the query's; ResetAssetMenu clears it.
               send(resetAssetMenuCommand());
+              // The game's Content state too, where it shows as chips, as Clear filters does.
+              clearContent();
             }}
           >
             {label("Tooltip.LABEL[BetterBuildingMenu.ResetMenu]", "Reset menu")}

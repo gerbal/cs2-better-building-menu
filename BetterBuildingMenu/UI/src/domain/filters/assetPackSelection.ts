@@ -143,7 +143,8 @@ export function contentOptionKind(optionId: string): ContentOptionKind {
  * (see the header), so Clear filters, which resets only our own facets, has to
  * reset those too while this holds, or it leaves a pack chip standing. When it
  * does not, Content is at rest or ticked only where the game's row shows it lit,
- * and Clear leaves the game alone, as it always has.
+ * and Clear leaves the game alone, unless a rail write is still in flight: its
+ * facets have not arrived, so Clear and Reset count it as narrowing.
  */
 export function contentGroupNarrows(facets: AssetMenuFacetState | null | undefined): boolean {
   return (facets?.groups ?? []).some((group) => group?.id === CONTENT_FACET_ID && group.narrowing === true);

@@ -650,9 +650,21 @@ How it works:
   view. Base game or Mods alone stay unmarked only where the row draws them lit, and it draws each
   only beside a pack and only where the toolbar category holds such assets (`hasVanillaAssets`,
   `hasModAssets`). The rail offers both wherever the whole menu does, so a tick on a category
-  with no pack, or none of that kind, narrows as a pack tick does. While Content
-  narrows, Clear filters also resets the game's packs and both toggles, guarded as any Content
-  toggle is, or it would leave a pack chip standing.
+  with no pack, or none of that kind, narrows as a pack tick does. While Content narrows, Clear
+  filters and Reset menu also reset the game's packs and both toggles, guarded as any Content
+  toggle is, or they would leave a pack chip standing. A rail write the bindings have not shown
+  counts as narrowing: the facets that would say so arrive with those bindings, or Reset right
+  after a first tick would leave it ticked.
+- A rail write builds on the rail's last write until the toolbar's bindings show it. They arrive
+  a frame or more after the write, so a second quick tick built from them would hand the setter
+  the state from before the first, undoing it. A write the bindings show settles it and every
+  older one. The game applies them in order, so the state from before the oldest settles none,
+  and a state two writes share (tick B, untick B) is the older one's. A state that is none of
+  them means the game's own row wrote Content, and the bindings win. The writes still in flight
+  a second after the newest are dropped, since the game can rewrite its pack list in place
+  without its binding pushing (see `domain/filters/contentWrites`). Matching is by state, as the
+  bindings carry no write id: a row write inside that second equal to an older rail write still
+  in flight is taken for it, and the next rail tick builds on the rail's newest write instead.
 - A row change redraws only an open menu. The watcher forwards the row from every vanilla
   category click, BBM's menu open or not; a closed one reads the stored row when it next opens.
 
