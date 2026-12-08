@@ -1,0 +1,5 @@
+{
+  "milestone": ["achievedMilestone"],
+  "options": ["textScale","unitSettings"],
+  "toolbar": ["assetPacks","clearAssetSelection","hasModAssets","hasVanillaAssets","modsSelected","selectedAssetMenu","selectedAssetPacks","selectedThemes","setModsSelected","setSelectedAssetPacks","setVanillaSelected","vanillaSelected"]
+}

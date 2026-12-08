@@ -1,4 +1,4 @@
-import { trigger } from "cs2/api";
+import { GAME_BINDINGS, triggerGame } from "game/gameBindings";
 import { useValue, useValueOf } from "bindings/panelValue";
 import { Button } from "cs2/ui";
 import classNames from "classnames";
@@ -15,10 +15,6 @@ import { FilterRail } from "menu/pane/FilterRail/FilterRail";
 import { MetricFilters } from "menu/results/AssetMenuResults/MetricFilters";
 import { buildFilterChips, removableChipCount } from "domain/filters/filterChips";
 import {
-  SET_MODS_SELECTED_TRIGGER,
-  SET_SELECTED_ASSET_PACKS_TRIGGER,
-  SET_VANILLA_SELECTED_TRIGGER,
-  TOOLBAR_TRIGGER_GROUP,
   clearAssetMenuFiltersCommand,
   guardToolbarContentToggleCommand,
   resetAssetMenuCommand,
@@ -151,13 +147,13 @@ export const ControlPane = memo(function ControlPane() {
 
     switch (kind) {
       case "pack":
-        trigger(TOOLBAR_TRIGGER_GROUP, SET_SELECTED_ASSET_PACKS_TRIGGER, after.packs);
+        triggerGame(GAME_BINDINGS.setSelectedAssetPacks, after.packs);
         break;
       case "vanilla":
-        trigger(TOOLBAR_TRIGGER_GROUP, SET_VANILLA_SELECTED_TRIGGER, after.vanillaSelected);
+        triggerGame(GAME_BINDINGS.setVanillaSelected, after.vanillaSelected);
         break;
       case "mods":
-        trigger(TOOLBAR_TRIGGER_GROUP, SET_MODS_SELECTED_TRIGGER, after.modsSelected);
+        triggerGame(GAME_BINDINGS.setModsSelected, after.modsSelected);
         break;
     }
 
@@ -194,13 +190,13 @@ export const ControlPane = memo(function ControlPane() {
 
     fire(guardToolbarContentToggleCommand(CLEARED_CONTENT));
     if (current.packs.length > 0) {
-      trigger(TOOLBAR_TRIGGER_GROUP, SET_SELECTED_ASSET_PACKS_TRIGGER, []);
+      triggerGame(GAME_BINDINGS.setSelectedAssetPacks, []);
     }
     if (current.vanillaSelected) {
-      trigger(TOOLBAR_TRIGGER_GROUP, SET_VANILLA_SELECTED_TRIGGER, false);
+      triggerGame(GAME_BINDINGS.setVanillaSelected, false);
     }
     if (current.modsSelected) {
-      trigger(TOOLBAR_TRIGGER_GROUP, SET_MODS_SELECTED_TRIGGER, false);
+      triggerGame(GAME_BINDINGS.setModsSelected, false);
     }
     fire(settleToolbarContentToggleCommand());
     rememberContentWrite(renderedContent, CLEARED_CONTENT);
