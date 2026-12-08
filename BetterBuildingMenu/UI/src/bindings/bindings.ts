@@ -9,6 +9,7 @@ import { setSortColumnCommand, setSortDescendingCommand, type Command } from "do
 import type { OwnedAssetMenu } from "domain/menu/menuOwnership";
 import type { MenuBranchCount, MenuCategoryTabs } from "domain/menu/menuProgression";
 import { ASSET_MENU_CATALOG_DEFAULT, ASSET_MENU_DEFAULT_HEIGHT, ASSET_MENU_MAX_WIDTH } from "domain/sharedContracts.generated";
+import { bindGameValue, GAME_BINDINGS } from "game/gameBindings";
 import type { ToolbarEntity } from "domain/menu/toolbarEntity";
 import { UPSTREAM_FINDIT_GROUP, UPSTREAM_SHOW_PANEL } from "domain/menu/upstreamFindIt";
 import type { MenuCategoryCount, VanillaMenuCategory } from "domain/menu/vanillaMenuCategories";
@@ -47,7 +48,7 @@ export const BuildingCatalogTableColumns$ = bindValue<string[] | null>(mod.id, "
 export const ActivePrefabId$ = bindValue<number>(mod.id, "ActivePrefabId", 0);
 export const AssetMenuMilestones$ = bindValue<string[]>(mod.id, "AssetMenuMilestones", []);
 /** The game's own binding (MilestoneUISystem): the milestone the city has reached. */
-export const AchievedMilestone$ = bindValue<number>("milestone", "achievedMilestone", 0);
+export const AchievedMilestone$ = bindGameValue<number>(GAME_BINDINGS.achievedMilestone, 0);
 
 // --- The menu and its strip -------------------------------------------------
 
@@ -101,21 +102,21 @@ export const BuildingExtensionMenu$ = bindValue<BuildingExtensionMenuState>(
 
 // --- The game's toolbar, and upstream Find It -------------------------------
 
-export const SelectedAssetMenu$ = bindValue<ToolbarEntity | null>("toolbar", "selectedAssetMenu", null);
-export const SelectedThemes$ = bindValue<ToolbarEntity[]>("toolbar", "selectedThemes", []);
+export const SelectedAssetMenu$ = bindGameValue<ToolbarEntity | null>(GAME_BINDINGS.selectedAssetMenu, null);
+export const SelectedThemes$ = bindGameValue<ToolbarEntity[]>(GAME_BINDINGS.selectedThemes, []);
 // The game's pack selection, not ours: read so the rail shows what is ticked, and
 // written so a rail toggle lands where vanilla's Pack row puts it. See
 // domain/filters/assetPackSelection.
-export const SelectedAssetPacks$ = bindValue<ToolbarEntity[]>("toolbar", "selectedAssetPacks", []);
+export const SelectedAssetPacks$ = bindGameValue<ToolbarEntity[]>(GAME_BINDINGS.selectedAssetPacks, []);
 // The packs the game's Pack row lists: the toolbar CATEGORY's (ToolbarUISystem.BindPacks),
 // not the menu's. Forwarded so the rail offers only the packs this row cannot reach.
-export const AssetPackRow$ = bindValue<{ entity: ToolbarEntity }[]>("toolbar", "assetPacks", []);
+export const AssetPackRow$ = bindGameValue<{ entity: ToolbarEntity }[]>(GAME_BINDINGS.assetPacks, []);
 // Whether that category holds base-game and mod assets: the row draws its Base game and Mods
 // toggles only beside a pack and only where these hold, and the rail marks a tick it does not draw.
-export const CategoryHasVanillaAssets$ = bindValue<boolean>("toolbar", "hasVanillaAssets", false);
-export const CategoryHasModAssets$ = bindValue<boolean>("toolbar", "hasModAssets", false);
-export const VanillaSelected$ = bindValue<boolean>("toolbar", "vanillaSelected", false);
-export const ModsSelected$ = bindValue<boolean>("toolbar", "modsSelected", false);
+export const CategoryHasVanillaAssets$ = bindGameValue<boolean>(GAME_BINDINGS.hasVanillaAssets, false);
+export const CategoryHasModAssets$ = bindGameValue<boolean>(GAME_BINDINGS.hasModAssets, false);
+export const VanillaSelected$ = bindGameValue<boolean>(GAME_BINDINGS.vanillaSelected, false);
+export const ModsSelected$ = bindGameValue<boolean>(GAME_BINDINGS.modsSelected, false);
 // Upstream Find It's panel, when that mod is installed; the fallback covers its
 // absence. See assetMenuMount for why we yield to it.
 export const FindItPanelShown$ = bindValue<boolean>(UPSTREAM_FINDIT_GROUP, UPSTREAM_SHOW_PANEL, false);

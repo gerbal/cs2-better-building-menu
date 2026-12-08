@@ -24,17 +24,20 @@ with the new number. If the game's minor version has moved, update
 
 ## After a game update
 
-The UI tests check the mod against two snapshots of the game's own UI, which
-CI cannot read for itself. Refresh both from the updated install, then run
+The UI tests check the mod against three snapshots of the game's own UI, which
+CI cannot read for itself. Refresh all three from the updated install, then run
 `npm test` in `BetterBuildingMenu/UI`:
 
 ```sh
 node tools/snapshot-game-modules.mjs    # module paths and exports, from index.js
+node tools/snapshot-game-bindings.mjs   # binding and trigger names, from index.js
 node tools/snapshot-game-css-vars.mjs   # CSS variables, from index.css
 ```
 
 A failure in `vanillaModules.test.ts` names each module or export in
 `src/game/vanillaModules.ts` the game has moved or renamed; one in
+`gameBindings.test.ts` names each binding or trigger in
+`src/game/gameBindings.ts` the game's UI no longer uses; one in
 `stylesheetContracts.test.ts` names each CSS variable it no longer defines.
 
 The C# tests transcribe the toolbar's own rules rather than run them, so they
@@ -57,7 +60,6 @@ previous version's, one by one:
 | `BindAssetCategories`, `GetSortedCategories`, `BindAssets` | The menu walk `TryIndexVanillaMenuPlacements` and `SortedCategories`: the menus, their category tabs and what each lists. `[MENU-AUDIT]` compares the index with this walk, so it cannot catch a change here. Also `BuildingCatalogSortColumns.Default`, which sorts by `BuildingCatalogEntry.UIOrder` as `BindAssets` sorts a category by priority; `DefaultSortOrderTests` checks only BBM's own rule |
 | `GetSortedToolbarGroups`, the member sort in `ProcessToolbarBinding` | `ToolbarOrder`: the menus in the bottom bar's order |
 | `FilterOutUpgrades` | `EntryBuilder`'s `IsServiceUpgrade`, the upgrade drop in `BuildingCatalogQueryEngine` and `BuildingCatalogAdapter`, and the walk's own skip in `CategoryTree` |
-| The `toolbar` binding and trigger names `OnCreate` registers: `selectedAssetMenu`, `selectedThemes`, `selectedAssetPacks`, `assetPacks`, `vanillaSelected`, `modsSelected`, `hasVanillaAssets`, `hasModAssets`; `clearAssetSelection`, `setSelectedAssetPacks`, `setVanillaSelected`, `setModsSelected` | `bindings.ts` and `commands.ts`, which bind and fire them by string. After a rename a binding keeps its default and a trigger reaches no handler, with no error and no failing test |
 
 Then the Pack row in the game's own UI, `mouse-tool-options.tsx`, which decides
 when the row draws Base game and Mods (`AssetPackReach.DrawsVanilla`). The

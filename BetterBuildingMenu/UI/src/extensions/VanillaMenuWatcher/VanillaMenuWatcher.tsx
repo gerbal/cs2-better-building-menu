@@ -1,4 +1,4 @@
-import { trigger, useValue } from "cs2/api";
+import { useValue } from "cs2/api";
 import { game, selectedInfo, tool } from "cs2/bindings";
 import { InputActionConsumer } from "cs2/input";
 import { useEffect, useRef } from "react";
@@ -10,12 +10,8 @@ import {
   type WatchState,
 } from "domain/menu/vanillaMenuWatch";
 import { toolbarEntityIndex } from "domain/menu/toolbarEntity";
-import {
-  CLEAR_ASSET_SELECTION_TRIGGER,
-  TOOLBAR_TRIGGER_GROUP,
-  vanillaMenuDeselectedCommand,
-  vanillaMenuSelectedCommand,
-} from "domain/commands";
+import { vanillaMenuDeselectedCommand, vanillaMenuSelectedCommand } from "domain/commands";
+import { GAME_BINDINGS, triggerGame } from "game/gameBindings";
 import {
   FindItPanelShown$,
   OwnsCurrentMenu$,
@@ -28,14 +24,14 @@ import { useCaptureKeydown } from "ui/useCaptureKeydown";
 /** Escape, by code. Cohtml leaves `key` empty for it; `keyCode` is right. */
 const ESCAPE_KEY_CODE = 27;
 
-const BackActions = { Back: () => trigger(TOOLBAR_TRIGGER_GROUP, CLEAR_ASSET_SELECTION_TRIGGER) };
+const BackActions = { Back: () => triggerGame(GAME_BINDINGS.clearAssetSelection) };
 
 const closeOnEscape = (event: KeyboardEvent): void => {
   if (event.keyCode !== ESCAPE_KEY_CODE) {
     return;
   }
 
-  trigger(TOOLBAR_TRIGGER_GROUP, CLEAR_ASSET_SELECTION_TRIGGER);
+  triggerGame(GAME_BINDINGS.clearAssetSelection);
 };
 
 /**

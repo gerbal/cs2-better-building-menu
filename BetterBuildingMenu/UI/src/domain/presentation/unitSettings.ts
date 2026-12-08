@@ -1,4 +1,4 @@
-import { bindValue } from "cs2/api";
+import { bindGameValue, GAME_BINDINGS } from "game/gameBindings";
 import { UnitSystem } from "domain/presentation/assetMenuMetricFormat";
 
 /**
@@ -12,7 +12,7 @@ export interface VanillaUnitSettings {
   unitSystem?: number;
 }
 
-export const UnitSettings$ = bindValue<VanillaUnitSettings>("options", "unitSettings", {});
+export const UnitSettings$ = bindGameValue<VanillaUnitSettings>(GAME_BINDINGS.unitSettings, {});
 
 /**
  * Metric until the binding answers. It is the game's own default and the safer
