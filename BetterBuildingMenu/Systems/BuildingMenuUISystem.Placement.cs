@@ -1,10 +1,13 @@
 ﻿using BetterBuildingMenu.Domain;
 using BetterBuildingMenu.Services;
 using BetterBuildingMenu.Utilities;
+using Game.Input;
 using Game.Prefabs;
 using Game.Tools;
 
 using System;
+
+using Unity.Entities;
 
 namespace BetterBuildingMenu.Systems
 {
@@ -94,11 +97,17 @@ namespace BetterBuildingMenu.Systems
 		/// never got there.</remarks>
 		private void SettleContentToggle()
 		{
-			var armedNow = _toolSystem.activePrefab is { } prefab && _prefabSystem.TryGetEntity(prefab, out var entity)
-				? entity.Index
-				: 0;
+			var armed = _toolSystem.activePrefab is { } prefab && _prefabSystem.TryGetEntity(prefab, out var entity)
+				? entity
+				: Entity.Null;
+			var armedNow = armed.Index;
 
-			switch (_contentToggleGuard.Settle(armedNow, KeepsCardAfterContentWrite))
+			// The setters leave the tool alone with the gamepad, as they decide it themselves.
+			var toolLeftAlone = InputManager.instance?.activeControlScheme == InputManager.ControlScheme.Gamepad;
+			// A card left armed that the toolbar names gets no SelectAsset, so nothing cuts the packs.
+			var selectAssetFollows = !(toolLeftAlone && armedNow == _contentToggleGuard.Card && _gameToolbarSelection.Names(armed));
+
+			switch (_contentToggleGuard.Settle(armedNow, id => KeepsCardAfterContentWrite(id, selectAssetFollows), toolLeftAlone))
 			{
 				case ContentToggleOutcome.Disarm:
 					settingPrefab = true;
@@ -159,12 +168,15 @@ namespace BetterBuildingMenu.Systems
 		/// <summary>Whether the card BBM had armed stays under the selection a Content write left.</summary>
 		/// <remarks>The Content part of the selection is the one the rail announced with the write, so
 		/// it is current here. The themes are not judged: see ContentHalfVisible.</remarks>
-		private bool KeepsCardAfterContentWrite(int id) =>
+		private bool KeepsCardAfterContentWrite(int id, bool selectAssetFollows) =>
 			_indexer.Index.Get(id) is { } entry
 			&& ContentToggleGuard.KeepsCard(
 				BuildingCatalogAdapter.ContentHalfVisible(entry, _toolbarSelection, _assetMenu.Query.DlcIds),
 				entry.VanillaFacts,
-				_toolbarSelection);
+				_toolbarSelection,
+				// The packs the game's selection can hold, as its m_AssetPackQuery reads them.
+				_assetPackDirectory is { } packs ? packs.ContainsKey : null,
+				selectAssetFollows);
 
 		private void OnToolChanged(ToolBaseSystem tool)
 		{

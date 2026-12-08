@@ -17,7 +17,9 @@ How this mod meets other mods, and a record of how popular ones fared beside it.
   `ToolbarUISystem.SelectAsset(entity, true)`, as its asset click does, so Harmony
   patches on the toolbar's `SelectAsset`, `Apply` and `ActivatePrefabTool` run for a
   tile click here. Other prefabs (upgrades) go through `ToolSystem.ActivatePrefabTool`. Where a Content write
-  leaves nothing armed, it sets the toolbar's private `selectedAsset` binding to Null.
+  leaves nothing armed, it sets the toolbar's private `selectedAsset` binding to Null. Where that
+  `SelectAsset` rewrites the toolbar's selected packs or themes in place, it pushes the private
+  `selectedAssetPacks` or `selectedThemes` binding (`TriggerUpdate`), which would not push itself.
 - Marks an armed card the game's pack rule cannot match with an `AssetPackElement`
   naming itself, and a card armed from another menu with a `UIAdditionalGroupElement`
   for the open one, each removed once the card is disarmed.

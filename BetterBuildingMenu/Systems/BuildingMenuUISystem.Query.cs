@@ -200,12 +200,13 @@ namespace BetterBuildingMenu.Systems
 		private void GuardToolbarContentToggle(string packs, bool vanillaSelected, bool modsSelected)
 		{
 			_contentToggleGuard.Arm(_toolSystem.activePrefab is not null, ArmedPackPinCardId());
+			// Before the selection, whose catalog refresh can throw: the marker must be off for the write.
+			ReleasePackPin();
 			SetVanillaToolbarSelection(new VanillaToolbarSelection(
 				_toolbarSelection.SelectedThemes,
 				ParseEntityIndices(packs),
 				vanillaSelected,
 				modsSelected));
-			ReleasePackPin();
 		}
 
 		/// <summary>
@@ -215,8 +216,8 @@ namespace BetterBuildingMenu.Systems
 		/// <remarks>
 		/// Here rather than at our next frame stage, because the game's next SelectAsset can run
 		/// before that: with the gamepad the write leaves the card armed (updateTool is false), and
-		/// SelectAsset would drop the packs from an unmarked card. The frame stage still settles a
-		/// guard this never reached.
+		/// where the toolbar names another asset its SelectAsset would drop the packs from an
+		/// unmarked card. The frame stage still settles a guard this never reached.
 		/// </remarks>
 		private void SettleToolbarContentToggle()
 		{

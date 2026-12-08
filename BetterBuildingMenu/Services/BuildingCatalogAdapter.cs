@@ -69,8 +69,8 @@ namespace BetterBuildingMenu.Services
 		/// <remarks>
 		/// For a Content write judging the card BBM armed (cm-tzku). The write leaves the themes
 		/// alone, and arming a card makes the game select its theme (FilterThemesByAsset), so they
-		/// have no say there; BBM's copy is stale besides, because the game edits that list in place
-		/// and its binding, comparing by reference, never pushes the edit.
+		/// have no say there. BBM's copy can be stale besides: the game edits that list in place, and
+		/// BBM pushes the edit only around its own arm through the toolbar's SelectAsset.
 		/// </remarks>
 		internal static bool ContentHalfVisible(
 			PrefabIndex prefab,
