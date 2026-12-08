@@ -1,8 +1,7 @@
 /**
- * The rail's Content writes the game has not echoed yet. A toggle builds the state it
- * hands the game's setter from the toolbar's bindings, and those arrive a frame or more
- * after a write: a second quick click built from them would undo the first. So a write
- * is remembered until the bindings show it, and the next one builds on it meanwhile.
+ * The rail's Content writes the game has not shown yet. The toolbar's bindings arrive a frame or
+ * more after a write, so a second quick click built from them would undo the first: a write is
+ * remembered until the bindings show it, and the next one builds on it meanwhile.
  */
 
 import { assetPackIndex, type ToolbarContentState } from "./assetPackSelection";
@@ -46,10 +45,9 @@ function copyOf(state: RenderedContent): ToolbarContentState {
 }
 
 /**
- * The writes still in flight once the bindings render this. Showing a write settles it and
- * every older one. Still showing the state from before the oldest, nothing has arrived and
- * they all stand, unless the newest is too old to. Showing anything else, something other
- * than the rail wrote Content, and the bindings win.
+ * The writes still in flight once the bindings render this. The game applies them in order, so the
+ * state from before the oldest settles none, and a state two share is the older one's. Showing a
+ * write settles it and every older one; anything else means another writer, and the bindings win.
  */
 export function settleContentWrites(
   rendered: RenderedContent,
@@ -62,14 +60,18 @@ export function settleContentWrites(
 
   const key = contentKey(rendered);
 
-  for (let i = inFlight.states.length - 1; i >= 0; i--) {
+  if (key === inFlight.base) {
+    return inFlight;
+  }
+
+  for (let i = 0; i < inFlight.states.length; i++) {
     if (contentKey(inFlight.states[i]) === key) {
       const remaining = inFlight.states.slice(i + 1);
       return remaining.length > 0 ? { base: key, states: remaining, sentAt: inFlight.sentAt } : null;
     }
   }
 
-  return key === inFlight.base ? inFlight : null;
+  return null;
 }
 
 /** What the next write builds on: the newest write in flight, or else the bindings. */

@@ -8,6 +8,7 @@ import {
   contentToBuildOn,
   settleContentWrites,
   withContentWrite,
+  type ContentWritesInFlight,
 } from "../src/domain/filters/contentWrites.ts";
 
 const A = { index: 4211, version: 1 };
@@ -25,7 +26,7 @@ describe("Content writes in flight", () => {
 
   it("builds a second quick tick on the first, before the bindings show it", () => {
     // Tick pack A, then B, with the bindings still on the state from before A: the second
-    // write must carry both, where building on the bindings sent [B] and dropped A.
+    // write must carry both, not [B] alone.
     const first = contentAfterToggle("pack", "pack:4211:1", contentToBuildOn(NONE, null));
     const inFlight = settleContentWrites(NONE, withContentWrite(NONE, null, first, T), T + 30);
     const second = contentAfterToggle("pack", "pack:4212:3", contentToBuildOn(NONE, inFlight));
@@ -72,5 +73,40 @@ describe("Content writes in flight", () => {
     packs.push(B);
 
     assert.deepEqual(contentToBuildOn(NONE, inFlight).packs, [A]);
+  });
+});
+
+describe("Content writes in flight, a state two of them share", () => {
+  const C = "pack:4213:1";
+  const indices = (state: { packs: readonly unknown[] }) => state.packs.map((pack) => (pack as typeof A).index);
+
+  // Three quick ticks, as the control pane makes them: each settles against the bindings,
+  // still on the state from before the first, then builds.
+  function threeTicks(ids: string[]) {
+    let inFlight: ContentWritesInFlight | null = null;
+    const writes = [];
+    for (const id of ids) {
+      inFlight = settleContentWrites(NONE, inFlight, T);
+      const write = contentAfterToggle("pack", id, contentToBuildOn(NONE, inFlight));
+      writes.push(write);
+      inFlight = withContentWrite(NONE, inFlight, write, T);
+    }
+    return { inFlight, writes };
+  }
+
+  it("tick A, tick B, untick B: the first write showing does not settle the third", () => {
+    let { inFlight, writes } = threeTicks(["pack:4211:1", "pack:4212:3", "pack:4212:3"]);
+    inFlight = settleContentWrites(writes[0], inFlight, T + 10);
+    inFlight = settleContentWrites(writes[1], inFlight, T + 20);
+
+    assert.deepEqual(indices(contentAfterToggle("pack", C, contentToBuildOn(writes[1], inFlight))), [4211, 4213]);
+  });
+
+  it("tick A, untick A, tick B: the third click keeps the record, and B survives", () => {
+    let { inFlight, writes } = threeTicks(["pack:4211:1", "pack:4211:1", "pack:4212:3"]);
+    inFlight = settleContentWrites(writes[0], inFlight, T + 10);
+    inFlight = settleContentWrites(writes[1], inFlight, T + 20);
+
+    assert.deepEqual(indices(contentAfterToggle("pack", C, contentToBuildOn(writes[1], inFlight))), [4212, 4213]);
   });
 });

@@ -143,9 +143,8 @@ export const ControlPane = memo(function ControlPane() {
       return;
     }
 
-    // The game's trigger re-arms an asset, so it goes between our guard, which
-    // announces the state it leaves, and our settle, all in this one handler so the
-    // game's next frame sees the outcome. See the commands. Built on a write the
+    // The game's trigger re-arms an asset, so it goes between our guard and our settle, in
+    // this one handler so the game's next frame sees the outcome. Built on a write the
     // bindings have not shown yet, if any, or a second quick click undoes the first.
     const after = contentAfterToggle(kind, optionId, contentForNextWrite(renderedContent));
     fire(guardToolbarContentToggleCommand(after));

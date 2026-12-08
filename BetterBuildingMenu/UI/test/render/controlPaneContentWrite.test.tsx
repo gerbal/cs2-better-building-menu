@@ -128,6 +128,22 @@ describe("a Content write from the control pane", () => {
     ]);
   });
 
+  it("clears a tick the bindings have not shown yet", () => {
+    toggle(CONTENT_MODS);
+    triggers.length = 0;
+    act(() => tree.root.find((node) => node.props["aria-label"] === "Clear filters" && typeof node.props.onSelect === "function").props.onSelect());
+
+    assert.deepEqual(sent(), [
+      "BetterBuildingMenu.ClearAssetMenuFilters",
+      "BetterBuildingMenu.GuardToolbarContentToggle",
+      "toolbar.setSelectedAssetPacks",
+      "toolbar.setVanillaSelected",
+      "toolbar.setModsSelected",
+      "BetterBuildingMenu.SettleToolbarContentToggle",
+    ]);
+    assert.deepEqual(triggers.find((call) => call.name === "setModsSelected")!.args, [false]);
+  });
+
   it("brackets Clear filters' setters the same way", () => {
     act(() => tree.root.find((node) => node.props["aria-label"] === "Clear filters" && typeof node.props.onSelect === "function").props.onSelect());
 
