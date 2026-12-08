@@ -37,6 +37,34 @@ A failure in `vanillaModules.test.ts` names each module or export in
 `src/game/vanillaModules.ts` the game has moved or renamed; one in
 `stylesheetContracts.test.ts` names each CSS variable it no longer defines.
 
+The C# tests transcribe the toolbar's own rules rather than run them, so they
+stay green when the game changes one. Decompile the updated `Game.dll` (ILSpy,
+say) and compare these members of `Game.UI.InGame.ToolbarUISystem` with the
+previous version's, one by one:
+
+| Members | What in BBM depends on them |
+|---|---|
+| `IsModAsset` | `VanillaAssetFacts.From` |
+| `IsMatchingPack` | `ArmedPackPin`, `ContentToggleGuard.KeepsCard`, and the transcription in `ArmedPackPinTests` |
+| `IsMatchingTheme` | Nothing copies it, but it decides when `SelectAsset` calls `FilterThemesByAsset`, which `GameToolbarSelection`'s theme push and `ContentHalfVisible` rely on |
+| `IsMatchingAssetCategory` | `ArmedMenuPin`, which writes the `UIAdditionalGroupElement` groups it reads |
+| `FilterByThemes`, `FilterByPacks` | `VanillaToolbarFilter` |
+| `FilterPacksByAsset`, `FilterThemesByAsset` | `KeepsCard`'s rule for a cut that changes nothing, and `GameToolbarSelection`'s push of a list rewritten in place |
+| `SetSelectedAssetPacks`, `SetVanillaSelected`, `SetModsSelected` | `ContentToggleGuard`, and the rail's guard and settle around them |
+| `SelectAsset`, `Apply`, `OnUpdate` | `GameToolbarSelection`, and what the toolbar re-arms each frame |
+| `BindPacks`, `GetAssetSourcesInCategory` | `AssetPackReach`: which packs the game's row lists |
+| `UpdateHighlights`, `m_ToolbarGroupsBinding`, `m_AssetMenuCategoriesBinding` | `RefreshVanillaToolbarBindings`, which re-sends the toolbar's unlock highlights |
+| `BindAssetCategories`, `GetSortedCategories`, `BindAssets` | The menu walk `TryIndexVanillaMenuPlacements` and `SortedCategories`: the menus, their category tabs and what each lists. `[MENU-AUDIT]` compares the index with this walk, so it cannot catch a change here. Also `BuildingCatalogSortColumns.Default`, which sorts by `BuildingCatalogEntry.UIOrder` as `BindAssets` sorts a category by priority; `DefaultSortOrderTests` checks only BBM's own rule |
+| `GetSortedToolbarGroups`, the member sort in `ProcessToolbarBinding` | `ToolbarOrder`: the menus in the bottom bar's order |
+| `FilterOutUpgrades` | `EntryBuilder`'s `IsServiceUpgrade`, the upgrade drop in `BuildingCatalogQueryEngine` and `BuildingCatalogAdapter`, and the walk's own skip in `CategoryTree` |
+| The `toolbar` binding and trigger names `OnCreate` registers: `selectedAssetMenu`, `selectedThemes`, `selectedAssetPacks`, `assetPacks`, `vanillaSelected`, `modsSelected`, `hasVanillaAssets`, `hasModAssets`; `clearAssetSelection`, `setSelectedAssetPacks`, `setVanillaSelected`, `setModsSelected` | `bindings.ts` and `commands.ts`, which bind and fire them by string. After a rename a binding keeps its default and a trigger reaches no handler, with no error and no failing test |
+
+Then the Pack row in the game's own UI, `mouse-tool-options.tsx`, which decides
+when the row draws Base game and Mods (`AssetPackReach.DrawsVanilla`). The
+private members BBM reflects are pinned by `GameToolbarSelectionTests` and
+`UnlockHighlightFieldTests`, which fail on a rename or a changed type; a changed
+body fails nothing.
+
 ## Build and test
 
 From the repository root:
