@@ -795,10 +795,13 @@ Residuals:
 
 - Between the game's trigger and our settle, the game's pick is armed for the rest of that
   handler. Nothing draws it: the infoview a tool brings is set at the tool update
-  (`ToolSystem.ToolUpdate`), after the settle. What runs at once does: `ToolSystem` raises its
-  tool and prefab events to every subscriber, so another mod listening hears a pick the player
-  never made, then its undoing, and `Apply` writes the pick into `m_LastSelectedAssets` for its
-  category (see the next residual).
+  (`ToolSystem.ToolUpdate`), after the settle. What runs at once does: the pick's tool raises
+  `ToolSystem.EventPrefabChanged` from its prefab setter (the Zone tool raises none), and
+  `ToolSystem.activeTool` raises `EventToolChanged` where the tool changes. Every subscriber hears
+  a pick the player never made, then its undoing: the game's own (`ToolUISystem` for both events;
+  `UpgradeMenuUISystem`, `SelectedInfoUISystem` and its sections for the tool event), BBM, and
+  other mods. `Apply` also writes the pick into `m_LastSelectedAssets` for its category (see the
+  next residual).
 - Where the card goes, nothing stays armed, where vanilla would arm the category's first asset.
   BBM's grid is the menu the player is looking at, and the game's category need not be its tab.
   The toolbar's `m_LastSelectedAssets` still names the setter's pick for that category, so

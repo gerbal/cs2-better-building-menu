@@ -45,17 +45,21 @@ previous version's, one by one:
 | Members | What copies them |
 |---|---|
 | `IsModAsset` | `VanillaAssetFacts.From` |
-| `IsMatchingPack`, `IsMatchingTheme` | `ArmedPackPin`, `ContentToggleGuard.KeepsCard`, and the transcription in `ArmedPackPinTests` |
+| `IsMatchingPack` | `ArmedPackPin`, `ContentToggleGuard.KeepsCard`, and the transcription in `ArmedPackPinTests` |
+| `IsMatchingTheme` | Nothing copies it, but it decides when `SelectAsset` calls `FilterThemesByAsset`, which `GameToolbarSelection`'s theme push and `ContentHalfVisible` rely on |
+| `IsMatchingAssetCategory` | `ArmedMenuPin`, which writes the `UIAdditionalGroupElement` groups it reads |
 | `FilterByThemes`, `FilterByPacks` | `VanillaToolbarFilter` |
 | `FilterPacksByAsset`, `FilterThemesByAsset` | `KeepsCard`'s rule for a cut that changes nothing, and `GameToolbarSelection`'s push of a list rewritten in place |
 | `SetSelectedAssetPacks`, `SetVanillaSelected`, `SetModsSelected` | `ContentToggleGuard`, and the rail's guard and settle around them |
 | `SelectAsset`, `Apply`, `OnUpdate` | `GameToolbarSelection`, and what the toolbar re-arms each frame |
 | `BindPacks`, `GetAssetSourcesInCategory` | `AssetPackReach`: which packs the game's row lists |
+| `UpdateHighlights`, `m_ToolbarGroupsBinding`, `m_AssetMenuCategoriesBinding` | `RefreshVanillaToolbarBindings`, which re-sends the toolbar's unlock highlights |
 
 Then the Pack row in the game's own UI, `mouse-tool-options.tsx`, which decides
 when the row draws Base game and Mods (`AssetPackReach.DrawsVanilla`). The
-private members BBM calls are pinned by `GameToolbarSelectionTests`, which
-fails on a rename; a changed body fails nothing.
+private members BBM reflects are pinned by `GameToolbarSelectionTests` and
+`UnlockHighlightFieldTests`, which fail on a rename or a changed type; a changed
+body fails nothing.
 
 ## Build and test
 

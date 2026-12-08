@@ -113,12 +113,16 @@ namespace BetterBuildingMenu.Systems
 		/// </remarks>
 		private void RefreshVanillaToolbarBindings()
 		{
-			_toolbarGroupsBinding ??= ToolbarField<Colossal.UI.Binding.RawValueBinding>("m_ToolbarGroupsBinding");
-			_assetCategoriesBinding ??= ToolbarField<Colossal.UI.Binding.RawMapBinding<Entity>>("m_AssetMenuCategoriesBinding");
+			_toolbarGroupsBinding ??= ToolbarField<Colossal.UI.Binding.RawValueBinding>(ToolbarGroupsBindingName);
+			_assetCategoriesBinding ??= ToolbarField<Colossal.UI.Binding.RawMapBinding<Entity>>(AssetMenuCategoriesBindingName);
 
 			_toolbarGroupsBinding?.Update();
 			_assetCategoriesBinding?.UpdateAll();
 		}
+
+		/// <summary>The private ToolbarUISystem fields <see cref="RefreshVanillaToolbarBindings"/> reads.</summary>
+		internal const string ToolbarGroupsBindingName = "m_ToolbarGroupsBinding";
+		internal const string AssetMenuCategoriesBindingName = "m_AssetMenuCategoriesBinding";
 
 		/// <summary>A private ToolbarUISystem field, or null once a game update has renamed or retyped it.</summary>
 		/// <remarks>Warned about once per field, so the log says why a cleared pip still shows.</remarks>
