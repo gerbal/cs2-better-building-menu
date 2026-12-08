@@ -156,3 +156,64 @@ describe("a Content write from the control pane", () => {
     ]);
   });
 });
+
+describe("a Content state that does not narrow", () => {
+  const tree = mountEach();
+
+  beforeEach(() => {
+    resetBindings();
+    resetAssetMenuView();
+    forgetContentWrites();
+    seed(AssetMenu$, "Zones");
+    seed(BuildingCatalog$, catalogPage([entry(1)]));
+    // Base game ticked where the game's own row draws it: the game's state, not a BBM filter.
+    seed(SelectedAssetPacks$, []);
+    seed(VanillaSelected$, true);
+    seed(ModsSelected$, false);
+    seed(AssetMenuFacets$, {
+      groups: [
+        {
+          id: CONTENT_FACET_ID,
+          label: "Content",
+          narrowing: false,
+          options: [
+            { id: CONTENT_VANILLA, label: "Base game", selected: true },
+            { id: CONTENT_MODS, label: "Mods", selected: false },
+            { id: HOTELS_ID, label: "Hotels And Motels", selected: false },
+          ],
+        },
+      ],
+      hasSelection: false,
+    });
+    tree.mount(<ControlPane />);
+    triggers.length = 0;
+  });
+
+  const toggle = (optionId: string) =>
+    act(() => tree.root.find((node) => typeof node.props.onToggleOption === "function").props.onToggleOption(CONTENT_FACET_ID, optionId));
+  const reset = () =>
+    act(() => tree.root.find((node) => typeof node.props.className === "string" && node.type === "button" && /reset/i.test(node.props.className)).props.onClick());
+
+  it("is left alone by Reset menu", () => {
+    reset();
+
+    assert.deepEqual(sent(), ["BetterBuildingMenu.SetAssetMenuViewMode", "BetterBuildingMenu.ResetAssetMenu"]);
+  });
+
+  it("clears a first tick on Reset menu before the bindings show it", () => {
+    // The facets that would say the tick narrows arrive with the bindings, a frame or more on.
+    toggle(HOTELS_ID);
+    triggers.length = 0;
+    reset();
+
+    assert.deepEqual(sent(), [
+      "BetterBuildingMenu.SetAssetMenuViewMode",
+      "BetterBuildingMenu.ResetAssetMenu",
+      "BetterBuildingMenu.GuardToolbarContentToggle",
+      "toolbar.setSelectedAssetPacks",
+      "toolbar.setVanillaSelected",
+      "BetterBuildingMenu.SettleToolbarContentToggle",
+    ]);
+    assert.deepEqual(triggers.find((call) => call.name === "setSelectedAssetPacks")!.args, [[]]);
+  });
+});

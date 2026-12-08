@@ -106,6 +106,12 @@ export function contentForNextWrite(rendered: RenderedContent): ToolbarContentSt
   return contentToBuildOn(rendered, pending);
 }
 
+/** Whether a write is still waiting for the bindings to show it. */
+export function contentWriteInFlight(rendered: RenderedContent): boolean {
+  noteRenderedContent(rendered);
+  return pending !== null;
+}
+
 /** Remembers a write until the bindings show it. Call it after contentForNextWrite, with the same state. */
 export function rememberContentWrite(rendered: RenderedContent, written: ToolbarContentState): void {
   pending = withContentWrite(rendered, pending, written, Date.now());

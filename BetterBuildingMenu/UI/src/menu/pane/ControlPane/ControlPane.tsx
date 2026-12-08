@@ -37,7 +37,7 @@ import {
   contentOptionKind,
   isContentFacetCommand,
 } from "domain/filters/assetPackSelection";
-import { contentForNextWrite, contentKey, noteRenderedContent, rememberContentWrite } from "domain/filters/contentWrites";
+import { contentForNextWrite, contentKey, contentWriteInFlight, noteRenderedContent, rememberContentWrite } from "domain/filters/contentWrites";
 import { countActiveMetricRanges, metricRangesFromState } from "domain/filters/buildingCatalogRanges";
 import { DEFAULT_VIEW_MODE, ViewModeBar } from "menu/results/GroupedResults/ViewModeBar";
 import type { CatalogViewMode } from "menu/results/GroupedResults/GroupedResults";
@@ -181,7 +181,9 @@ export const ControlPane = memo(function ControlPane() {
   // Reset menu alike. The guard first, as for any Content toggle: unticking the last
   // pick with nothing armed makes the game arm the category's first asset.
   const clearContent = () => {
-    if (!contentGroupNarrows(facets)) {
+    // The facets that say a write narrows arrive with the bindings that show it, so a
+    // rail write still in flight counts too.
+    if (!contentGroupNarrows(facets) && !contentWriteInFlight(renderedContent)) {
       return;
     }
 

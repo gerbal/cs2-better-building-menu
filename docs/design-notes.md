@@ -652,7 +652,9 @@ How it works:
   `hasModAssets`). The rail offers both wherever the whole menu does, so a tick on a category
   with no pack, or none of that kind, narrows as a pack tick does. While Content narrows, Clear
   filters and Reset menu also reset the game's packs and both toggles, guarded as any Content
-  toggle is, or they would leave a pack chip standing.
+  toggle is, or they would leave a pack chip standing. A rail write the bindings have not shown
+  counts as narrowing: the facets that would say so arrive with those bindings, or Reset right
+  after a first tick would leave it ticked.
 - A rail write builds on the rail's last write until the toolbar's bindings show it. They arrive
   a frame or more after the write, so a second quick tick built from them would hand the setter
   the state from before the first, undoing it. A write the bindings show settles it and every
