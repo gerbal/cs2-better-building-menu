@@ -1,6 +1,39 @@
 [
   {
     "Stable": true,
+    "Version": "0.2.12",
+    "Date": "2026-12-21",
+    "ChangeGroups": [
+      {
+        "Name": "Changes",
+        "Changes": [
+          "Roads follows game version 1.7, which moved paths, quays and piers into the game's own Roads menu. Park Adventures' park paths now have a Park Infrastructure tab in Roads; they were in a tab called Roads, inside Roads. The transit lanes tab now shows its name instead of \"TransitLanes\".",
+          "The Content filter now lists asset packs too, when the game's own Pack row leaves them out. That row only shows the packs of one toolbar category at a time. In Zones, a pack such as Hotels And Motels, which has only commercial zones, could not be picked while the game's toolbar was on Residential Zones.",
+          "After Search everything, a \"Back to\" button beside All menus returns to the menu you came from. Your search text and filters stay.",
+          "The table leaves out a column when nothing listed has a figure for it. A Roads tab such as Highways used to show five empty columns."
+        ]
+      },
+      {
+        "Name": "Fixed",
+        "Changes": [
+          "Ticking Base game, Mods or an asset pack hid everything made for a particular theme. With the North American theme and Chicago Region Pack ticked, Zones showed one of the pack's six zones.",
+          "Several ticks under Content now add up. Before, once you ticked one option, the list could offer nothing else to tick.",
+          "Ticking something under Content no longer swaps or drops the asset you picked, as long as the menu still shows it. With a DLC and an asset pack both ticked, picking one of the DLC's assets no longer unticks the pack.",
+          "A tick under Content now gets its own chip, so you can see it and remove it, unless it is a Base game or Mods tick that the game's own Pack row already shows. Reset menu and Clear filters now clear those ticks too; before, they left Base game and Mods on.",
+          "The game's own Theme and Pack buttons now work on the asset you picked in this menu. Before, they could swap it for the first asset in its category, or for one you had picked earlier.",
+          "Picking a transit lane, a track or a park path in Roads keeps you in Roads. It used to jump to Transportation or Parks & Recreation.",
+          "Tabs stay put while you search or set a range, with a count of 0 where nothing matches. Before, they could disappear, even the one you were in.",
+          "Group by keeps your grouping while you search or set a range. Before, it could fall back to None.",
+          "Setting one range no longer changes the limits shown for the others, which could keep buildings hidden after you cleared it.",
+          "Clicking two toolbar menus in quick succession could leave the panel on the first one. It now ends on the second.",
+          "Shortened names on tiles are easier to read: a word too long for its line loses its end, not its middle, as in \"Hydroelec…\" instead of \"Hydr…ctric\".",
+          "If the mod's log level was set to debug, loading a city wrote tens of thousands of lines to its log and took noticeably longer. Normal installs were not affected."
+        ]
+      }
+    ]
+  },
+  {
+    "Stable": true,
     "Version": "0.2.11",
     "Date": "2026-12-03",
     "ChangeGroups": [
