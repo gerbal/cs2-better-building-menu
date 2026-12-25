@@ -556,7 +556,7 @@ namespace BetterBuildingMenu.Tests
 		[Fact]
 		public void GatheredRoadsShareTheirGameCategorysTabAndIcon()
 		{
-			// cm-8bh7. Park Adventures' park paths are roads the game files under Parks &
+			// Park Adventures' park paths are roads the game files under Parks &
 			// Recreation's Park Infrastructure: gathered, they are one tab named and drawn as the
 			// game's category, not a tab reading "Roads".
 			const string parkInfrastructure = "ParkInfrastructureUICategoryAsset";

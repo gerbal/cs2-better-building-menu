@@ -70,7 +70,7 @@ namespace BetterBuildingMenu.Services
 		/// <remarks>
 		/// Judged over <see cref="ShapeMenu"/>: in a menu, the menu before the search and ranges;
 		/// in Search everything, its matches. Judged over what the search and ranges left, one branch left took Development off the picker, and the page fell to
-		/// None and lost its headings until the range was cleared (cm-smhy).
+		/// None and lost its headings until the range was cleared.
 		/// </remarks>
 		public string[] GroupDimensions => _dimensions ??= BuildingCatalogGrouping.OfferedDimensions(ShapeMenu, _educationMenu);
 
@@ -89,7 +89,7 @@ namespace BetterBuildingMenu.Services
 		/// splits (Parking); every other menu by the kind most of its buildings draw under.</summary>
 		/// <remarks>
 		/// Judged on the tab the player picked, but before the search and ranges where
-		/// <see cref="KeepsShape"/>, so the second level does not change as they type (cm-smhy).
+		/// <see cref="KeepsShape"/>, so the second level does not change as they type.
 		/// </remarks>
 		private string MenuDefaultThenBy()
 		{
@@ -153,8 +153,8 @@ namespace BetterBuildingMenu.Services
 		/// </summary>
 		/// <remarks>
 		/// InScope clears the facets but not the search or the ranges. The bounds need a set taken
-		/// before the ranges (cm-gdyw), and which tabs a row draws needs one taken before both
-		/// (cm-1v2t); every narrower set is taken from this one, so the snapshot is walked once.
+		/// before the ranges, and which tabs a row draws needs one taken before both;
+		/// every narrower set is taken from this one, so the snapshot is walked once.
 		/// </remarks>
 		private BuildingCatalogEntry[] OpenMenu => _openMenu ??= BuildingCatalogQueryEngine.InScope(
 			_snapshot,
@@ -196,7 +196,7 @@ namespace BetterBuildingMenu.Services
 		/// From <see cref="RangeFreeMenu"/>, not <see cref="MenuSet"/>, which is ranged
 		/// already. Bounds taken over a ranged set narrow with every range, and an untouched
 		/// field shows its bound and sends it back as a real limit once the other end is
-		/// typed (cm-gdyw).
+		/// typed.
 		/// </remarks>
 		private BuildingCatalogEntry[] RangeFreeSet => _rangeFreeSet ??= HasRanges
 			? BuildingCatalogQueryEngine.InScope(RangeFreeMenu, BuildingCatalogMetricRange.Clear(_query)).ToArray()
@@ -212,7 +212,7 @@ namespace BetterBuildingMenu.Services
 		/// <remarks>
 		/// A row decides its tabs here and counts them over <see cref="TabSet"/>. Decided over the
 		/// narrowed set, a search or range that left one tab hid the row, and with a tab picked
-		/// the list went empty with no tab, not even All, left to click (cm-1v2t).
+		/// the list went empty with no tab, not even All, left to click.
 		/// </remarks>
 		private BuildingCatalogEntry[] OpenTabSet => _openTabSet ??= KeepsShape
 			? BuildingCatalogQueryEngine.InScope(OpenMenu, Opened(_query) with { StripTabs = null }).ToArray()
@@ -239,7 +239,7 @@ namespace BetterBuildingMenu.Services
 		/// The menu set the page is grouped from: Parking's lone branches folded where the category
 		/// heads the branches (RoadsLoneBranches), the menu set itself everywhere else. The second
 		/// level's default is judged on the same fold, of the menu before the search and ranges where
-		/// <see cref="KeepsShape"/> (cm-smhy); the fold of what they leave can differ, as a branch
+		/// <see cref="KeepsShape"/>; the fold of what they leave can differ, as a branch
 		/// they cut to one building folds, but that moves headings, not which level is drawn.
 		/// </summary>
 		private IReadOnlyList<BuildingCatalogEntry> GroupedSet =>
@@ -269,7 +269,7 @@ namespace BetterBuildingMenu.Services
 
 		public BuildingCatalogMetricRangeState MetricBounds => _bounds ??= CatalogFacets.MetricBoundsOf(RangeFreeSet);
 
-		/// <summary>The table's metric columns some entry in view has a figure for (cm-fc7x).</summary>
+		/// <summary>The table's metric columns some entry in view has a figure for.</summary>
 		/// <remarks>
 		/// Over the bounds' set: every row the menu, tab and search hold, not the page, so
 		/// Load more never brings a column in; and with the facets and ranges cleared, so
@@ -280,7 +280,7 @@ namespace BetterBuildingMenu.Services
 		// Content is counted before its own filters run, because they are upstream of
 		// InScope and InScope cannot undo them. With nothing on the Content axis ticked
 		// the content scope IS the view set. The pack reach decides which packs the
-		// Content group offers: those the game's row cannot (cm-q7a2).
+		// Content group offers: those the game's row cannot.
 		public BuildingCatalogFacetState FacetState => _facets ??= CatalogFacets.BuildFacetState(
 			ViewSet,
 			_query,
@@ -298,7 +298,7 @@ namespace BetterBuildingMenu.Services
 		/// one tab does not read every other as empty. Search and ranges count; the facet
 		/// selections do not. Counted against the category the entry answers to IN THIS MENU
 		/// rather than its own UiCategory. Every category the menu holds before the search and
-		/// ranges is listed, at 0 where they empty it, so its tab stays drawn (cm-1v2t).
+		/// ranges is listed, at 0 where they empty it, so its tab stays drawn.
 		/// </remarks>
 		public IReadOnlyList<MenuCategoryCount> MenuCategoryCounts => _counts ??= ComputeMenuCategoryCounts();
 
@@ -355,7 +355,7 @@ namespace BetterBuildingMenu.Services
 			}
 
 			// The menu set narrowed to that category, tier kept, tabs cleared: the tabs from it
-			// before the search and ranges, their counts after (cm-1v2t).
+			// before the search and ranges, their counts after.
 			var counts = CountBy(
 				BuildingCatalogQueryEngine.InScope(MenuSet, _query with { UiCategory = category, StripTabs = null }),
 				entry => entry.DevTreeBranch ?? string.Empty);
@@ -402,7 +402,7 @@ namespace BetterBuildingMenu.Services
 		/// categories expands. A menu vanilla never split takes the axis that cuts most
 		/// evenly — smallest largest bucket — among a short hand-picked list of cuts the
 		/// game itself authored; an axis yielding fewer than two groups is not a choice.
-		/// Judged before the search and ranges, so neither can take the row away (cm-1v2t).
+		/// Judged before the search and ranges, so neither can take the row away.
 		/// </remarks>
 		public string StripAxis => _axis ??= ComputeStripAxis();
 
@@ -475,7 +475,7 @@ namespace BetterBuildingMenu.Services
 		/// <summary>The tabs <paramref name="shape"/> splits into on <paramref name="axis"/>, counted over <paramref name="counted"/>.</summary>
 		/// <remarks>
 		/// Ordered by the shape's own sizes, so a tab does not move under the cursor while the
-		/// player types (cm-1v2t).
+		/// player types.
 		/// </remarks>
 		private IReadOnlyList<MenuBranchCount> StripTabsFor(
 			IEnumerable<BuildingCatalogEntry> shape,
@@ -602,7 +602,7 @@ namespace BetterBuildingMenu.Services
 				: CatalogStripTabs.TabIcon(whole, axis == StripAxes.Development, allowCategoryGlyph);
 		}
 
-		/// <summary>The school-level tabs: those the menu holds before the search and ranges, counted after (cm-1v2t).</summary>
+		/// <summary>The school-level tabs: those the menu holds before the search and ranges, counted after.</summary>
 		public IReadOnlyList<MenuBranchCount> SchoolTierCounts => _tiers ??= ComputeSchoolTierCounts();
 
 		private IReadOnlyList<MenuBranchCount> ComputeSchoolTierCounts()

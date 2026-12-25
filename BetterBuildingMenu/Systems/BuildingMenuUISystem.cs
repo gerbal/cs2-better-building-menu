@@ -52,7 +52,7 @@ namespace BetterBuildingMenu.Systems
 		// Only for releasing the toolbar's menu selection when the asset menu closes;
 		// see CloseAssetMenu.
 		private Game.UI.InGame.ToolbarUISystem _toolbarUISystem = null!;
-		// The toolbar's own asset selection, kept naming what BBM arms (cm-bxvx).
+		// The toolbar's own asset selection, kept naming what BBM arms.
 		private Services.GameToolbarSelection _gameToolbarSelection = null!;
 
 

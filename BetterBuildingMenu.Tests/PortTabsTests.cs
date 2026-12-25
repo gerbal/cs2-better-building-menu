@@ -37,7 +37,7 @@ namespace BetterBuildingMenu.Tests
 		[InlineData("TransportationTram")]
 		public void AnyOtherRoadTakesTheTabOfItsGameCategory(string category)
 		{
-			// cm-8bh7. Park Adventures (1.7.0) files its park paths and Service Vehicle Road, roads all,
+			// Park Adventures (1.7.0) files its park paths and Service Vehicle Road, roads all,
 			// under Parks & Recreation's Park Infrastructure, and a mod's tram road sits in Transportation's
 			// Tram: by subcategory each read "Roads", a second Roads tab inside Roads.
 			var road = nameof(PrefabSubCategory.Networks_Roads);

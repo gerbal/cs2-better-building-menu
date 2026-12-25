@@ -15,7 +15,7 @@ namespace BetterBuildingMenu.Tests
 	/// <remarks>
 	/// Vanilla's tool-options panel is on screen while the asset menu is open, but its Pack row
 	/// is the toolbar CATEGORY's (ToolbarUISystem.BindPacks, decompile :675), not the menu's:
-	/// a pack only another category uses is unreachable there (cm-q7a2). So the rail offers
+	/// a pack only another category uses is unreachable there. So the rail offers
 	/// exactly the packs that row does not list, plus a DLC shipping no pack, reachable only by
 	/// DlcId, and never restates the row.
 	/// </remarks>
@@ -80,7 +80,7 @@ namespace BetterBuildingMenu.Tests
 		[Fact]
 		public void APackOnlyAnotherCategoryUsesIsOffered()
 		{
-			// cm-q7a2: the game's row lists the toolbar category's packs only, so Pack B, which
+			// The game's row lists the toolbar category's packs only, so Pack B, which
 			// only another category of the menu uses, is reachable from nowhere but here.
 			var group = Group(new[] { Entry(1, 4211), Entry(2, 4212), SanFrancisco }, Reach(4211));
 
@@ -227,8 +227,8 @@ namespace BetterBuildingMenu.Tests
 		[Fact]
 		public void ADlcWhosePackOnlyAnotherCategoryUsesIsReachableAsThatPack()
 		{
-			// Before cm-q7a2 this DLC was unreachable both ways: its pack spoke for it, so no
-			// dlc: option, and the row did not list the pack.
+			// The pack speaks for this DLC, so there is no dlc: option, and the game's row does not
+			// list the pack: offered nowhere else, the pack must be offered here.
 			var group = Group(new[] { Entry(1, 4212) with { DlcId = "77" }, SanFrancisco }, Reach(4211));
 
 			var ids = Ids(group);

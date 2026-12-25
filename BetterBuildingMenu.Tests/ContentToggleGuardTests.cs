@@ -5,7 +5,7 @@ namespace BetterBuildingMenu.Tests
 {
 	/// <summary>The game's Base game, Mods and pack toggles arm the first unlocked asset of the open
 	/// category when nothing is armed (ToolbarUISystem.GetFirstUnlockedItem), and swap a card BBM armed
-	/// for another (cm-tzku); the Content facet drives them.</summary>
+	/// for another; the Content facet drives them.</summary>
 	public sealed class ContentToggleGuardTests
 	{
 		private const int Card = 90;
@@ -70,7 +70,7 @@ namespace BetterBuildingMenu.Tests
 		[Fact]
 		public void PutsBackTheCardBbmArmedWhenTheToggleSwappedIt()
 		{
-			// cm-tzku: the setters start from the toolbar's selectedAsset binding, which a BBM arm
+			// The setters start from the toolbar's selectedAsset binding, which a BBM arm
 			// never updates, so they armed something else though the card still showed.
 			var guard = new ContentToggleGuard();
 			guard.Arm(hadPrefab: true, armedCard: Card);
@@ -171,7 +171,7 @@ namespace BetterBuildingMenu.Tests
 
 		[Fact]
 		public void KeepsAPackLessCardTheRailShowsBesideAPack() =>
-			// Shown through a DLC tick; the pin keeps the packs when it is armed (cm-cncl).
+			// Shown through a DLC tick; the pin keeps the packs when it is armed.
 			Assert.True(ContentToggleGuard.KeepsCard(true, PackLess(), After(packs: Chicago)));
 
 		[Fact]

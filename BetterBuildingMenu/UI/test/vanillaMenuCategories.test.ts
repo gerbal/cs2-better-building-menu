@@ -147,7 +147,7 @@ describe("Which category tabs are worth drawing", () => {
     assert.deepEqual(visibleCategories(categories, null).map((c) => c.id), ["SmallRoads", "Ship"]);
   });
 
-  it("keeps a tab the backend listed at zero (cm-1v2t)", () => {
+  it("keeps a tab the backend listed at zero", () => {
     // The backend lists every category the menu holds before the search and
     // ranges, at 0 where they empty it. Hiding those took the picked tab away
     // while the player typed; only absence means the menu holds nothing there.

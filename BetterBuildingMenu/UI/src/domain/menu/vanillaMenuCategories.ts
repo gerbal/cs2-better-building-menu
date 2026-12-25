@@ -96,7 +96,7 @@ export function allTabTotal(
  * The tabs worth drawing: the ones the menu holds something under, since the
  * tab list and the membership rule answer different questions and can disagree.
  * A tab the counts list at 0 stays: the search or a range emptied it, and
- * hiding it would take a picked tab away while the player types (cm-1v2t).
+ * hiding it would take a picked tab away while the player types.
  * Before the counts land the full list is kept, so the strip cannot flicker.
  */
 export function visibleCategories(

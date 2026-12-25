@@ -2,7 +2,7 @@
  * The asset-pack facet, which reads and writes the GAME's selection rather than
  * a second one of its own — the toolbar already owns this axis. The game's row is
  * per category (ToolbarUISystem.BindPacks), the menu is wider: the rail carries the
- * packs that row cannot reach, and never restates the ones it lists (cm-q7a2).
+ * packs that row cannot reach, and never restates the ones it lists.
  */
 
 import type { Command } from "../commands";
@@ -103,7 +103,7 @@ export const CLEARED_CONTENT: Readonly<ToolbarContentState> = Object.freeze({
 /**
  * The game's Content state once this option's toggle has run. The rail hands the
  * same packs to the game's trigger and announces the whole state to C# just before
- * it, so the two cannot disagree (cm-tzku).
+ * it, so the two cannot disagree.
  */
 export function contentAfterToggle(
   kind: "pack" | "vanilla" | "mods",

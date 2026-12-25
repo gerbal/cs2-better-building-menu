@@ -195,7 +195,7 @@ are, not over the page the UI holds, so Load more never brings a column in, and 
 the facets and metric ranges cleared, so ticking a facet or typing a range does not
 redraw the header. The bounds are taken the same way: over a ranged set they narrowed
 with every range, and an untouched field sends its bound back as a real limit once
-the other end is typed (cm-gdyw). A listing that mixes
+the other end is typed. A listing that mixes
 networks and buildings keeps every column any of its rows fills. An empty column goes
 even when sorted by: a sort carried over from another menu ties every row there, and
 the pane's sort picker still names it.
@@ -375,12 +375,12 @@ of 1.7.0, and the tab each gets:
 - **Any other road**: the tab of the game category it is filed under, with the game's name and
   icon. Park Adventures' park paths and Service Vehicle Road read Park Infrastructure, from Parks
   & Recreation; a mod's tram road reads Tram. By subcategory each was a tab named "Roads" inside
-  Roads (cm-8bh7), which is why no gathered tab takes the roads' own subcategory.
+  Roads, which is why no gathered tab takes the roads' own subcategory.
 - **Any other net**: its subcategory's tab. Train, tram and subway tracks share one Tracks tab;
   a mod's quay, pier, path bridge or lane filed outside Roads gets Quays, Piers, Path bridges
   or Net Lanes.
 
-Arming a gathered net keeps the player in Roads (cm-54m3). Every frame an asset is armed, the
+Arming a gathered net keeps the player in Roads. Every frame an asset is armed, the
 game's toolbar (`ToolbarUISystem.SelectAsset`) moves to the asset's own menu unless the selected
 category is its group or one of its additional groups (`UIAdditionalGroupElement`). Arming a
 transit lane from Roads therefore moved the toolbar, and the asset menu after it, to
@@ -525,7 +525,7 @@ the cards built, and most of a long menu sits below the fold.
   which removed that echo, and the guard then dropped real clicks instead: two toolbar buttons
   pressed a frame or two apart, easy on a slow frame, left the game on the second menu (its
   highlight, Theme and Pack rows) and the asset menu on the first, with nothing to put them back
-  together (cm-3h8l). A cross-menu selection is never discarded: even an echo means the game's
+  together. A cross-menu selection is never discarded: even an echo means the game's
   selection really moved, and following it keeps the toolbar and the asset menu on one menu.
   Arming a net Roads gathers no longer moves it at all (see What Roads gathers).
 - **Projections are built during the load.** At `OnGameLoadingComplete` the UI system projects
@@ -540,8 +540,8 @@ the fallback strip and its axis) is decided over the menu before the search and 
 ranges (`CatalogView.OpenMenu`). Each tab's count is taken after them, so a tab they empty reads
 0. Decided over the narrowed list, a search or range that left one tab hid the row, as a row of
 one is not a choice. With a tab picked, the list then went empty with no tab left to click, not
-even All, and the empty-state line blamed the search or range for matches that sat one tab over
-(cm-1v2t). The C# lists every category the open menu holds, at 0 where it is emptied, and the UI
+even All, and the empty-state line blamed the search or range for matches that sat one tab over.
+The C# lists every category the open menu holds, at 0 where it is emptied, and the UI
 draws a category tab by whether it is listed, not by its count. A category the menu holds nothing
 under is still left out. Tab order and icons come from the open menu too, so a tab does not move
 or change its picture under the cursor. With no menu open the strip draws nothing and the open
@@ -553,7 +553,7 @@ menu (`CatalogView.GroupDimensions`), and the menu's default second level over t
 before the search and ranges (`MenuDefaultThenBy`). Judged over the narrowed list, Electricity
 with Capacity at most 5,000 left three solar plants in one branch, so Development was no longer
 offered, the page fell to None and lost its headings, and the picker read None until the range
-was cleared (cm-smhy). Now a narrowed page keeps its grouping, with fewer headings where fewer
+was cleared. Now a narrowed page keeps its grouping, with fewer headings where fewer
 groups are left. Search everything keeps judging its picker over its matches, for the reason
 above.
 
@@ -598,7 +598,7 @@ looked at are the game's to keep.
 ## Packs the game's row cannot reach
 
 The rail's Content group offers the creator packs the game's own Pack row cannot reach, and no
-others (cm-q7a2). This partly reverses 73afbab0, which dropped every pack from the rail on the
+others. This partly reverses 73afbab0, which dropped every pack from the rail on the
 grounds that the row in the tool-options panel, on screen while the asset menu is open, already
 holds them, and that the row "is not so scoped" as `ToolbarUISystem.BindPacks`. That was wrong:
 the panel row IS `BindPacks`. It reads only the toolbar's selected category (`m_SelectedAssetCategoryBinding`,
@@ -640,8 +640,8 @@ How it works:
 - Themes AND over the whole Content axis, and the Content half is the pack rule alone
   (`PassesPacks`). Checking it with the full `IsVisible` on a selection with the themes taken out
   ran the theme rule again with no theme selected, so any tick hid every themed asset: Chicago
-  Region Pack showed Chicago Office alone, and Base game and Mods lost the North American zones
-  (cm-4au1). The theme half follows `FilterByThemes`, which has no early out: only a wholly empty
+  Region Pack showed Chicago Office alone, and Base game and Mods lost the North American zones.
+  The theme half follows `FilterByThemes`, which has no early out: only a wholly empty
   selection, the toolbar not yet read, filters nothing. With no theme selected and a Content tick,
   which vanilla's own toggles cannot reach, the Content group's counts still include themed
   assets the view hides.
@@ -681,7 +681,7 @@ Rejected:
 Residuals, not changed here:
 
 - A Content write (a pack, Base game, Mods, Clear filters) while a card BBM armed is armed swapped
-  or disarmed it; fixed since, see "A card kept through a Content write" below (cm-tzku).
+  or disarmed it; fixed since, see "A card kept through a Content write" below.
 - A partly packed DLC's pack-less assets answer only to the Base game toggle
   (`IsMatchingPack` :1125-1132), as in vanilla.
 - The Theme row has the same shape: it is drawn only where the selected category holds a themed
@@ -691,7 +691,7 @@ Residuals, not changed here:
 
 With a pack ticked and Base game unticked, arming a base-game card emptied the packs. BBM shows
 such a card beside a pack through its own DLC arm, which the game cannot see: tick Hotels and a
-pack-less DLC, arm a DLC card, and Hotels is gone though the player removed nothing (cm-cncl).
+pack-less DLC, arm a DLC card, and Hotels is gone though the player removed nothing.
 Read live: Chicago Region Pack ticked, NA Residential Low armed through BBM, packs `[]`, and
 Zones went from the six Chicago members to all 148.
 
@@ -748,7 +748,7 @@ Residuals:
   marked, a category whose only base-game card it is can lose the Base game button, and with one
   pack the whole row (`BindPacks` :713-714), which BBM reads to decide what the rail offers. It
   stays so until the next pack or category change. No such category exists in the current game
-  (Game.dll of 2026-12-02) with the free packs (cm-wmpq, 2026-12-07): joining every toolbar
+  (Game.dll of 2026-12-02) with the free packs (2026-12-07): joining every toolbar
   category's assets to their packs,
   each category that lists a pack holds either no base-game asset or at least two, so the marked
   card is never the one that keeps Base game on the row. The Content writes cannot reach it either,
@@ -760,7 +760,7 @@ Residuals:
 ## A card kept through a Content write
 
 A Content write from the rail (a pack, Base game, Mods, Clear filters) while a card BBM armed was
-armed swapped it for another card or disarmed it (cm-tzku), where vanilla keeps a card the new
+armed swapped it for another card or disarmed it, where vanilla keeps a card the new
 selection still passes. The game's setters (:592-664) re-arm from the toolbar's `selectedAsset`
 binding. Base game and Mods keep its asset if `IsMatchingPack` passes it and otherwise arm the
 open category's first unlocked asset (`GetFirstUnlockedItem`); a pack write keeps it likewise and
@@ -845,10 +845,10 @@ Residuals:
 The game's own Theme and Pack rows, with Base game and Mods, sit in the tool-options bank BBM
 keeps on screen, and call the same setters as the rail, unguarded. They judged the toolbar's
 `selectedAsset`, which a bare `ToolSystem.ActivatePrefabTool` never writes, so they swapped
-BBM's card for whatever it last held (cm-bxvx). Live, before the fix: EU Residential Medium armed
+BBM's card for whatever it last held. Live, before the fix: EU Residential Medium armed
 through BBM, the binding still on EU Residential Low from an earlier pick, and the game's Mods
 button armed EU Residential Low, while BBM's grid kept lighting Medium. The same stale binding is
-what the toolbar's unlock path (`OnUpdate` :205-216) re-arms when nothing is armed (cm-x256).
+what the toolbar's unlock path (`OnUpdate` :205-216) re-arms when nothing is armed.
 
 - BBM arms a card with a toolbar home through the toolbar's own private `SelectAsset(entity,
   updateTool: true)`, which is what the toolbar's asset click does (`GameToolbarSelection`).

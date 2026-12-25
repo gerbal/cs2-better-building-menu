@@ -190,7 +190,7 @@ export const ASSET_MENU_COLUMN_DROP_ORDER: readonly AssetMenuMetric[] = [
  * clips in every row.
  *
  * `filled` is what C# found a figure for over every row in view, not just the
- * page (cm-fc7x): Roads fills cost and upkeep and nothing else, and five columns
+ * page: Roads fills cost and upkeep and nothing else, and five columns
  * of marks said nothing. A column nothing fills goes even when sorted by — a sort
  * carried over from another menu ties every row, and the pane's picker still
  * names it. An id the table has no column for is ignored.

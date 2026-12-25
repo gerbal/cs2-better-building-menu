@@ -60,7 +60,7 @@ describe("asset pack selection", () => {
   });
 
   it("adds a pack the rail offers beside bare indices the game already holds", () => {
-    // cm-q7a2: the rail offers packs the game's row cannot reach; the minted pair joins the
+    // The rail offers packs the game's row cannot reach; the minted pair joins the
     // game's own entries, which pass through unchanged.
     assert.deepEqual(toggleAssetPack([4211], "pack:4213:3"), [4211, { index: 4213, version: 3 }]);
   });
@@ -111,7 +111,7 @@ describe("asset pack selection", () => {
     assert.equal(contentGroupNarrows(null), false);
   });
 
-  // cm-tzku: the rail announces the selection a Content write leaves, so C# can judge the armed
+  // The rail announces the selection a Content write leaves, so C# can judge the armed
   // card against it before the game's bindings come back round.
   describe("the Content state a toggle leaves", () => {
     const state = { packs: [{ index: 51013, version: 1 }], vanillaSelected: false, modsSelected: true };

@@ -118,7 +118,7 @@ namespace BetterBuildingMenu.Tests
 		[InlineData(true, "BUILDINGTYPE", "School", "bt=[Hospital] av=[Locked] dlc=[1] zt=[Low] tabs=[Tab] off=0")]
 		[InlineData(false, " buildingtype ", "Library", "bt=[Library] av=null dlc=null zt=null tabs=[Tab] off=0")]
 		[InlineData(true, " buildingtype ", "Library", "bt=[School,Hospital,Library] av=[Locked] dlc=[1] zt=[Low] tabs=[Tab] off=0")]
-		// Source and Theme were cut (cm-0rp6.9): the game's own row has Vanilla, Mods and Theme.
+		// Source and Theme were cut: the game's own row has Vanilla, Mods and Theme.
 		[InlineData(false, "provenance", "Vanilla", "bt=null av=null dlc=null zt=null tabs=[Tab] off=7 same")]
 		[InlineData(true, "provenance", "Vanilla", "bt=[School,Hospital] av=[Locked] dlc=[1] zt=[Low] tabs=[Tab] off=7 same")]
 		[InlineData(false, "theme", "Asian", "bt=null av=null dlc=null zt=null tabs=[Tab] off=7 same")]
@@ -145,7 +145,7 @@ namespace BetterBuildingMenu.Tests
 		[InlineData(true, "dlc", "dlc:5", "bt=[School,Hospital] av=[Locked] dlc=[1,5] zt=[Low] tabs=[Tab] off=0")]
 		[InlineData(false, "dlc", "vanilla", "bt=null av=null dlc=null zt=null tabs=[Tab] off=7 same")]
 		[InlineData(true, "dlc", "vanilla", "bt=[School,Hospital] av=[Locked] dlc=[1] zt=[Low] tabs=[Tab] off=7 same")]
-		// The Placement facet was cut (cm-0rp6.10): its id now names nothing, like any other.
+		// The Placement facet was cut: its id now names nothing, like any other.
 		[InlineData(false, "placement", "Water", "bt=null av=null dlc=null zt=null tabs=[Tab] off=7 same")]
 		[InlineData(true, "placement", "Water", "bt=[School,Hospital] av=[Locked] dlc=[1] zt=[Low] tabs=[Tab] off=7 same")]
 		[InlineData(false, "zone", "High", "bt=null av=null dlc=null zt=[High] tabs=[Tab] off=0")]

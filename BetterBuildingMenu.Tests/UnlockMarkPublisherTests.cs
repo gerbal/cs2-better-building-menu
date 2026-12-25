@@ -12,7 +12,7 @@ namespace BetterBuildingMenu.Tests
 {
 	/// <summary>
 	/// What the asset menu publishes of its unlock marks, and when: on a menu shown, on an unlock
-	/// collected while it is shown (cm-2aw3), and on every catalog refresh.
+	/// collected while it is shown, and on every catalog refresh.
 	/// </summary>
 	public sealed class UnlockMarkPublisherTests
 	{

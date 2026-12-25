@@ -8,7 +8,7 @@ using Xunit;
 namespace BetterBuildingMenu.Tests
 {
 	/// <summary>
-	/// Arming a card the game's pack rule cannot match keeps the player's packs (cm-cncl).
+	/// Arming a card the game's pack rule cannot match keeps the player's packs.
 	/// </summary>
 	public sealed class ArmedPackPinTests
 	{
@@ -177,7 +177,7 @@ namespace BetterBuildingMenu.Tests
 		[Fact]
 		public void ACardPutBackAfterAContentWriteNeverCostsThePacks()
 		{
-			// cm-tzku: the guard re-arms the card BBM had armed when a Content write swapped it, and
+			// The guard re-arms the card BBM had armed when a Content write swapped it, and
 			// that re-arm runs the game's SelectAsset, marker included where the pin applies.
 			var buffers = new (string Name, PackEntry[]? Entries)[]
 			{

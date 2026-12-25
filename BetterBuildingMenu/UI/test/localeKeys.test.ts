@@ -77,7 +77,7 @@ function builtByCode(key: string): boolean {
     if (label.startsWith("Zone") && enumMembers("ZoneTypeFilter.cs").includes(label.slice(4))) return true;
     // Not the LOCALIZABLE_STRINGS register: it lists strings, it does not ask for
     // them, and counting it as a caller kept seven zone strings shipping for
-    // months after the ZoningHierarchy surface that drew them was deleted (cm-lxps).
+    // months after the ZoningHierarchy surface that drew them was deleted.
   }
   // The game names a setting's label, description, section and tab itself.
   const option = /^Options\.(?:OPTION|OPTION_DESCRIPTION)\[BetterBuildingMenu\.BetterBuildingMenu\.Mod\.BetterBuildingMenuSettings\.(\w+)\]$/.exec(key)?.[1];

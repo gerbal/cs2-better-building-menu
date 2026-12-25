@@ -26,7 +26,7 @@ const HOTELS_ID = `${CONTENT_PACK_PREFIX}36916:1`;
 const sent = () => triggers.map((call) => `${call.group}.${call.name}`);
 
 /**
- * cm-tzku: the game's Content setters re-arm from a stale binding, and C# puts BBM's card back
+ * The game's Content setters re-arm from a stale binding, and C# puts BBM's card back
  * only if its guard comes just before the setter and its settle just after, in one handler.
  * Moving either, or dropping the settle, passes every shape test and brings the bug back.
  */

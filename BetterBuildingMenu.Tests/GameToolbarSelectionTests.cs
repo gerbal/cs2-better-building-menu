@@ -12,7 +12,7 @@ namespace BetterBuildingMenu.Tests
 {
 	/// <summary>
 	/// BBM arms a toolbar asset through the toolbar's own SelectAsset, and clears its selectedAsset
-	/// where it disarms, so the game's Content setters judge the card BBM armed (cm-bxvx, cm-x256).
+	/// where it disarms, so the game's Content setters judge the card BBM armed.
 	/// </summary>
 	/// <remarks>Both are private: a game update that renames or retypes either fails here, rather
 	/// than leaving the arm on the bare ToolSystem path and the swaps back, which only a live

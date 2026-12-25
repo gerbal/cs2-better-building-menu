@@ -730,8 +730,8 @@ namespace BetterBuildingMenu.Systems
 						}
 
 						// Per prefab, so at Verbose: a pass visits 30,000 prefabs and more, a line or
-						// two each, and at Debug that buried the log and slowed the pass several fold
-						// (cm-7bcu). The per-processor lines and the census carry the counts.
+						// two each, and at Debug that buried the log and slowed the pass several fold.
+						// The per-processor lines and the census carry the counts.
 						if (full && Mod.Log.isLevelEnabled(Level.Verbose))
 						{
 							Mod.Log.Verbose($"\tProcessing: {prefab.name}");

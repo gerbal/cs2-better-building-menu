@@ -242,7 +242,7 @@ describe("the table follows the build menu's width", () => {
   });
 });
 
-describe("the table's columns follow what the listing carries (cm-fc7x)", () => {
+describe("the table's columns follow what the listing carries", () => {
   beforeEach(() => {
     resetBindings();
     resetAssetMenuView();

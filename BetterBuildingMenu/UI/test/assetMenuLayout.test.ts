@@ -558,7 +558,7 @@ describe("the table's columns at a narrow build menu", () => {
   });
 });
 
-describe("the table's columns over what the listing carries (cm-fc7x)", () => {
+describe("the table's columns over what the listing carries", () => {
   const at = (menu: number) => menu + CONTROL_PANE_TOTAL;
   // What Roads publishes: a road has a cost and an upkeep and nothing else the table shows.
   const ROADS = ["cost", "upkeep"] as const;

@@ -152,7 +152,7 @@ describe("the chip row", () => {
     assert.deepEqual(pickerItems(), ["SmallRoads", "Highways"]);
   });
 
-  it("keeps a category the search or a range emptied (cm-1v2t)", () => {
+  it("keeps a category the search or a range emptied", () => {
     seed({ menuCategory: "Highways" });
     seedBinding(AssetMenuCategories$, [
       category("Highways", 2), category("SmallRoads", 1), category("Roundabouts", 3),
