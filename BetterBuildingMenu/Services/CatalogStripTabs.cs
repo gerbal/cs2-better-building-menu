@@ -32,7 +32,7 @@ namespace BetterBuildingMenu.Services
 
 			// The tiers come from entries and their counts from countedOver where one is given:
 			// the menu before the search and ranges, and after them, so typing cannot take a
-			// tier's tab away (cm-1v2t).
+			// tier's tab away.
 			var counts = countedOver?
 				.GroupBy(entry => (Category: NetworkMenuExtension.EffectiveCategory(entry, uiMenu) ?? string.Empty, entry.ZoneType))
 				.ToDictionary(group => group.Key, group => group.Count());

@@ -1,7 +1,7 @@
 /**
  * The context an expanded catalog row shows beyond its projected numbers: the
  * game's description, the upgrades, and where the building comes from. Not the
- * engine's BuildingFlags, which were cut with the Placement facet (cm-0rp6.10):
+ * engine's BuildingFlags, which were cut with the Placement facet:
  * names like "Has low voltage node" are engine internals, in English only.
  */
 
@@ -120,8 +120,8 @@ export function getBuildingProvenanceChips(
   translate?: (key: string) => string | null
 ): BuildingProvenanceChip[] {
   // In the game's own words where it has them, the way its own filters name
-  // these. Not through our facets: Source and Theme are not facets any more
-  // (cm-0rp6.9), since the game's row has Vanilla, Mods and Theme. A key the
+  // these. Not through our facets: Source and Theme are not facets any more,
+  // since the game's row has Vanilla, Mods and Theme. A key the
   // dictionary lacks may come back as itself, which is no name.
   const named = (key: string, raw: string): string => {
     const text = translate?.(key)?.trim();

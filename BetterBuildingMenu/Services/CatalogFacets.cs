@@ -209,7 +209,7 @@ namespace BetterBuildingMenu.Services
 		/// is the toolbar CATEGORY's, not the menu's: ToolbarUISystem.BindPacks reads only the
 		/// selected category (decompile :675) and draws nothing when packs plus the two toggles
 		/// come to fewer than two (:714). The asset menu shows the whole menu, so a pack only
-		/// another category uses was reachable from nowhere (cm-q7a2). This group offers exactly the
+		/// another category uses was reachable from nowhere. This group offers exactly the
 		/// packs that row does not list, and never restates it; a click writes the game's own
 		/// selection, so the two controls stay one piece of state. Then the part no pack expresses:
 		/// a DLC shipping none, which the packedDlcs test below tells apart.

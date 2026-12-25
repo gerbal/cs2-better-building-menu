@@ -63,7 +63,7 @@ namespace BetterBuildingMenu.Tests
 		[InlineData(true)]
 		public void TheContentFacetShowsTheGamesModsToggle(bool modsSelected)
 		{
-			// Source folded into Content (cm-0rp6.9): mods are the game's Mods toggle, mirrored
+			// Source folded into Content: mods are the game's Mods toggle, mirrored
 			// here as the base game is, and offered only where some asset answers to it.
 			var baseGame = Entry(1, "Clinic", "ServiceBuildings", "Health & Deathcare", "Healthcare")
 				with { DlcId = GameDlcIds.BaseGame.ToString(System.Globalization.CultureInfo.InvariantCulture) };
@@ -96,7 +96,7 @@ namespace BetterBuildingMenu.Tests
 		public void PackOptionsComeFromThePackUnfilteredScope()
 		{
 			// Ticking Pack 4212 narrows the projection itself, upstream of the view; counted over
-			// what it left, the group could offer only the pack already chosen (cm-q7a2).
+			// what it left, the group could offer only the pack already chosen.
 			var chosen = Entry(1, "Beach Hotel", "ServiceBuildings", "Zones", "Residential") with { AssetPackIndices = new[] { 4212 } };
 			var other = Entry(2, "Motel", "ServiceBuildings", "Zones", "Commercial") with { AssetPackIndices = new[] { 4213 } };
 			var reach = new AssetPackReach(
@@ -225,7 +225,7 @@ namespace BetterBuildingMenu.Tests
 		[Fact]
 		public void BoundsDescribeTheMenuWhateverRangeIsSet()
 		{
-			// cm-gdyw. An untouched field shows its bound and sends it back as a real limit
+			// An untouched field shows its bound and sends it back as a real limit
 			// when the player types into the other end, so bounds narrowed by ANOTHER
 			// metric's range left a limit the player never typed: Capacity at most 15 showed
 			// Workers 5 to 5, typing a Workers minimum sent a maximum of 5, and clearing
@@ -305,7 +305,7 @@ namespace BetterBuildingMenu.Tests
 		public void TheStripKeepsItsTabsWhateverTheSearchOrRangesLeave(
 			string? tab, string? search, double? maxCapacity, int electricity, int gas)
 		{
-			// cm-1v2t. Decided over what the search and ranges left, one tab left meant no
+			// Decided over what the search and ranges left, one tab left meant no
 			// strip; with a tab picked, the list went empty and no tab, not even All, was left
 			// to click. The tabs come from the menu, their counts from the narrowed list.
 			var query = new BuildingCatalogQuery(
@@ -447,7 +447,7 @@ namespace BetterBuildingMenu.Tests
 		[MemberData(nameof(NarrowedElectricityGrouping))]
 		public void TheGroupingStaysWhateverTheSearchOrRangesLeave(string groupBy, string? search, double? maxCapacity)
 		{
-			// cm-smhy. The picker's choices were judged over what the search and ranges left:
+			// The picker's choices were judged over what the search and ranges left:
 			// one branch left and Development was no longer offered, so the page fell to None
 			// and lost its headings, and the picker read None, until the range was cleared.
 			var open = Resolved(Fixture, new BuildingCatalogQuery(UiMenu: "Electricity", GroupBy: groupBy));
@@ -477,7 +477,7 @@ namespace BetterBuildingMenu.Tests
 		[InlineData(BuildingCatalogGrouping.Development, BuildingCatalogGrouping.Development)]
 		public void TheSecondLevelStaysWhateverTheSearchLeaves(string thenBy, string expected)
 		{
-			// cm-smhy. Roads reads by Type where Type splits the menu; judged over the search's
+			// Roads reads by Type where Type splits the menu; judged over the search's
 			// matches, "bridge" left one type and the second level changed as the player typed.
 			// A second level the player picked went the same way, no longer offered.
 			var query = new BuildingCatalogQuery(UiMenu: "Roads", GroupBy: BuildingCatalogGrouping.MenuCategory, ThenBy: thenBy);
@@ -518,11 +518,11 @@ namespace BetterBuildingMenu.Tests
 		{
 			// The point of the view: one pass over the snapshot per refresh, plus
 			// cheap passes over the much smaller menu set. A range or search too: the
-			// open menu the tabs and bounds are taken from is that pass (cm-gdyw, cm-1v2t).
+			// open menu the tabs and bounds are taken from is that pass.
 			var counting = new CountingList(Fixture);
 			var query = new BuildingCatalogQuery(UiMenu: "Electricity", MinCapacity: ranged ? 15 : null, SearchText: searched ? "plant" : string.Empty);
 			var view = new CatalogView(counting, query);
-			// Category grouping too, so the second level's default is judged over its fold (cm-smhy).
+			// Category grouping too, so the second level's default is judged over its fold.
 			var groupedCounting = new CountingList(Fixture);
 			var grouped = new CatalogView(groupedCounting, query with { GroupBy = BuildingCatalogGrouping.MenuCategory });
 

@@ -3,8 +3,7 @@ using System.Collections.Generic;
 namespace BetterBuildingMenu.Domain
 {
 	/// <summary>
-	/// Keeps the player's packs ticked while a card the game's pack rule cannot match is armed
-	/// (cm-cncl).
+	/// Keeps the player's packs ticked while a card the game's pack rule cannot match is armed.
 	/// </summary>
 	/// <remarks>
 	/// <para>BBM arms a card through the toolbar's SelectAsset, and the game runs it again every

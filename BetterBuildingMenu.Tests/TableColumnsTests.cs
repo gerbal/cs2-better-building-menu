@@ -11,7 +11,7 @@ using Xunit;
 namespace BetterBuildingMenu.Tests
 {
 	/// <summary>
-	/// The table's metric columns a set of entries fills (cm-fc7x): Roads drew Workers,
+	/// The table's metric columns a set of entries fills: Roads drew Workers,
 	/// Capacity, Lot, Level and Parking as five columns of marks, because the table's
 	/// columns were fixed at the seven a building has.
 	/// </summary>

@@ -5,7 +5,7 @@ namespace BetterBuildingMenu.Domain
 {
 	/// <summary>
 	/// Keeps the game's toolbar on the open menu while an asset that menu lists from another
-	/// menu is armed (cm-54m3).
+	/// menu is armed.
 	/// </summary>
 	/// <remarks>
 	/// <para>Every frame an asset is armed, the game's ToolbarUISystem.OnUpdate calls SelectAsset,

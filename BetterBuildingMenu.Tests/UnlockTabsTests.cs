@@ -11,7 +11,7 @@ namespace BetterBuildingMenu.Tests
 {
 	/// <summary>
 	/// The strip's school-tier and branch tabs that hold a newly unlocked asset, so they pip as the
-	/// category tabs do (cm-9qnt).
+	/// category tabs do.
 	/// </summary>
 	/// <remarks>
 	/// A category pip is keyed on the category the game files the asset under, which no tier or

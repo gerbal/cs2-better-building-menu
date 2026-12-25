@@ -32,7 +32,7 @@ namespace BetterBuildingMenu.Domain
 	/// <para>An arm that does not go through the toolbar's <c>SelectAsset</c> never updates that
 	/// binding (<c>Apply</c> writes it only with <c>updateTool</c>, :898-901), so with such a card armed
 	/// the setters start from whatever the binding last held and swap or disarm the card, though
-	/// vanilla keeps a card the new selection still passes (cm-tzku). The guard remembers that card and asks for it back, or, where the new selection
+	/// vanilla keeps a card the new selection still passes. The guard remembers that card and asks for it back, or, where the new selection
 	/// should drop it, for nothing armed: vanilla would judge the card itself there and pick from
 	/// its category, while the game's pick here came from the stale binding, which can be anything
 	/// the player chose in the vanilla toolbar long before.</para>

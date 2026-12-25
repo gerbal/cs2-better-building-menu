@@ -79,7 +79,7 @@ namespace BetterBuildingMenu.Tests
 		[Fact]
 		public void AnAssetTheGameArmsInTheMenuBbmStandsForKeepsItOpen()
 		{
-			// The game's own Mods button swapped Mini Park for Linden Park under Parks (cm-bxvx).
+			// The game's own Mods button swapped Mini Park for Linden Park under Parks.
 			Assert.False(MenuRouting.ForeignArmLeavesMenu(ownsMenu: true, openMenu: "Parks & Recreation", In("Parks & Recreation")));
 			// One the game lists in two menus, filed under the other.
 			Assert.False(MenuRouting.ForeignArmLeavesMenu(ownsMenu: true, openMenu: "Parks & Recreation", In("Landscaping", "Parks & Recreation")));

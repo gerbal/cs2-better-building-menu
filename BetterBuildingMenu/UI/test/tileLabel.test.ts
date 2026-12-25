@@ -108,7 +108,7 @@ describe("grid tile label shortening", () => {
     assert.ok(shortened.includes("…"), `expected truncation to be marked, got ${shortened}`);
   });
 
-  it("never starts the tail inside a word before the last (cm-m9jp)", () => {
+  it("never starts the tail inside a word before the last", () => {
     // The table shortens with this; "Perpen…r Road" kept the end of a word that
     // was not the last, a fragment that distinguishes nothing.
     assert.equal(shortenTileLabel("Perpendicular Road", 15), "Perpendi…Road");

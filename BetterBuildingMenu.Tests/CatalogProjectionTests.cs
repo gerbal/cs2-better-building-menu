@@ -56,7 +56,7 @@ namespace BetterBuildingMenu.Tests
 		public void ThePackRowDoesNotRekeyTheSnapshot()
 		{
 			// The game's Pack row only decides which Content options the rail offers, never
-			// which rows a menu projects, so a new row must not cost a projection (cm-q7a2).
+			// which rows a menu projects, so a new row must not cost a projection.
 			var source = new CatalogSource(TestPrefabs.PlacedIndex(Hospital()), new PlacedUniques(), 1) { ContentGeneration = 1 };
 			var adapter = new BuildingCatalogAdapter();
 			var directory = new System.Collections.Generic.Dictionary<int, AssetPackChoice> { [4211] = new(4211, 1, "Pack A") };

@@ -14,8 +14,8 @@ namespace BetterBuildingMenu.Domain
 	/// <remarks>
 	/// The row is NOT the menu's: ToolbarUISystem.BindPacks (decompile :675) lists only the packs
 	/// of the toolbar's selected CATEGORY, and none at all when packs plus the two toggles come to
-	/// fewer than two (:714). So a pack only another category of the menu uses is unreachable there
-	/// (cm-q7a2). The rail offers exactly those, and never restates the row. The row arrives from
+	/// fewer than two (:714). So a pack only another category of the menu uses is unreachable there.
+	/// The rail offers exactly those, and never restates the row. The row arrives from
 	/// the UI as the <c>toolbar.assetPacks</c> binding's entity indices; the directory is every
 	/// <c>AssetPackData</c> prefab, the same set the game's <c>m_AssetPackQuery</c> (:146) reads.
 	/// </remarks>
@@ -41,7 +41,7 @@ namespace BetterBuildingMenu.Domain
 		}
 
 		/// <summary>No directory: no pack is offered, and any pack an asset carries speaks for its DLC.</summary>
-		/// <remarks>What a caller with no World gets, and the rule before cm-q7a2.</remarks>
+		/// <remarks>What a caller with no World gets.</remarks>
 		public static AssetPackReach None { get; } = new(null, null);
 
 		/// <summary>Whether the packs are known at all. Without them nothing can be offered or minted.</summary>

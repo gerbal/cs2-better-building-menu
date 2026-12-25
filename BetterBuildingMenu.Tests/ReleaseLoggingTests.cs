@@ -42,7 +42,7 @@ namespace BetterBuildingMenu.Tests
 		[Fact]
 		public void TheIndexPassLogsNoLinePerPrefabAtDebug()
 		{
-			// cm-7bcu. A full pass visits every prefab once per processor whose query takes it,
+			// A full pass visits every prefab once per processor whose query takes it,
 			// 30,000 and more, so a Debug line each was 40,000-66,000 lines a load wherever Debug
 			// was on, and a pass several times slower. Per-prefab traces go to Verbose; the
 			// bridge line is one per bridge net, which is what it checks.

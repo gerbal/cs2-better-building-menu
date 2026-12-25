@@ -14,7 +14,7 @@ using Unity.Entities;
 namespace BetterBuildingMenu.Services
 {
 	/// <summary>
-	/// The vanilla toolbar's own asset selection, kept naming what BBM has armed (cm-bxvx, cm-x256).
+	/// The vanilla toolbar's own asset selection, kept naming what BBM has armed.
 	/// </summary>
 	/// <remarks>
 	/// The toolbar's Content setters (its Theme and Pack rows, Base game, Mods) judge and re-arm

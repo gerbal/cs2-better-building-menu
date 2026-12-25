@@ -67,7 +67,7 @@ namespace BetterBuildingMenu.Services
 		/// <see cref="ContentVisible"/> without the theme rule: what the Content options alone say.
 		/// </summary>
 		/// <remarks>
-		/// For a Content write judging the card BBM armed (cm-tzku). The write leaves the themes
+		/// For a Content write judging the card BBM armed. The write leaves the themes
 		/// alone, and arming a card makes the game select its theme (FilterThemesByAsset), so they
 		/// have no say there. BBM's copy can be stale besides: the game edits that list in place, and
 		/// BBM pushes the edit only around its own arm through the toolbar's SelectAsset.
@@ -78,8 +78,7 @@ namespace BetterBuildingMenu.Services
 			IReadOnlyList<string>? dlcIds)
 		{
 			// IsVisible would run the theme rule again on a selection with the themes taken out, and
-			// a themed asset with no theme selected fails it, so any tick hid every themed asset
-			// (cm-4au1).
+			// a themed asset with no theme selected fails it, so any tick hid every themed asset.
 			var content = ContentOnly(selection);
 			bool packsChosen = !content.IsEmpty;
 

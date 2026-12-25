@@ -43,7 +43,7 @@ namespace BetterBuildingMenu.Systems
 
 				// As the toolbar's own click arms it, where the card has a toolbar home: the toolbar's
 				// selection then names this card, and its Theme, Pack, Base game and Mods buttons judge
-				// it as after a vanilla pick, rather than re-arming whatever they last held (cm-bxvx).
+				// it as after a vanilla pick, rather than re-arming whatever they last held.
 				if (!(_prefabSystem.TryGetEntity(prefabBase, out var entity) && _gameToolbarSelection.TrySelect(entity)))
 				{
 					_toolSystem.ActivatePrefabTool(prefabBase);
@@ -90,7 +90,7 @@ namespace BetterBuildingMenu.Systems
 		/// <summary>
 		/// Once a Content toggle has run: puts the default tool back where it armed an asset and none
 		/// was, or where the card BBM had armed should go, and puts the card back where the rail still
-		/// shows it (cm-tzku).
+		/// shows it.
 		/// </summary>
 		/// <remarks>Under settingPrefab, so the tool change reads as ours and the menu stays open.
 		/// Right after the write (SettleToolbarContentToggle), and at the frame stage for a guard that
@@ -116,7 +116,7 @@ namespace BetterBuildingMenu.Systems
 					{
 						_toolSystem.activeTool = _defaultToolSystem;
 						// Or the toolbar keeps naming the setter's pick, and arms it at the next unlock
-						// or when one of its own Content buttons is next pressed (cm-x256).
+						// or when one of its own Content buttons is next pressed.
 						_gameToolbarSelection.Forget();
 						_ActivePrefabId.Value = 0;
 					}

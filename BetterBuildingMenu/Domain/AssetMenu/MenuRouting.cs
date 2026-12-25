@@ -18,7 +18,7 @@ namespace BetterBuildingMenu.Domain
 		/// One in the toolbar menu BBM stands for was armed by the toolbar itself, which keeps that
 		/// menu selected: its own Theme, Pack, Base game and Mods buttons arm the category's first
 		/// asset where the selection drops the armed one, and its unlock path re-arms its last pick.
-		/// Vanilla's grid stays open through both, so BBM's does (cm-bxvx).
+		/// Vanilla's grid stays open through both, so BBM's does.
 		/// </remarks>
 		/// <param name="ownsMenu">Whether BBM is standing in for a toolbar menu.</param>
 		/// <param name="openMenu">That menu's name.</param>

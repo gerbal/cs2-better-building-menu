@@ -4,7 +4,7 @@ using Xunit;
 namespace BetterBuildingMenu.Tests
 {
 	/// <summary>
-	/// cm-54m3. Arming a transit lane from Roads moved the game's toolbar, and the asset menu
+	/// Arming a transit lane from Roads moved the game's toolbar, and the asset menu
 	/// with it, to Transportation (read in game, 2026-12-06): the toolbar follows an armed asset
 	/// to its own menu unless the selected category is its group or one of its additional groups.
 	/// The pin makes the open menu's categories additional groups while the asset is armed.

@@ -16,7 +16,7 @@ namespace BetterBuildingMenu.Tests
 	/// A themed asset answers to the Content axis like any other, while the city's theme is selected.
 	/// </summary>
 	/// <remarks>
-	/// cm-4au1: the Content half was checked with the themes stripped, and a themed asset with no
+	/// The Content half was checked with the themes stripped, and a themed asset with no
 	/// theme selected fails the theme rule, so ticking any pack, Base game or Mods hid every
 	/// themed asset. Read live: with Chicago Region Pack ticked, BBM's Zones showed Chicago Office
 	/// alone, and its themed Chicago zones appeared under no Content option at all. A city always
@@ -104,8 +104,9 @@ namespace BetterBuildingMenu.Tests
 		[Fact]
 		public void AMenuOfThemedAssetsIsNotEmptyUnderBaseGame()
 		{
-			// MenuHasAssets reads the same Content half: before cm-4au1 a city theme plus the Base
-			// game tick read a menu of themed base-game assets as empty, and handed it back to vanilla.
+			// MenuHasAssets reads the same Content half: judged with the themes stripped, a
+			// city theme plus the Base game tick reads a menu of themed base-game assets as empty, and
+			// hands it back to vanilla.
 			var themedOnly = TestPrefabs.PlacedIndex(
 				Clinic(2, new VanillaAssetFacts(new[] { NorthAmerican }, null, hasPackBuffer: false, isModAsset: false)));
 
@@ -115,7 +116,7 @@ namespace BetterBuildingMenu.Tests
 		[Fact]
 		public void TheContentHalfLeavesThemesOut()
 		{
-			// What a Content write judges BBM's armed card by (cm-tzku). The write never touches the
+			// What a Content write judges BBM's armed card by. The write never touches the
 			// themes, and re-arming a card makes the game select its theme, so the theme rule has no
 			// say; BBM's copy of the themes is stale besides, because the game edits that list in
 			// place and the binding never pushes it. Live: EU Residential Low armed under a stale

@@ -10,7 +10,7 @@ namespace BetterBuildingMenu.Domain
 	/// "A figure" is what the table's cell draws as one (TableRow.tsx): a cost or upkeep of
 	/// any amount, zero included, which the cell calls Free; workers and capacity when known;
 	/// a lot with both sides; a level of 1 or more; parking where there is any. Everything else
-	/// is a dash or a dot, and a column of nothing but those is dropped (cm-fc7x). The ids are
+	/// is a dash or a dot, and a column of nothing but those is dropped. The ids are
 	/// the UI's AssetMenuMetric, in the table's order; TableColumnsTests holds the two together.
 	/// </remarks>
 	public static class BuildingCatalogTableColumns
