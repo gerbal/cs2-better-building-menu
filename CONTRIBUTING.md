@@ -73,6 +73,15 @@ check as a pattern it can follow instead of adding `!` after it:
 A method that answers that question for its caller, such as
 `BuildingCatalogGrouping.IsGrouped`, says so with `[NotNullWhen(true)]`.
 
+The .NET analyzers run in the same build. `.editorconfig` names each rule
+they check, and a rule it does not name is off. They look for mistakes, such
+as a lost stack trace or a wrong format string, and for private members that
+nothing uses. Style rules stay out. When one finding is wrong, switch the rule
+off for that line with `#pragma warning disable` and say why.
+
+`.editorconfig` also tells your editor to indent C# with tabs. Some files still
+have spaces; nothing checks that.
+
 ### Shared contracts
 
 The ids and numbers both sides use (sort columns, group dimensions, facet ids,
