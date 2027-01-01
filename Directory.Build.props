@@ -32,6 +32,15 @@
     <MSBuildWarningsNotAsErrors>$(MSBuildWarningsNotAsErrors);NU1900;NU1901;NU1902;NU1903;NU1904</MSBuildWarningsNotAsErrors>
   </PropertyGroup>
 
+  <!-- The .NET analyzers are off for net48 unless asked for. AnalysisMode None leaves every rule off that
+       .editorconfig does not name. See "Warnings" in CONTRIBUTING.md. -->
+  <PropertyGroup>
+    <EnableNETAnalyzers>true</EnableNETAnalyzers>
+    <AnalysisLevel>latest</AnalysisLevel>
+    <AnalysisMode>None</AnalysisMode>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+  </PropertyGroup>
+
   <!-- Keep UI node_modules trees out of the C# item graph. -->
   <PropertyGroup>
     <DefaultItemExcludes>$(DefaultItemExcludes);**\node_modules\**</DefaultItemExcludes>

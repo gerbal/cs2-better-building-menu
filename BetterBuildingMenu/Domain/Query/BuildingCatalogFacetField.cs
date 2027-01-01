@@ -139,24 +139,6 @@ namespace BetterBuildingMenu.Domain
 		private static bool MatchesAny(string? value, IReadOnlyList<string> selected) =>
 			value is not null && selected.ContainsIgnoreCase(value);
 
-		private static bool MatchesAny(IReadOnlyList<string>? values, IReadOnlyList<string> selected)
-		{
-			if (values is null)
-			{
-				return false;
-			}
-
-			for (var i = 0; i < values.Count; i++)
-			{
-				if (selected.ContainsIgnoreCase(values[i]))
-				{
-					return true;
-				}
-			}
-
-			return false;
-		}
-
 		/// <summary>An unrecognised name matches nothing rather than everything: a broken preset should
 		/// look broken, not wide open.</summary>
 		private static bool MatchesZoneType(ZoneTypeFilter value, IReadOnlyList<string> selected)
