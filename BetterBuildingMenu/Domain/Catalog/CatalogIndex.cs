@@ -284,18 +284,26 @@ namespace BetterBuildingMenu.Domain.Catalog
 		/// Every pass, partial ones too: one re-read prefab takes back its plain name, and its
 		/// namesakes' numbers are only right if all of them are counted again. Upgrades are left
 		/// out: every school type has an "Extension Wing", and they are never listed beside each
-		/// other, only on their own parent's picker, where "Extension Wing 2" has no referent.
+		/// other, only on their own parent's picker, where "Extension Wing 2" has no referent. So is
+		/// what no menu lists: a mod that swaps two versions of a building in the menu leaves one
+		/// of them out, and the other would be a "Terminal 2" with no "Terminal 1" to be found.
 		/// </remarks>
 		internal void NumberDuplicateNames()
 		{
 			// In id order, so namesakes that share a prefab name too are numbered the same way
 			// on every pass, whatever order they were filed in.
-			var numbered = All.Where(entry => !entry.IsServiceUpgrade).OrderBy(entry => entry.Id).ToList();
+			var numbered = All.Where(entry => !entry.IsServiceUpgrade && Menus.IsPlaced(entry.Id)).OrderBy(entry => entry.Id).ToList();
 			var names = DuplicateNameNumbering.Names(numbered.Select(entry => (entry.AssetName, entry.PrefabName)).ToList());
 
 			for (var i = 0; i < numbered.Count; i++)
 			{
 				numbered[i].Name = names[i];
+			}
+
+			// One that has just left the menu gives its number back.
+			foreach (var entry in All.Where(entry => !entry.IsServiceUpgrade && !Menus.IsPlaced(entry.Id)))
+			{
+				entry.Name = entry.AssetName;
 			}
 
 			All.ResetOrder();
