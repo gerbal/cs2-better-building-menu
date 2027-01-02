@@ -2,6 +2,7 @@ using BetterBuildingMenu.Domain;
 using BetterBuildingMenu.Domain.Catalog;
 using BetterBuildingMenu.Domain.Enums;
 
+using System.Collections.Generic;
 using System.Linq;
 
 using Xunit;
@@ -155,7 +156,7 @@ namespace BetterBuildingMenu.Tests
 			var wingA = TestPrefabs.Named(1, "SchoolWing01", PrefabCategory.ServiceBuildings, PrefabSubCategory.ServiceBuildings_EducationResearch, "Extension Wing");
 			var wingB = TestPrefabs.Named(2, "SchoolWing02", PrefabCategory.ServiceBuildings, PrefabSubCategory.ServiceBuildings_EducationResearch, "Extension Wing");
 			wingA.IsServiceUpgrade = wingB.IsServiceUpgrade = true;
-			var index = TestPrefabs.ReadyIndex(
+			var index = TestPrefabs.PlacedIndex(
 				TestPrefabs.Named(4, "Park02", PrefabCategory.Props, PrefabSubCategory.Props_Misc, "Park"),
 				TestPrefabs.Named(3, "Park01", PrefabCategory.Props, PrefabSubCategory.Props_Misc, "Park"),
 				TestPrefabs.Named(5, "Fountain", PrefabCategory.Props, PrefabSubCategory.Props_Misc),
@@ -172,11 +173,28 @@ namespace BetterBuildingMenu.Tests
 		}
 
 		[Fact]
+		public void ANamesakeNoMenuListsIsNotCounted()
+		{
+			// Two versions of one building, of which the city's menu lists the one that fits it:
+			// Vehicle Ferries has a terminal for driving on the right and one for the left.
+			var right = TestPrefabs.Named(1, "Terminal", PrefabCategory.ServiceBuildings, PrefabSubCategory.ServiceBuildings_Transportation, "Terminal");
+			var left = TestPrefabs.Named(2, "Terminal Left", PrefabCategory.ServiceBuildings, PrefabSubCategory.ServiceBuildings_Transportation, "Terminal");
+			var index = TestPrefabs.PlacedIndex(right, left);
+
+			index.NumberDuplicateNames();
+			Assert.Equal(new[] { "Terminal 1", "Terminal 2" }, new[] { right.Name, left.Name });
+
+			index.RefreshPlacements(new Dictionary<int, VanillaMenuPlacement> { [2] = new(default, "Transportation", "TransportationWater", 0) });
+			index.NumberDuplicateNames();
+			Assert.Equal(new[] { "Terminal", "Terminal" }, new[] { right.Name, left.Name });
+		}
+
+		[Fact]
 		public void NamesakesThatShareAPrefabNameTooAreNumberedInIdOrder()
 		{
 			// Nothing else tells them apart, and a pass files them in whatever order the game's
 			// queries give.
-			var index = TestPrefabs.ReadyIndex(
+			var index = TestPrefabs.PlacedIndex(
 				TestPrefabs.Named(4, "Park01", PrefabCategory.Props, PrefabSubCategory.Props_Misc, "Park"),
 				TestPrefabs.Named(3, "Park01", PrefabCategory.Props, PrefabSubCategory.Props_Misc, "Park"));
 
